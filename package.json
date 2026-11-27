@@ -2,7 +2,9 @@
   "name": "easyfit",
   "private": true,
   "type": "module",
-  "workspaces": [],
+  "workspaces": [
+    "packages/shared"
+  ],
   "scripts": {
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "eslint .",
