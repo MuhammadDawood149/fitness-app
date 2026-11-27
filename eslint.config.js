@@ -9,6 +9,11 @@ export default tseslint.config(
   },
   js.configs.recommended,
   ...tseslint.configs.strict,
+  {
+    // Small helper scripts and config files run on Node.
+    files: ['**/scripts/**/*.mjs', '*.config.js'],
+    languageOptions: { globals: { process: 'readonly', console: 'readonly' } },
+  },
   // Turns off style rules that would fight with Prettier. Must stay last.
   prettier,
 );

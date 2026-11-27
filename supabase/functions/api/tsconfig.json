@@ -1,0 +1,10 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    // The app code uses fetch-style Request/Response, which live in the DOM types.
+    "lib": ["ES2022", "DOM"]
+  },
+  "include": ["src"],
+  // index.ts only runs on Deno (it uses the Deno global), so `deno check` checks it instead.
+  "exclude": ["index.ts"]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "@easyfit/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "check:deno": "node scripts/check-deno.mjs"
+  },
+  "dependencies": {
+    "@easyfit/shared": "*",
+    "hono": "^4.13.23"
+  },
+  "devDependencies": {
+    "deno": "^2.9.6",
+    "vitest": "^5.1.2"
+  }
+}
