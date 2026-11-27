@@ -25,6 +25,13 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0"
   },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs,cjs}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml}": "prettier --write"
+  },
   "allowScripts": {
     "deno": false
   }
