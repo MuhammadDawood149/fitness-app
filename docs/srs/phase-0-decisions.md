@@ -1,0 +1,41 @@
+# Phase 0 – decisions
+
+Decisions made after reviewing the Phase 0 SRS
+(`docs/srs/Fitness App — Phase 0 SRS Foundation & Onboarding.md`). Where this file and the SRS
+disagree, this file wins. One line per decision, with the requirement or test it affects.
+
+## Accounts
+
+- D-1 (FR-0.6, FR-0.2): The terms and privacy checkbox sits on the Welcome screen, so it covers both Google and email sign-up.
+- D-2 (FR-0.6, FR-0.9, T-4): Terms acceptance is kept in the auth user's metadata until the profile row is created; the profile row is created only after the Step 1 age check passes, and `terms_accepted_at` is copied into it then.
+- D-3 (FR-0.9, T-4): An under-16 user sees a stop screen with one "OK" button; the server then deletes their auth account and the app signs them out. They cannot go back and change the date in that session.
+- D-4 (FR-0.9, section 6): Because of D-3, a second route (the under-16 stop) uses the service-role key, in addition to `DELETE /account`. The key stays server-side only, as an Edge Function secret.
+- D-5 (section 7, T-15): Until GitHub branch protection is on (after the Student Pack is approved), work happens on one feature branch per milestone and is merged through pull requests.
+
+## Target formula
+
+- D-6 (section 4, T-7): A loss target is never set above TDEE. If the minimum calorie floor is above TDEE, the target is capped at TDEE and the app shows a plain message.
+- D-7 (section 4 step 5): The fat floor (0.6 g per kg) uses the same adjusted weight as protein (the weight at BMI 25 when BMI is over 30). Carbs never go below 0.
+- D-8 (section 4, T-6, NFR-0.7): Rounding copies the worked example exactly: grams are rounded to the nearest whole number, and carbs are calculated from the unrounded fat kcal.
+- D-9 (FR-0.16, T-8): A custom calorie target has a maximum of 5,000 kcal. Its macros come from the custom calorie number using the same section 4 rules.
+- D-10 (FR-0.17): Targets are recalculated when any formula input changes: weight, height, date of birth, body type, activity, goal or pace.
+
+## Data and API
+
+- D-11 (FR-0.23): FR-0.23 (dated weight entries) is treated as Must, because current weight only lives in `weight_entries`.
+- D-12 (FR-0.23, section 5): "Today" is the phone's local date, for `weight_entries.entry_date` and `daily_targets.valid_from`. If targets change twice on one day, the latest change wins.
+- D-13 (FR-0.17, T-9, section 6): `POST /weights` uses the same ask-first flow as `PATCH /profile`: both return `needsConfirm: true` when a custom target would be replaced, and the user confirms by resending with `confirmReplaceCustom: true`.
+- D-14 (FR-0.24, T-13): For Google users, signing in again after deleting the account creates a fresh, empty account. This is acceptable.
+- D-15 (FR-0.9, section 9): The age check happens at Step 1, as the text says. The flow diagram showing it after Step 2 is wrong.
+
+## Technical
+
+- D-16 (FR-0.4, NFR-0.4): The Supabase session is split across several Expo SecureStore entries (SecureStore holds about 2 KB per value). It is never written to plain storage.
+- D-17 (FR-0.1, FR-0.3): Supabase's built-in email has a very low free-tier rate limit. It is fine for development; a free SMTP provider is needed before launch (see the Phase 6 checklist below).
+- D-18 (FR-0.2, T-1): Google sign-in needs an EAS development build, not Expo Go. The Google OAuth client IDs are created by the project owner.
+- D-19 (section 7): `packages/shared` is imported by both Node (app, Vitest) and Deno (Edge Functions). Relative imports use explicit `.ts` extensions, and bare package names (`zod`, `hono`) are mapped in the function's `deno.json`. CI runs `deno check` on the function to prove this works.
+
+## Phase 6 launch checklist
+
+- [ ] Set up a free SMTP provider for Supabase Auth emails before launch (D-17).
+- [ ] Check the name "EasyFit" is free on Google Play (SRS section 11).
