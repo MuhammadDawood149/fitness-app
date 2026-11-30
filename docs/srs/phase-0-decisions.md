@@ -1,8 +1,7 @@
 # Phase 0 – decisions
 
-Decisions made after reviewing the Phase 0 SRS
-(`docs/srs/Fitness App — Phase 0 SRS Foundation & Onboarding.md`). Where this file and the SRS
-disagree, this file wins. One line per decision, with the requirement or test it affects.
+Decisions made after reviewing the Phase 0 SRS (`docs/srs/phase-0.md`). Where this file and the
+SRS disagree, this file wins. One line per decision, with the requirement or test it affects.
 
 ## Accounts
 
