@@ -40,7 +40,7 @@ SRS disagree, this file wins. One line per decision, with the requirement or tes
 - D-28 (FR-0.18, FR-0.19, T-10): The database requires all gym details to be empty when `trains = false`. When `trains = true` they may be empty during onboarding (Step 5 is saved before Step 6); the backend checks they are filled in at `/onboarding/complete`.
 - D-29 (NFR-0.3, section 4): Known limitation, accepted: the app ships the public key, so a user can skip the backend and write directly to their own rows (for example their own `daily_targets`). RLS still blocks every other user's rows.
 - D-30 (NFR-0.3, NFR-0.5): New tables get no API access automatically. Migrations grant the `authenticated` role exactly what it needs on each table and grant nothing to `anon` (or `service_role`). CI's database is set up the same way, and a test fails if any grant is missing or extra.
-- D-31 (section 7): The `supabase` npm package's install script (which downloads the official Supabase CLI) is allowed; it is the only allowed install script.
+- D-31 (section 7): The Supabase CLI is a dev dependency (the `supabase` npm package). Its install script would be allowed, but version 3 has none, so no install scripts run in this repo.
 
 ## Technical
 
