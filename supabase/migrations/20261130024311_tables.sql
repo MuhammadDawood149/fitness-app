@@ -44,10 +44,14 @@ create table public.profiles (
   updated_at timestamptz not null default now(),
 
   -- Pace only makes sense for lose and gain (FR-0.12).
+  -- Written with CASE so every branch is a definite true/false: with `goal in (...)`, an empty
+  -- goal gives NULL ("unknown"), and a CHECK lets NULL through.
   constraint profiles_pace_matches_goal check (
-    (goal is null and pace is null)
-    or (goal = 'maintain' and pace is null)
-    or (goal in ('lose', 'gain') and pace is not null)
+    case
+      when goal is null then pace is null
+      when goal = 'maintain' then pace is null
+      else pace is not null
+    end
   ),
 
   -- Onboarding can only be marked finished once every answer and the notice are in (FR-0.7, FR-0.14).
