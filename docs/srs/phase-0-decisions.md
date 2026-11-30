@@ -20,6 +20,10 @@ SRS disagree, this file wins. One line per decision, with the requirement or tes
 - D-10 (FR-0.17): Targets are recalculated when any formula input changes: weight, height, date of birth, body type, activity, goal or pace.
 - D-20 (section 4 step 4): When the 25% loss cap applies, the calorie target is rounded up to the next 10 kcal (not to the nearest), so it never ends below the cap.
 - D-21 (section 4 step 5, T-6): Carbs are calculated from unrounded protein and fat kcal; grams are rounded only at the end.
+- D-22 (section 4 step 4, D-6): When a loss target is capped at TDEE, it is rounded down to the next 10 kcal, so it never ends above TDEE.
+- D-23 (FR-0.16, T-8): If a custom target breaks both the minimum and the 25% loss cap, the refusal shows the higher of the two limits (the lowest number that will be accepted).
+- D-24 (FR-0.16): The 25% loss cap applies to any custom target below TDEE, whatever the profile's goal (including maintain).
+- D-25 (FR-0.9, T-4): Someone born on 29 February turns a year older on 1 March in years without a 29 February.
 
 ## Data and API
 
