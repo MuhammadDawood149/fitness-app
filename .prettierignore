@@ -1,0 +1,11 @@
+# Files Prettier should never rewrite.
+node_modules/
+package-lock.json
+coverage/
+dist/
+build/
+.expo/
+
+# Hand-written documents owned by the project owner: keep their formatting as written.
+CLAUDE.md
+docs/srs/phase-0.md
