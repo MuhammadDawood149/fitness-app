@@ -310,7 +310,7 @@ Phase 0 is done when every Must requirement passes and all 15 tests below pass o
 | T-5 | Enter 5 ft 9 in and 176 lb | Stored as 175.3 cm and 79.8 kg; shown back in ft/in and lb | FR-0.10 |
 | T-6 | Male, 22, 175 cm, 80 kg, moderately active, lose steady | 2,220 kcal, 160 g protein, 62 g fat, 256 g carbs | FR-0.15, NFR-0.7 |
 | T-7 | Female, 30, 155 cm, 45 kg, mostly sitting, lose steady | 1,200 kcal, with a message that the minimum was applied | Section 4 limits |
-| T-8 | Male profile types a custom target of 1,000 kcal | Refused, showing the 1,500 kcal minimum | FR-0.16 |
+| T-8 | Male profile with a low TDEE (about 1,566 kcal) types a custom target of 1,000 kcal | Refused, showing the 1,500 kcal minimum | FR-0.16 |
 | T-9 | With a custom target set, log a new weight | App asks before replacing the custom target | FR-0.17 |
 | T-10 | Answer "Not yet" to training | Step 6 is skipped; trains = false saved | FR-0.18 |
 | T-11 | Choose "Suggest one for me" | plan\_choice = suggest saved | FR-0.20 |
