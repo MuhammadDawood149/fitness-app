@@ -18,6 +18,8 @@ SRS disagree, this file wins. One line per decision, with the requirement or tes
 - D-8 (section 4, T-6, NFR-0.7): Rounding copies the worked example exactly: grams are rounded to the nearest whole number, and carbs are calculated from the unrounded fat kcal.
 - D-9 (FR-0.16, T-8): A custom calorie target has a maximum of 5,000 kcal. Its macros come from the custom calorie number using the same section 4 rules.
 - D-10 (FR-0.17): Targets are recalculated when any formula input changes: weight, height, date of birth, body type, activity, goal or pace.
+- D-20 (section 4 step 4): When the 25% loss cap applies, the calorie target is rounded up to the next 10 kcal (not to the nearest), so it never ends below the cap.
+- D-21 (section 4 step 5, T-6): Carbs are calculated from unrounded protein and fat kcal; grams are rounded only at the end.
 
 ## Data and API
 
