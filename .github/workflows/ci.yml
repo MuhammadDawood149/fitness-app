@@ -60,4 +60,17 @@ jobs:
           -x realtime,storage-api,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
 
       - name: Database tests
-        run: npx supabase test db
+        run: |
+          set -o pipefail
+          npx supabase test db 2>&1 | tee db-test-output.txt
+
+      # Repeat the failing lines as an annotation, so they show on the pull request page
+      # (and to anyone not signed in to GitHub, who cannot open the full log).
+      - name: Report failing database tests
+        if: failure()
+        run: |
+          out=$(grep -vE '^\s*ok ' db-test-output.txt | tail -n 80 || true)
+          out="${out//'%'/'%25'}"
+          out="${out//$'\r'/'%0D'}"
+          out="${out//$'\n'/'%0A'}"
+          echo "::error title=Database tests failed::${out}"
