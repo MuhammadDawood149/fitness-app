@@ -33,6 +33,15 @@ SRS disagree, this file wins. One line per decision, with the requirement or tes
 - D-14 (FR-0.24, T-13): For Google users, signing in again after deleting the account creates a fresh, empty account. This is acceptable.
 - D-15 (FR-0.9, section 9): The age check happens at Step 1, as the text says. The flow diagram showing it after Step 2 is wrong.
 
+## Database
+
+- D-26 (FR-0.9, section 5): The database's age rule allows one day of slack (the database's "today" is UTC; Pakistan is UTC+5). The exact 16+ check happens in the backend, using the phone's local date (D-12).
+- D-27 (FR-0.8, FR-0.21): `display_name` is 1–50 characters; the injuries/limits note (`limits_note`) is at most 500 characters.
+- D-28 (FR-0.18, FR-0.19, T-10): The database requires all gym details to be empty when `trains = false`. When `trains = true` they may be empty during onboarding (Step 5 is saved before Step 6); the backend checks they are filled in at `/onboarding/complete`.
+- D-29 (NFR-0.3, section 4): Known limitation, accepted: the app ships the public key, so a user can skip the backend and write directly to their own rows (for example their own `daily_targets`). RLS still blocks every other user's rows.
+- D-30 (NFR-0.3, NFR-0.5): New tables get no API access automatically. Migrations grant the `authenticated` role exactly what it needs on each table and grant nothing to `anon` (or `service_role`). CI's database is set up the same way, and a test fails if any grant is missing or extra.
+- D-31 (section 7): The `supabase` npm package's install script (which downloads the official Supabase CLI) is allowed; it is the only allowed install script.
+
 ## Technical
 
 - D-16 (FR-0.4, NFR-0.4): The Supabase session is split across several Expo SecureStore entries (SecureStore holds about 2 KB per value). It is never written to plain storage.
