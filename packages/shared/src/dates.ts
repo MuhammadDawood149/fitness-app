@@ -27,11 +27,9 @@ function parseIsoDate(value: string): { year: number; month: number; day: number
 }
 
 /** A real calendar date written as "YYYY-MM-DD". */
-export const isoDateSchema = z
-  .string()
-  .refine((value) => parseIsoDate(value) !== null, {
-    message: 'Must be a real date as YYYY-MM-DD',
-  });
+export const isoDateSchema = z.string().refine((value) => parseIsoDate(value) !== null, {
+  message: 'Must be a real date as YYYY-MM-DD',
+});
 
 /**
  * Age in whole years on a given day.
