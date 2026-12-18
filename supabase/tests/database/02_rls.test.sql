@@ -45,13 +45,13 @@ select results_eq($$ select user_id from public.gym_preferences $$, $$ values ('
 -- B's updates to A's rows change nothing (no rows match, so nothing is returned).
 select is_empty($$ update public.profiles set display_name = 'Hacked' where user_id = '00000000-0000-0000-0000-00000000000a' returning 1 $$, 'B cannot change A''s profile');
 select is_empty($$ update public.weight_entries set weight_kg = 99 where user_id = '00000000-0000-0000-0000-00000000000a' returning 1 $$, 'B cannot change A''s weights');
-select is_empty($$ update public.daily_targets set kcal = 900 where user_id = '00000000-0000-0000-0000-00000000000a' returning 1 $$, 'B cannot change A''s targets');
+select is_empty($$ update public.daily_targets set kcal = 1900 where user_id = '00000000-0000-0000-0000-00000000000a' returning 1 $$, 'B cannot change A''s targets');
 select is_empty($$ update public.gym_preferences set days_per_week = 6 where user_id = '00000000-0000-0000-0000-00000000000a' returning 1 $$, 'B cannot change A''s gym preferences');
 
 -- B cannot create rows that belong to someone else (42501 = row-level security violation).
 select throws_ok($$ insert into public.profiles (user_id, display_name, sex, date_of_birth, terms_accepted_at) values ('00000000-0000-0000-0000-00000000000c', 'Fake', 'male', '2000-01-01', now()) $$, '42501', null, 'B cannot create a profile for C');
 select throws_ok($$ insert into public.weight_entries (user_id, entry_date, weight_kg) values ('00000000-0000-0000-0000-00000000000c', '2026-11-30', 70) $$, '42501', null, 'B cannot add a weight for C');
-select throws_ok($$ insert into public.daily_targets (user_id, valid_from, kcal, protein_g, carbs_g, fat_g, formula_version) values ('00000000-0000-0000-0000-00000000000c', '2026-11-30', 900, 0, 0, 0, 1) $$, '42501', null, 'B cannot add a target for C');
+select throws_ok($$ insert into public.daily_targets (user_id, valid_from, kcal, protein_g, carbs_g, fat_g, formula_version) values ('00000000-0000-0000-0000-00000000000c', '2026-11-30', 1900, 0, 0, 0, 1) $$, '42501', null, 'B cannot add a target for C');
 select throws_ok($$ insert into public.gym_preferences (user_id, trains) values ('00000000-0000-0000-0000-00000000000c', false) $$, '42501', null, 'B cannot create gym preferences for C');
 
 -- Nobody can delete rows directly, not even their own (no DELETE grant).

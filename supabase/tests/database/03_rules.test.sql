@@ -2,7 +2,7 @@
 -- 23514 = a CHECK rule refused the value, 23505 = a duplicate, 23502 = a required value is missing.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(40);
+select plan(42);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-000000000001', 'u1@test.local'),
@@ -51,10 +51,12 @@ select lives_ok($$ insert into public.weight_entries (user_id, entry_date, weigh
 
 -- ---- daily_targets ---------------------------------------------------------------------
 select throws_ok($$ insert into public.daily_targets (user_id, valid_from, kcal, protein_g, carbs_g, fat_g, formula_version) values ('00000000-0000-0000-0000-000000000001', '2026-11-30', 2000, -1, 200, 60, 1) $$, '23514', null, 'negative protein is refused');
-select throws_ok($$ insert into public.daily_targets (user_id, valid_from, kcal, protein_g, carbs_g, fat_g, formula_version) values ('00000000-0000-0000-0000-000000000001', '2026-11-30', 0, 0, 0, 0, 1) $$, '23514', null, '0 kcal is refused');
+select throws_ok($$ insert into public.daily_targets (user_id, valid_from, kcal, protein_g, carbs_g, fat_g, formula_version) values ('00000000-0000-0000-0000-000000000001', '2026-11-30', 1199, 60, 150, 33, 1) $$, '23514', null, 'a calculated target of 1,199 kcal is refused (D-32)');
+select throws_ok($$ insert into public.daily_targets (user_id, valid_from, kcal, protein_g, carbs_g, fat_g, is_custom, formula_version) values ('00000000-0000-0000-0000-000000000001', '2026-11-30', 1199, 60, 150, 33, true, 1) $$, '23514', null, 'a custom target of 1,199 kcal is refused (D-32)');
+select throws_ok($$ insert into public.daily_targets (user_id, valid_from, kcal, protein_g, carbs_g, fat_g, formula_version) values ('00000000-0000-0000-0000-000000000001', '2026-11-30', 5001, 160, 900, 139, 1) $$, '23514', null, 'a calculated target of 5,001 kcal is refused (D-32)');
 select throws_ok($$ insert into public.daily_targets (user_id, valid_from, kcal, protein_g, carbs_g, fat_g, is_custom, formula_version) values ('00000000-0000-0000-0000-000000000001', '2026-11-30', 5001, 160, 900, 139, true, 1) $$, '23514', null, 'a custom target of 5,001 kcal is refused (D-9)');
 select lives_ok($$ insert into public.daily_targets (user_id, valid_from, kcal, protein_g, carbs_g, fat_g, is_custom, formula_version) values ('00000000-0000-0000-0000-000000000001', '2026-11-30', 5000, 160, 900, 139, true, 1) $$, 'a custom target of 5,000 kcal is allowed');
-select lives_ok($$ insert into public.daily_targets (user_id, valid_from, kcal, protein_g, carbs_g, fat_g, formula_version) values ('00000000-0000-0000-0000-000000000002', '2026-11-30', 970, 60, 125, 27, 1) $$, 'a calculated target below 1,200 kcal is allowed (D-6 TDEE cap)');
+select lives_ok($$ insert into public.daily_targets (user_id, valid_from, kcal, protein_g, carbs_g, fat_g, formula_version) values ('00000000-0000-0000-0000-000000000002', '2026-11-30', 1200, 60, 156, 33, 1) $$, 'a calculated target of 1,200 kcal is allowed (D-6 no safe loss)');
 select throws_ok($$ insert into public.daily_targets (user_id, valid_from, kcal, protein_g, carbs_g, fat_g, formula_version) values ('00000000-0000-0000-0000-000000000001', '2026-11-30', 2200, 160, 250, 61, 1) $$, '23505', null, 'a second target row for the same day is refused (the backend replaces instead)');
 
 -- ---- gym_preferences (FR-0.18 to FR-0.21, D-27, D-28) -----------------------------------

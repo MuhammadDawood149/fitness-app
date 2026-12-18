@@ -97,8 +97,10 @@ comment on table public.weight_entries is 'Dated weight entries, one per day (la
 create table public.daily_targets (
   user_id uuid not null references auth.users (id) on delete cascade,
   valid_from date not null, -- the phone's local date (D-12)
+  -- Every target, calculated or typed in, is 1,200-5,000 kcal (D-9, D-32). Checked here too, so a
+  -- user writing directly to their own rows (D-29) still cannot set a dangerously low target.
   kcal integer not null
-    constraint daily_targets_kcal_positive check (kcal > 0),
+    constraint daily_targets_kcal_range check (kcal between 1200 and 5000),
   protein_g integer not null
     constraint daily_targets_protein_not_negative check (protein_g >= 0),
   carbs_g integer not null
@@ -109,10 +111,7 @@ create table public.daily_targets (
   formula_version smallint not null
     constraint daily_targets_formula_version_positive check (formula_version >= 1),
 
-  primary key (user_id, valid_from),
-
-  -- A target the user types in is at most 5,000 kcal (D-9).
-  constraint daily_targets_custom_max check (not is_custom or kcal <= 5000)
+  primary key (user_id, valid_from)
 );
 
 comment on table public.daily_targets is 'Daily calorie and macro targets. A new row on every change; valid_from is the first day it applies.';
