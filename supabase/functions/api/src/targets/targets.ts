@@ -36,6 +36,10 @@ export const MINIMUM_KCAL: Record<Sex, number> = {
   prefer_not_to_say: 1350,
 };
 
+/** Every target, calculated or custom, is within this range. The database checks it too (D-32). */
+export const MIN_TARGET_KCAL = 1200;
+export const MAX_TARGET_KCAL = 5000;
+
 /** Step 4: a loss target never goes more than 25% below TDEE. */
 const MAX_LOSS_SHARE_OF_TDEE = 0.25;
 
@@ -73,8 +77,11 @@ export interface TargetInput {
  * - LOSS_CAP: the loss was limited to 25% below TDEE (D-20: rounded up).
  * - MINIMUM: raised to the minimum for this body type.
  * - TDEE_CAP: the minimum was above TDEE, so a loss target was capped at TDEE (D-6: rounded down).
+ * - NO_SAFE_LOSS: TDEE is under 1,200, so no safe loss target exists. The target is 1,200 and the
+ *   app suggests talking to a doctor (D-6, D-32).
+ * - MAXIMUM: lowered to 5,000 kcal (D-32).
  */
-export type LimitApplied = 'LOSS_CAP' | 'MINIMUM' | 'TDEE_CAP';
+export type LimitApplied = 'LOSS_CAP' | 'MINIMUM' | 'TDEE_CAP' | 'NO_SAFE_LOSS' | 'MAXIMUM';
 
 export interface Macros {
   proteinG: number;
@@ -190,10 +197,22 @@ export function calculateTargets(input: TargetInput): Targets {
     limitApplied = 'MINIMUM';
   }
 
-  // D-6: a loss target is never above TDEE, even if the minimum is.
+  // D-6: a loss target is never above TDEE, even if the minimum is...
   if (input.goal === 'lose' && kcal > tdee) {
-    kcal = roundDownTo10(tdee);
-    limitApplied = 'TDEE_CAP';
+    if (tdee < MIN_TARGET_KCAL) {
+      // ...unless TDEE is under 1,200: no target is both safe and a loss.
+      kcal = MIN_TARGET_KCAL;
+      limitApplied = 'NO_SAFE_LOSS';
+    } else {
+      kcal = roundDownTo10(tdee); // D-22: at least 1,200, since TDEE is
+      limitApplied = 'TDEE_CAP';
+    }
+  }
+
+  // D-32: never above 5,000, whatever the goal.
+  if (kcal > MAX_TARGET_KCAL) {
+    kcal = MAX_TARGET_KCAL;
+    limitApplied = 'MAXIMUM';
   }
 
   // Step 5

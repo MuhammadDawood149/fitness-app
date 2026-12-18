@@ -1,5 +1,5 @@
 // Unit tests for SRS section 4: one test per table row, plus the worked example (T-6),
-// T-7, and the decisions D-6, D-7, D-20 and D-21.
+// T-7, and the decisions D-6, D-7, D-20, D-21, D-22 and D-32.
 import { describe, expect, it } from 'vitest';
 import {
   FORMULA_VERSION,
@@ -176,18 +176,75 @@ describe('D-6: a loss target is never above TDEE', () => {
     pace: 'slow',
   };
 
-  it('caps at TDEE, rounded DOWN, when the minimum is above TDEE', () => {
-    // BMR 815.25, TDEE 978.3: the 1,200 minimum is above TDEE.
-    // Nearest 10 would be 980 (above TDEE), so it rounds down to 970.
-    const result = calculateTargets(tiny);
-    expect(result.kcal).toBe(970);
+  it('caps at TDEE, rounded DOWN, when the minimum is above TDEE (D-22)', () => {
+    // Male, 50 kg, 160 cm, 60 years: BMR 1,205, TDEE 1,446. The 1,500 minimum is above TDEE.
+    // Nearest 10 would be 1,450 (above TDEE), so it rounds down to 1,440.
+    const result = calculateTargets({
+      sex: 'male',
+      ageYears: 60,
+      heightCm: 160,
+      weightKg: 50,
+      activityLevel: 'sedentary',
+      goal: 'lose',
+      pace: 'slow',
+    });
+    expect(result.kcal).toBe(1440);
     expect(result.limitApplied).toBe('TDEE_CAP');
+  });
+
+  it('gives 1,200 and no safe loss when TDEE is under 1,200 (D-32)', () => {
+    // BMR 815.25, TDEE 978.3: a loss target would have to be under 1,200.
+    const result = calculateTargets(tiny);
+    expect(result.kcal).toBe(1200);
+    expect(result.limitApplied).toBe('NO_SAFE_LOSS');
+  });
+
+  it('switches at TDEE 1,200: just under is no safe loss, just over is the minimum', () => {
+    // 48.4 kg: BMR 999.25, TDEE 1,199.1. 48.5 kg: BMR 1,000.25, TDEE 1,200.3.
+    const under = calculateTargets({ ...tiny, weightKg: 48.4 });
+    expect(under.kcal).toBe(1200);
+    expect(under.limitApplied).toBe('NO_SAFE_LOSS');
+
+    const over = calculateTargets({ ...tiny, weightKg: 48.5 });
+    expect(over.kcal).toBe(1200);
+    expect(over.limitApplied).toBe('MINIMUM');
   });
 
   it('does not apply to maintain: the minimum still wins', () => {
     const result = calculateTargets({ ...tiny, goal: 'maintain', pace: undefined });
     expect(result.kcal).toBe(1200);
     expect(result.limitApplied).toBe('MINIMUM');
+  });
+});
+
+describe('D-32: a calculated target is never above 5,000', () => {
+  // 300 kg, 230 cm, 16 years, extremely active: BMR 4,362.5, TDEE 8,288.75.
+  const huge: TargetInput = {
+    sex: 'male',
+    ageYears: 16,
+    heightCm: 230,
+    weightKg: 300,
+    activityLevel: 'extra_active',
+    goal: 'gain',
+    pace: 'steady',
+  };
+
+  it('caps a gain target at 5,000, with macros from 5,000', () => {
+    // Protein and the fat floor use the BMI-25 weight, 132.25 kg (D-7).
+    // Protein 1.8 x 132.25 = 238.05 g, fat 5,000 x 25% / 9 = 138.9 g, carbs the rest.
+    expect(calculateTargets(huge)).toMatchObject({
+      kcal: 5000,
+      proteinG: 238,
+      fatG: 139,
+      carbsG: 699,
+      limitApplied: 'MAXIMUM',
+    });
+  });
+
+  it('caps a loss target at 5,000 too', () => {
+    const result = calculateTargets({ ...huge, goal: 'lose' });
+    expect(result.kcal).toBe(5000);
+    expect(result.limitApplied).toBe('MAXIMUM');
   });
 });
 
