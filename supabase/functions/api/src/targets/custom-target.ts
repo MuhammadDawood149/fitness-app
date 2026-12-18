@@ -2,6 +2,7 @@
 // The same safety limits apply (SRS section 4 step 4), plus a 5,000 kcal maximum (D-9).
 // Unlike calculated targets, a custom number is never quietly changed: it is accepted or refused.
 import {
+  MAX_TARGET_KCAL,
   MINIMUM_KCAL,
   calculateTdee,
   lowestLossKcal,
@@ -10,7 +11,7 @@ import {
   type TargetInput,
 } from './targets.ts';
 
-export const MAX_CUSTOM_KCAL = 5000;
+export const MAX_CUSTOM_KCAL = MAX_TARGET_KCAL;
 
 /**
  * Why a custom target was refused. `limitKcal` is the number to show the user:

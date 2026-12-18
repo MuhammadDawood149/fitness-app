@@ -36,3 +36,41 @@ jobs:
 
       - name: Deno check (Edge Function)
         run: npm run check:deno
+
+  # Runs the migrations on a fresh local Supabase database (in Docker, on GitHub's machine only)
+  # and then the pgTAP tests in supabase/tests (NFR-0.3, T-12, T-13, D-30).
+  database:
+    name: Database tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      # Only the database and Auth (which creates auth.users) are needed for these tests.
+      - name: Start local Supabase and apply migrations
+        run: >-
+          npx supabase start
+          -x realtime,storage-api,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+
+      - name: Database tests
+        run: |
+          set -o pipefail
+          npx supabase test db 2>&1 | tee db-test-output.txt
+
+      # Repeat the failing lines as an annotation, so they show on the pull request page
+      # (and to anyone not signed in to GitHub, who cannot open the full log).
+      - name: Report failing database tests
+        if: failure()
+        run: |
+          out=$(grep -vE '^\s*ok ' db-test-output.txt | tail -n 80 || true)
+          out="${out//'%'/'%25'}"
+          out="${out//$'\r'/'%0D'}"
+          out="${out//$'\n'/'%0A'}"
+          echo "::error title=Database tests failed::${out}"

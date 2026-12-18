@@ -13,14 +13,15 @@ SRS disagree, this file wins. One line per decision, with the requirement or tes
 
 ## Target formula
 
-- D-6 (section 4, T-7): A loss target is never set above TDEE. If the minimum calorie floor is above TDEE, the target is capped at TDEE and the app shows a plain message.
+- D-6 (section 4, T-7, D-32): A loss target is never set above TDEE. If the minimum calorie floor is above TDEE, the target is capped at TDEE and the app shows a plain message. Exception: if TDEE is under 1,200, the target is 1,200 and the app says a safe loss target can't be calculated for this profile and suggests talking to a doctor.
 - D-7 (section 4 step 5): The fat floor (0.6 g per kg) uses the same adjusted weight as protein (the weight at BMI 25 when BMI is over 30). Carbs never go below 0.
 - D-8 (section 4, T-6, NFR-0.7): Rounding copies the worked example exactly: grams are rounded to the nearest whole number, and carbs are calculated from the unrounded fat kcal.
 - D-9 (FR-0.16, T-8): A custom calorie target has a maximum of 5,000 kcal. Its macros come from the custom calorie number using the same section 4 rules.
 - D-10 (FR-0.17): Targets are recalculated when any formula input changes: weight, height, date of birth, body type, activity, goal or pace.
 - D-20 (section 4 step 4): When the 25% loss cap applies, the calorie target is rounded up to the next 10 kcal (not to the nearest), so it never ends below the cap.
 - D-21 (section 4 step 5, T-6): Carbs are calculated from unrounded protein and fat kcal; grams are rounded only at the end.
-- D-22 (section 4 step 4, D-6): When a loss target is capped at TDEE, it is rounded down to the next 10 kcal, so it never ends above TDEE.
+- D-22 (section 4 step 4, D-6): When a loss target is capped at TDEE, it is rounded down to the next 10 kcal, so it never ends above TDEE. This only happens when TDEE is 1,200 or more; below that, D-6's exception applies.
+- D-32 (section 4, section 5, D-29): Every target is between 1,200 and 5,000 kcal. The database enforces this on every `daily_targets` row, so it holds even for direct writes. A calculated target above 5,000 is capped at 5,000 and the app says so.
 - D-23 (FR-0.16, T-8): If a custom target breaks both the minimum and the 25% loss cap, the refusal shows the higher of the two limits (the lowest number that will be accepted).
 - D-24 (FR-0.16): The 25% loss cap applies to any custom target below TDEE, whatever the profile's goal (including maintain).
 - D-25 (FR-0.9, T-4): Someone born on 29 February turns a year older on 1 March in years without a 29 February.
@@ -32,6 +33,15 @@ SRS disagree, this file wins. One line per decision, with the requirement or tes
 - D-13 (FR-0.17, T-9, section 6): `POST /weights` uses the same ask-first flow as `PATCH /profile`: both return `needsConfirm: true` when a custom target would be replaced, and the user confirms by resending with `confirmReplaceCustom: true`.
 - D-14 (FR-0.24, T-13): For Google users, signing in again after deleting the account creates a fresh, empty account. This is acceptable.
 - D-15 (FR-0.9, section 9): The age check happens at Step 1, as the text says. The flow diagram showing it after Step 2 is wrong.
+
+## Database
+
+- D-26 (FR-0.9, section 5): The database's age rule allows one day of slack (the database's "today" is UTC; Pakistan is UTC+5). The exact 16+ check happens in the backend, using the phone's local date (D-12).
+- D-27 (FR-0.8, FR-0.21): `display_name` is 1–50 characters; the injuries/limits note (`limits_note`) is at most 500 characters.
+- D-28 (FR-0.18, FR-0.19, T-10): The database requires all gym details to be empty when `trains = false`. When `trains = true` they may be empty during onboarding (Step 5 is saved before Step 6); the backend checks they are filled in at `/onboarding/complete`.
+- D-29 (NFR-0.3, section 4): Known limitation, accepted: the app ships the public key, so a user can skip the backend and write directly to their own rows (for example their own `daily_targets`). RLS still blocks every other user's rows.
+- D-30 (NFR-0.3, NFR-0.5): New tables get no API access automatically. Migrations grant the `authenticated` role exactly what it needs on each table and grant nothing to `anon` (or `service_role`). CI's database is set up the same way, and a test fails if any grant is missing or extra.
+- D-31 (section 7): The Supabase CLI is a dev dependency (the `supabase` npm package). Its install script would be allowed, but version 3 has none, so no install scripts run in this repo.
 
 ## Technical
 
