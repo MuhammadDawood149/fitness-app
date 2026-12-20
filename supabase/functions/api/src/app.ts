@@ -7,6 +7,7 @@ import type { Env } from './env.ts';
 import { ApiFailure } from './errors.ts';
 import { meRoutes } from './routes/me.ts';
 import { onboardingRoutes } from './routes/onboarding.ts';
+import { profileRoutes } from './routes/profile.ts';
 import { targetRoutes } from './routes/targets.ts';
 
 export function createApp(deps: AppDeps) {
@@ -34,6 +35,7 @@ export function createApp(deps: AppDeps) {
   meRoutes(app);
   onboardingRoutes(app);
   targetRoutes(app);
+  profileRoutes(app);
 
   // Unknown routes and crashes still answer in the one error shape (SRS section 6).
   app.notFound((c) =>
