@@ -9,6 +9,15 @@ import Verify from '@/app/verify';
 import ForgotPassword from '@/app/forgot-password';
 import ResetPassword from '@/app/reset-password';
 import Home from '@/app/home';
+import OnboardingLayout from '@/app/onboarding/_layout';
+import AboutYou from '@/app/onboarding/about-you';
+import UnderSixteen from '@/app/onboarding/under-16';
+import Body from '@/app/onboarding/body';
+import Activity from '@/app/onboarding/activity';
+import GoalStep from '@/app/onboarding/goal';
+import Training from '@/app/onboarding/training';
+import TrainingDetails from '@/app/onboarding/training-details';
+import Targets from '@/app/onboarding/targets';
 
 export function renderApp(initialUrl = '/') {
   return renderRouter(
@@ -22,6 +31,15 @@ export function renderApp(initialUrl = '/') {
       'forgot-password': ForgotPassword,
       'reset-password': ResetPassword,
       home: Home,
+      'onboarding/_layout': OnboardingLayout,
+      'onboarding/about-you': AboutYou,
+      'onboarding/under-16': UnderSixteen,
+      'onboarding/body': Body,
+      'onboarding/activity': Activity,
+      'onboarding/goal': GoalStep,
+      'onboarding/training': Training,
+      'onboarding/training-details': TrainingDetails,
+      'onboarding/targets': Targets,
     },
     { initialUrl },
   );

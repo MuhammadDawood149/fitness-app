@@ -59,6 +59,10 @@ SRS disagree, this file wins. One line per decision, with the requirement or tes
 - D-40 (FR-0.1): Passwords need at least 8 characters, checked in the app and set as Supabase's minimum in `supabase/config.jsonc`.
 - D-41 (FR-0.1, FR-0.3): Supabase may send email links to `easyfit://**` and, in the dev project only, `exp://**` (Expo Go). The production project will allow `easyfit://**` only. Auth settings live in `supabase/config.jsonc` and are applied with `supabase config push`, never changed by hand in the dashboard.
 - D-42 (FR-0.4, NFR-0.2): The app learns the sign-in state only from Supabase's `onAuthStateChange` (which first reports the saved session), and the root layout moves the user to the right screen whenever it changes. `Stack.Protected` guards also block screens that don't fit the state, for links that open a screen directly.
+- D-43 (FR-0.8): The date of birth is typed into three number fields (day, month, year) rather than a calendar picker: quicker for a birth date, readable by screen readers, and no extra package. It must be a real date between 1900 and today.
+- D-44 (FR-0.7): After sign-in the app loads `GET /me`. Until onboarding is finished, the user can only be on steps up to the one they have reached (minus Step 6 after "not yet"), and Home is closed. Back opens the previous step with its saved answers, even after an app restart; saving an earlier step again moves to the next screen. If `/me` can't be loaded, the start screen says so and offers "Try again" (no silent retries).
+- D-45 (FR-0.10): In imperial, height is whole feet and inches and weight is whole pounds. Both are converted to metric (1 decimal place) before saving, and switching units converts what has already been typed. Decimal numbers accept "," as well as ".".
+- D-46 (FR-0.9, D-3): Someone who goes back to Step 1 and changes their date of birth to under 16 already has a profile, so `POST /onboarding/under-16` refuses (PROFILE_EXISTS). The stop screen's "OK" then deletes the account with `DELETE /account` instead, so the result is the same: the account is gone.
 
 ## Phase 6 launch checklist
 

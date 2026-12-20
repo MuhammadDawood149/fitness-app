@@ -1,28 +1,33 @@
 // The root of the app: every screen is inside this layout.
 //
-// Two things keep the user on the right screens for their sign-in state:
-// 1. useAuthRedirect (below) moves them whenever the state changes, e.g. Email -> Home on sign-in.
+// Two things keep the user on the right screens (D-42, D-44):
+// 1. useRedirect (below) moves them whenever their state changes: signed out -> Welcome,
+//    reset link -> Reset password, onboarding not finished -> their saved step, done -> Home.
 // 2. Stack.Protected blocks screens that don't fit, e.g. a link that opens /home while signed out.
 import '@/i18n';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Stack, router, useRootNavigationState, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
+import { createQueryClient, useMe } from '@/lib/queries';
+import { allowedOnboardingScreens, stepPath } from '@/onboarding/steps';
 
 const SIGNED_OUT_SCREENS = ['welcome', 'email', 'verify', 'forgot-password'];
 
-function useAuthRedirect() {
+function useRedirect() {
   const { loading, session, recovering } = useAuth();
+  const me = useMe();
   const segments = useSegments();
   const navigationReady = useRootNavigationState()?.key !== undefined;
-  const current: string = segments[0] ?? 'index';
+  const current = segments.join('/') || 'index';
 
   useEffect(() => {
     if (loading || !navigationReady) return;
     // Email links are handled by their own screen, which moves on when it is done.
     if (current === 'auth-callback') return;
 
-    let target: '/welcome' | '/reset-password' | '/home';
+    let target: string;
     let allowed: string[];
     if (!session) {
       target = '/welcome';
@@ -30,37 +35,58 @@ function useAuthRedirect() {
     } else if (recovering) {
       target = '/reset-password';
       allowed = ['reset-password'];
-    } else {
+    } else if (!me.data) {
+      // Loading /me, or it failed: the start screen shows a spinner or "Try again".
+      target = '/';
+      allowed = ['index'];
+    } else if (me.data.onboarding.completed) {
       target = '/home';
       allowed = ['home'];
+    } else {
+      target = stepPath(me.data.onboarding.step); // resume where they stopped (FR-0.7)
+      allowed = allowedOnboardingScreens(me.data);
     }
-    if (!allowed.includes(current)) router.replace(target);
-  }, [loading, navigationReady, session, recovering, current]);
+    if (!allowed.includes(current)) router.replace(target as never);
+  }, [loading, navigationReady, session, recovering, me.data, current]);
 }
 
 function RootNavigator() {
   const { session, recovering } = useAuth();
-  const signedIn = session !== null;
-  useAuthRedirect();
+  const me = useMe();
+  const client = useQueryClient();
+  useRedirect();
+
+  // Forget the previous user's data on sign-out.
+  useEffect(() => {
+    if (!session) client.clear();
+  }, [session, client]);
+
+  const signedIn = session !== null && !recovering;
+  const completed = me.data?.onboarding.completed;
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      {/* The start screen: a loading spinner while the saved session is read. */}
+      {/* The start screen: a spinner while the session and profile load. */}
       <Stack.Screen name="index" />
       <Stack.Screen name="auth-callback" />
 
-      <Stack.Protected guard={!signedIn}>
+      <Stack.Protected guard={session === null}>
         <Stack.Screen name="welcome" />
         <Stack.Screen name="email" />
         <Stack.Screen name="verify" />
         <Stack.Screen name="forgot-password" />
       </Stack.Protected>
 
-      <Stack.Protected guard={signedIn && recovering}>
+      <Stack.Protected guard={session !== null && recovering}>
         <Stack.Screen name="reset-password" />
       </Stack.Protected>
 
-      <Stack.Protected guard={signedIn && !recovering}>
+      {/* Home can't be reached until onboarding is finished (FR-0.7). */}
+      <Stack.Protected guard={signedIn && completed === false}>
+        <Stack.Screen name="onboarding" />
+      </Stack.Protected>
+
+      <Stack.Protected guard={signedIn && completed === true}>
         <Stack.Screen name="home" />
       </Stack.Protected>
     </Stack>
@@ -68,10 +94,13 @@ function RootNavigator() {
 }
 
 export default function RootLayout() {
+  const [queryClient] = useState(createQueryClient);
   return (
-    <AuthProvider>
-      <StatusBar style="dark" />
-      <RootNavigator />
-    </AuthProvider>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <StatusBar style="dark" />
+        <RootNavigator />
+      </AuthProvider>
+    </QueryClientProvider>
   );
 }
