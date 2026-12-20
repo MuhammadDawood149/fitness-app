@@ -54,8 +54,14 @@ SRS disagree, this file wins. One line per decision, with the requirement or tes
 - D-17 (FR-0.1, FR-0.3): Supabase's built-in email has a very low free-tier rate limit. It is fine for development; a free SMTP provider is needed before launch (see the Phase 6 checklist below).
 - D-18 (FR-0.2, T-1): Google sign-in needs an EAS development build, not Expo Go. The Google OAuth client IDs are created by the project owner.
 - D-19 (section 7): `packages/shared` is imported by both Node (app, Vitest) and Deno (Edge Functions). Relative imports use explicit `.ts` extensions, and bare package names (`zod`, `hono`) are mapped in the function's `deno.json`. CI runs `deno check` on the function to prove this works.
+- D-38 (FR-0.1, T-2): Email confirmation uses Supabase's standard link email, because the free tier can't change email templates (so no typed codes) without a custom SMTP provider (D-17). The link opens the app at `auth-callback` and signs the user in (PKCE: only the phone that signed up can use it). Opened on another device, the link still confirms the email, so "I've confirmed my email" signs in with the password from a moment ago, kept in memory only. After an app restart the user simply signs in.
+- D-39 (FR-0.3): Password reset uses the same kind of link. Opened on the phone, it shows "Choose a new password"; the new password is saved with the user signed in, and "Cancel" signs out.
+- D-40 (FR-0.1): Passwords need at least 8 characters, checked in the app and set as Supabase's minimum in `supabase/config.jsonc`.
+- D-41 (FR-0.1, FR-0.3): Supabase may send email links to `easyfit://**` and, in the dev project only, `exp://**` (Expo Go). The production project will allow `easyfit://**` only. Auth settings live in `supabase/config.jsonc` and are applied with `supabase config push`, never changed by hand in the dashboard.
+- D-42 (FR-0.4, NFR-0.2): The app learns the sign-in state only from Supabase's `onAuthStateChange` (which first reports the saved session), and the root layout moves the user to the right screen whenever it changes. `Stack.Protected` guards also block screens that don't fit the state, for links that open a screen directly.
 
 ## Phase 6 launch checklist
 
 - [ ] Set up a free SMTP provider for Supabase Auth emails before launch (D-17).
 - [ ] Check the name "EasyFit" is free on Google Play (SRS section 11).
+- [ ] In the production Supabase project, allow only `easyfit://**` as a redirect URL (D-41).

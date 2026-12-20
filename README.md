@@ -26,14 +26,23 @@ npm install
 
 ## Everyday commands (run from the repo root)
 
-| Command                | What it does                                           |
-| ---------------------- | ------------------------------------------------------ |
-| `npm test`             | Runs every package's tests (Vitest)                    |
-| `npm run typecheck`    | Checks TypeScript types in every package               |
-| `npm run lint`         | Runs ESLint                                            |
-| `npm run format`       | Formats all files with Prettier                        |
-| `npm run format:check` | Checks formatting without changing files               |
-| `npm run check:deno`   | Type-checks the Edge Function the way Deno will run it |
+| Command                | What it does                                              |
+| ---------------------- | --------------------------------------------------------- |
+| `npm test`             | Runs every package's tests (Vitest, and Jest for the app) |
+| `npm run typecheck`    | Checks TypeScript types in every package                  |
+| `npm run lint`         | Runs ESLint                                               |
+| `npm run format`       | Formats all files with Prettier                           |
+| `npm run format:check` | Checks formatting without changing files                  |
+| `npm run check:deno`   | Type-checks the Edge Function the way Deno will run it    |
 
 A pre-commit hook (husky + lint-staged) runs ESLint and Prettier on the files you commit.
 GitHub Actions runs all the checks above on every push and pull request.
+
+## Running the app on your phone
+
+See [apps/mobile/README.md](apps/mobile/README.md).
+
+## Legal pages
+
+The Terms of Use and Privacy Policy are in `docs/legal/` and are published with GitHub Pages
+(from the `docs/` folder of `main`). The app links to them from the Welcome screen.

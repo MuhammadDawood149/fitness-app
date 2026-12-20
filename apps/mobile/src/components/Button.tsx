@@ -1,0 +1,65 @@
+import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
+import { colors, fontSize, radius, spacing, touchSize } from '@/theme';
+
+type Props = {
+  label: string;
+  onPress: () => void;
+  variant?: 'primary' | 'secondary' | 'link';
+  disabled?: boolean;
+  loading?: boolean;
+  testID?: string;
+};
+
+export function Button({
+  label,
+  onPress,
+  variant = 'primary',
+  disabled = false,
+  loading = false,
+  testID,
+}: Props) {
+  const inactive = disabled || loading;
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: inactive, busy: loading }}
+      disabled={inactive}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.base,
+        styles[variant],
+        pressed && variant === 'primary' && styles.primaryPressed,
+        pressed && variant !== 'primary' && styles.pressed,
+        inactive && styles.inactive,
+      ]}
+    >
+      {loading ? (
+        <ActivityIndicator color={variant === 'primary' ? colors.onPrimary : colors.primary} />
+      ) : (
+        <Text style={[styles.label, styles[`${variant}Label`]]}>{label}</Text>
+      )}
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  base: {
+    minHeight: touchSize,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
+  },
+  primary: { backgroundColor: colors.primary },
+  primaryPressed: { backgroundColor: colors.primaryPressed },
+  secondary: { borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.background },
+  link: { minHeight: 40, paddingHorizontal: spacing.sm },
+  pressed: { opacity: 0.6 },
+  inactive: { opacity: 0.45 },
+  label: { fontSize: fontSize.body, fontWeight: '600' },
+  primaryLabel: { color: colors.onPrimary },
+  secondaryLabel: { color: colors.text },
+  linkLabel: { color: colors.primary },
+});

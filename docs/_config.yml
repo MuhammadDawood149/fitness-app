@@ -1,0 +1,5 @@
+# GitHub Pages settings for the docs/ folder. Only the legal pages are published (SRS section 11);
+# the SRS and decisions stay in the repo only.
+title: EasyFit
+exclude:
+  - srs
