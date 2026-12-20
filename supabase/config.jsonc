@@ -467,6 +467,14 @@
     // },
   },
 
+  // EasyFit: the "api" function checks the sign-in token itself (every route except /health,
+  // which must answer without one), so Supabase's own gateway check is turned off for it.
+  "functions": {
+    "api": {
+      "verify_jwt": false
+    }
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,

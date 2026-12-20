@@ -6,14 +6,17 @@
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
-    "check:deno": "node scripts/check-deno.mjs"
+    "check:deno": "node scripts/check-deno.mjs",
+    "test:integration": "vitest run --config vitest.integration.config.ts"
   },
   "dependencies": {
     "@easyfit/shared": "*",
+    "@supabase/supabase-js": "^2.120.1",
     "hono": "^4.13.23"
   },
   "devDependencies": {
     "deno": "^2.9.6",
+    "postgres": "^4.3.0",
     "vitest": "^5.1.2"
   }
 }
