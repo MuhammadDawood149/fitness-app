@@ -161,7 +161,7 @@ describe('the under-16 stop (FR-0.9, D-3, T-4)', () => {
     const onBack = backListener.mock.calls.findLast(
       ([event]) => event === 'hardwareBackPress',
     )?.[1];
-    expect(onBack?.()).toBe(true);
+    expect(onBack?.({ type: 'hardwareBackPress', timeStamp: 0 })).toBe(true);
 
     await fireEvent.press(screen.getByRole('button', { name: 'OK' }));
 
