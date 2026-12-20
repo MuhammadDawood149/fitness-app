@@ -1,14 +1,17 @@
-// Onboarding (FR-0.7 to FR-0.21): one route saves each step, one stops under-16s.
-// POST /onboarding/complete is added in the next step of milestone 4.
+// Onboarding (FR-0.7 to FR-0.21): one route saves each step, one finishes onboarding,
+// one stops under-16s.
 import {
   isOldEnough,
+  onboardingCompleteRequestSchema,
   onboardingStepRequestSchema,
   under16RequestSchema,
   type OnboardingStepRequest,
 } from '@easyfit/shared';
-import type { AuthUser, ProfileRow, Store } from '../deps.ts';
+import type { AuthUser, GymRow, ProfileRow, Store } from '../deps.ts';
 import type { App } from '../env.ts';
 import { ApiFailure } from '../errors.ts';
+import { calculatedRow, formulaInput, targetView } from '../targets/for-profile.ts';
+import { calculateTargets } from '../targets/targets.ts';
 import { readBody } from '../validate.ts';
 
 const LAST_STEP = 7; // Step 7 "Your targets" is finished by POST /onboarding/complete
@@ -125,7 +128,81 @@ async function saveStep(
   }
 }
 
+/** The first answer still missing before onboarding can finish, or null if all are in. */
+function firstMissingAnswer(
+  profile: ProfileRow,
+  weightKg: number | null,
+  gym: GymRow | null,
+): string | null {
+  if (profile.unitSystem === null) return 'unitSystem';
+  if (profile.heightCm === null) return 'heightCm';
+  if (weightKg === null) return 'weightKg';
+  if (profile.activityLevel === null) return 'activityLevel';
+  if (profile.goal === null) return 'goal';
+  if (profile.goal !== 'maintain' && profile.pace === null) return 'pace';
+  if (gym === null) return 'trains';
+  // D-28: the database allows empty gym details during onboarding; finishing needs them all.
+  if (gym.trains) {
+    if (gym.daysPerWeek === null) return 'daysPerWeek';
+    if (gym.experience === null) return 'experience';
+    if (gym.equipment === null) return 'equipment';
+    if (gym.planChoice === null) return 'planChoice';
+  }
+  return null;
+}
+
 export function onboardingRoutes(app: App) {
+  // POST /onboarding/complete – checks every answer, saves today's calculated target and marks
+  // onboarding done (FR-0.7, FR-0.14, FR-0.15). Safe to send twice: once finished, it just
+  // returns the current target.
+  app.post('/onboarding/complete', async (c) => {
+    const { today } = await readBody(c, onboardingCompleteRequestSchema);
+    const store = c.var.store;
+    const [profile, weight, gym] = await Promise.all([
+      store.getProfile(),
+      store.latestWeight(today),
+      store.getGym(),
+    ]);
+    const weightKg = weight?.weightKg ?? null;
+
+    if (!profile || profile.onboardingStep < 7) {
+      throw new ApiFailure(409, 'ONBOARDING_INCOMPLETE', 'Please finish the earlier steps first.');
+    }
+
+    if (profile.onboardingCompletedAt) {
+      const current = await store.currentTarget(today);
+      return c.json({
+        needsConfirm: false as const,
+        target: current ? targetView(current, profile, weightKg, today) : null,
+      });
+    }
+
+    const missing = firstMissingAnswer(profile, weightKg, gym);
+    const input = missing ? null : formulaInput(profile, weightKg, today);
+    if (!input) {
+      const field = missing ?? 'goal';
+      throw new ApiFailure(
+        409,
+        'ONBOARDING_INCOMPLETE',
+        `${field}: This answer is still missing.`,
+        {
+          field,
+        },
+      );
+    }
+
+    // D-36: the target first, then "done", so a failed request can simply be sent again.
+    const row = calculatedRow(calculateTargets(input), today);
+    await store.saveTarget(row);
+    const now = c.var.deps.now().toISOString();
+    await store.updateProfile({ onboardingCompletedAt: now, disclaimerAcceptedAt: now });
+
+    return c.json({
+      needsConfirm: false as const,
+      target: targetView(row, profile, weightKg, today),
+    });
+  });
+
   // PATCH /onboarding/step – saves one step, so closing the app resumes there (FR-0.7, T-3).
   app.patch('/onboarding/step', async (c) => {
     const body = await readBody(c, onboardingStepRequestSchema);

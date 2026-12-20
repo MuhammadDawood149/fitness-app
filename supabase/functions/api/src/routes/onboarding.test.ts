@@ -278,6 +278,129 @@ describe('input checks (section 6, D-35)', () => {
   });
 });
 
+describe('POST /onboarding/complete (FR-0.7, FR-0.14, FR-0.15)', () => {
+  /** The worked example (T-6), answered through every step, with "not yet" for training. */
+  async function readyToFinish() {
+    const s = setup();
+    for (const body of [
+      { step: 1, displayName: 'Ali', sex: 'male', dateOfBirth: '2004-01-01' },
+      { step: 2, unitSystem: 'metric', heightCm: 175, weightKg: 80 },
+      { step: 3, activityLevel: 'moderate' },
+      { step: 4, goal: 'lose', pace: 'steady' },
+      { step: 5, trains: false },
+    ]) {
+      expect((await s.step(body)).status).toBe(200);
+    }
+    const complete = (body: object = { disclaimerAccepted: true }) =>
+      call(s.app, 'POST', '/onboarding/complete', {
+        token: TOKEN,
+        body: { today: TODAY, ...body },
+      });
+    return { ...s, complete };
+  }
+
+  it("saves today's calculated target and marks onboarding done (T-6)", async () => {
+    const { complete, data } = await readyToFinish();
+    const res = await complete();
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({
+      needsConfirm: false,
+      target: {
+        validFrom: TODAY,
+        kcal: 2220,
+        proteinG: 160,
+        carbsG: 256,
+        fatG: 62,
+        isCustom: false,
+        limitApplied: null,
+        lessPrecise: false,
+      },
+    });
+    expect(data().targets).toEqual([
+      {
+        validFrom: TODAY,
+        kcal: 2220,
+        proteinG: 160,
+        carbsG: 256,
+        fatG: 62,
+        isCustom: false,
+        formulaVersion: 1,
+      },
+    ]);
+    expect(data().profile).toMatchObject({
+      onboardingCompletedAt: '2026-12-20T09:00:00.000Z',
+      disclaimerAcceptedAt: '2026-12-20T09:00:00.000Z', // FR-0.14
+    });
+  });
+
+  it('is safe to send twice (D-36)', async () => {
+    const { complete, data } = await readyToFinish();
+    const first = await complete();
+    const second = await complete();
+
+    expect(second.status).toBe(200);
+    expect(second.body).toEqual(first.body);
+    expect(data().targets).toHaveLength(1);
+  });
+
+  it('then /me shows onboarding as finished with the target (FR-0.26)', async () => {
+    const { complete, app } = await readyToFinish();
+    await complete();
+    const me = meResponseSchema.parse(
+      (await call(app, 'GET', `/me?today=${TODAY}`, { token: TOKEN })).body,
+    );
+
+    expect(me.onboarding).toEqual({ step: 7, completed: true });
+    expect(me.target?.kcal).toBe(2220);
+  });
+
+  it('needs the guidance notice accepted (FR-0.14)', async () => {
+    const { complete, data } = await readyToFinish();
+    const res = await complete({ disclaimerAccepted: false });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.field).toBe('disclaimerAccepted');
+    expect(data().profile?.onboardingCompletedAt).toBeNull();
+  });
+
+  it('refuses before Step 7 is reached', async () => {
+    const { app, step } = setup();
+    await throughStep4(step);
+    const res = await call(app, 'POST', '/onboarding/complete', {
+      token: TOKEN,
+      body: { today: TODAY, disclaimerAccepted: true },
+    });
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe('ONBOARDING_INCOMPLETE');
+  });
+
+  it('refuses when training is "yes" but the details are missing (D-28)', async () => {
+    const { complete, data } = await readyToFinish();
+    data().gym = {
+      trains: true,
+      daysPerWeek: null,
+      experience: null,
+      equipment: null,
+      planChoice: null,
+      limitsNote: null,
+    };
+
+    const res = await complete();
+    expect(res.status).toBe(409);
+    expect(res.body.error).toMatchObject({ code: 'ONBOARDING_INCOMPLETE', field: 'daysPerWeek' });
+    expect(data().targets).toEqual([]);
+  });
+
+  it('refuses when the weight is missing', async () => {
+    const { complete, data } = await readyToFinish();
+    data().weights = [];
+
+    const res = await complete();
+    expect(res.body.error).toMatchObject({ code: 'ONBOARDING_INCOMPLETE', field: 'weightKg' });
+  });
+});
+
 describe('POST /onboarding/under-16 (D-3, D-4)', () => {
   const under16 = (app: ReturnType<typeof createApp>, dateOfBirth: string) =>
     call(app, 'POST', '/onboarding/under-16', {
