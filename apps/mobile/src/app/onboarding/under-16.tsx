@@ -1,7 +1,7 @@
 // The under-16 stop (FR-0.9, D-3): a kind message and one "OK" button. Nothing was saved; the
 // backend deletes the account and the app signs out.
-import { useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { useEffect, useState } from 'react';
+import { BackHandler, StyleSheet, Text } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/Button';
@@ -18,6 +18,12 @@ export default function UnderSixteen() {
   const { dob = '' } = useLocalSearchParams<{ dob?: string }>();
   const [busy, setBusy] = useState(false);
   const [errorKey, setErrorKey] = useState<TranslationKey | null>(null);
+
+  // D-3: no going back to change the date. Android's Back button does nothing here.
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => true);
+    return () => subscription.remove();
+  }, []);
 
   async function ok() {
     setErrorKey(null);

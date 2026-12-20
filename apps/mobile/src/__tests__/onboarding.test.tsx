@@ -2,6 +2,7 @@
 // stop, skipping Step 6, and the targets step with "set my own" (FR-0.7 to FR-0.21, T-4).
 import { act, fireEvent, screen, waitFor } from 'expo-router/testing-library';
 import { router } from 'expo-router';
+import { BackHandler } from 'react-native';
 import { feetInchesToCm, poundsToKg } from '@easyfit/shared';
 import { api, ApiError, completedMe, meAtStep, preview } from '@/testing/mock-api';
 import { auth, fakeSession } from '@/testing/mock-supabase';
@@ -140,6 +141,7 @@ describe('Step 1: about you (FR-0.8)', () => {
 
 describe('the under-16 stop (FR-0.9, D-3, T-4)', () => {
   it('shows the message, deletes the account and signs out', async () => {
+    const backListener = jest.spyOn(BackHandler, 'addEventListener');
     api.me.mockResolvedValue(meAtStep(1));
     api.saveStep.mockRejectedValue(new ApiError(403, 'UNDER_16', 'Too young'));
     api.under16.mockResolvedValue({ deleted: true });
@@ -155,6 +157,11 @@ describe('the under-16 stop (FR-0.9, D-3, T-4)', () => {
 
     await waitFor(() => expect(screen).toHavePathname('/onboarding/under-16'));
     expect(screen.getByText('Sorry, EasyFit is for people aged 16 and over')).toBeOnTheScreen();
+    // Android's Back button is swallowed: no going back to change the date (D-3).
+    const onBack = backListener.mock.calls.findLast(
+      ([event]) => event === 'hardwareBackPress',
+    )?.[1];
+    expect(onBack?.()).toBe(true);
 
     await fireEvent.press(screen.getByRole('button', { name: 'OK' }));
 
