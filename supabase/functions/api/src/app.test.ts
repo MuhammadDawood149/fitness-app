@@ -1,22 +1,57 @@
 import { describe, expect, it } from 'vitest';
 import { apiErrorSchema, healthResponseSchema } from '@easyfit/shared';
-import { app } from './app.ts';
+import { createApp } from './app.ts';
+import { createFakeDeps } from './testing/fake-deps.ts';
+import { call } from './testing/call.ts';
+
+function setup() {
+  const fake = createFakeDeps();
+  fake.addUser('token-a');
+  return { app: createApp(fake.deps), fake };
+}
 
 describe('GET /api/health', () => {
-  it('returns 200 with { ok: true }', async () => {
-    const res = await app.request('/api/health');
+  it('returns 200 with { ok: true }, without a sign-in token', async () => {
+    const { app } = setup();
+    const res = await call(app, 'GET', '/health');
 
     expect(res.status).toBe(200);
-    expect(healthResponseSchema.parse(await res.json())).toEqual({ ok: true });
+    expect(healthResponseSchema.parse(res.body)).toEqual({ ok: true });
+  });
+});
+
+describe('sign-in check', () => {
+  it('refuses a request with no token (401, shared error shape)', async () => {
+    const { app } = setup();
+    const res = await call(app, 'GET', '/me');
+
+    expect(res.status).toBe(401);
+    expect(apiErrorSchema.parse(res.body).error.code).toBe('UNAUTHORIZED');
+  });
+
+  it('refuses an unknown or deleted token', async () => {
+    const { app } = setup();
+    expect((await call(app, 'GET', '/me', { token: 'not-a-real-token' })).status).toBe(401);
+  });
+
+  it('refuses a header that is not "Bearer <token>"', async () => {
+    const { app } = setup();
+    const res = await app.request('/api/me', { headers: { Authorization: 'token-a' } });
+    expect(res.status).toBe(401);
+  });
+
+  it('does not reveal which routes exist to someone not signed in', async () => {
+    const { app } = setup();
+    expect((await call(app, 'GET', '/does-not-exist')).status).toBe(401);
   });
 });
 
 describe('unknown routes', () => {
   it('return 404 in the shared error shape', async () => {
-    const res = await app.request('/api/does-not-exist');
+    const { app } = setup();
+    const res = await call(app, 'GET', '/does-not-exist', { token: 'token-a' });
 
     expect(res.status).toBe(404);
-    const body = apiErrorSchema.parse(await res.json());
-    expect(body.error.code).toBe('NOT_FOUND');
+    expect(apiErrorSchema.parse(res.body).error.code).toBe('NOT_FOUND');
   });
 });

@@ -2,22 +2,50 @@
 // so the same code runs on Deno (Edge Functions) and in Vitest (Node).
 import { Hono } from 'hono';
 import type { ApiError, HealthResponse } from '@easyfit/shared';
+import type { AppDeps } from './deps.ts';
+import type { Env } from './env.ts';
+import { ApiFailure } from './errors.ts';
 
-// Supabase sends requests for this function to /api/..., so every route lives under /api.
-export const app = new Hono().basePath('/api');
+export function createApp(deps: AppDeps) {
+  // Supabase sends requests for this function to /api/..., so every route lives under /api.
+  const app = new Hono<Env>().basePath('/api');
 
-// GET /health – used by checks and CI. Needs no sign-in token (SRS section 6).
-app.get('/health', (c) => c.json<HealthResponse>({ ok: true }));
+  // GET /health – used by checks and CI. Needs no sign-in token (SRS section 6).
+  // Registered before the sign-in check, and it answers without calling next(), so the check
+  // below never runs for it.
+  app.get('/health', (c) => c.json<HealthResponse>({ ok: true }));
 
-// Unknown routes and crashes still answer in the one error shape (SRS section 6).
-app.notFound((c) =>
-  c.json<ApiError>({ error: { code: 'NOT_FOUND', message: 'This route does not exist.' } }, 404),
-);
+  // Every other route needs a valid sign-in token: "Authorization: Bearer <token>".
+  app.use('*', async (c, next) => {
+    c.set('deps', deps);
+    const token = /^Bearer (.+)$/.exec(c.req.header('Authorization') ?? '')?.[1];
+    const user = token ? await deps.authenticate(token) : null;
+    if (!token || !user) {
+      throw new ApiFailure(401, 'UNAUTHORIZED', 'Please sign in again.');
+    }
+    c.set('user', user);
+    c.set('store', deps.storeFor(token, user));
+    await next();
+  });
 
-app.onError((err, c) => {
-  console.error(err);
-  return c.json<ApiError>(
-    { error: { code: 'INTERNAL', message: 'Something went wrong. Please try again.' } },
-    500,
+  // Unknown routes and crashes still answer in the one error shape (SRS section 6).
+  app.notFound((c) =>
+    c.json<ApiError>({ error: { code: 'NOT_FOUND', message: 'This route does not exist.' } }, 404),
   );
-});
+
+  app.onError((err, c) => {
+    if (err instanceof ApiFailure) {
+      return c.json<ApiError>(
+        { error: { code: err.code, message: err.message, ...err.extra } },
+        err.status,
+      );
+    }
+    console.error(err);
+    return c.json<ApiError>(
+      { error: { code: 'INTERNAL', message: 'Something went wrong. Please try again.' } },
+      500,
+    );
+  });
+
+  return app;
+}

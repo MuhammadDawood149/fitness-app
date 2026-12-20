@@ -1,0 +1,50 @@
+// Checks request input with the shared Zod schemas (SRS section 6: "failures return 400 naming
+// the field"). If the input has a `today`, it is also checked against the server's clock (D-35),
+// so no route can forget to.
+import type { Context } from 'hono';
+import type { z } from 'zod';
+import type { Env } from './env.ts';
+import { ApiFailure } from './errors.ts';
+import { isTodayAcceptable } from './today.ts';
+
+function check<S extends z.ZodType>(c: Context<Env>, schema: S, input: unknown): z.output<S> {
+  const result = schema.safeParse(input);
+  if (!result.success) {
+    const issue = result.error.issues[0];
+    const field = issue && issue.path.length > 0 ? issue.path.join('.') : undefined;
+    const message = issue?.message ?? 'The request is not valid.';
+    throw new ApiFailure(400, 'VALIDATION', field ? `${field}: ${message}` : message, {
+      ...(field ? { field } : {}),
+    });
+  }
+
+  const data: unknown = result.data;
+  if (typeof data === 'object' && data !== null && 'today' in data) {
+    const today = (data as { today: unknown }).today;
+    if (typeof today === 'string' && !isTodayAcceptable(today, c.var.deps.now())) {
+      throw new ApiFailure(400, 'INVALID_TODAY', "today must be the phone's current date.", {
+        field: 'today',
+      });
+    }
+  }
+  return result.data;
+}
+
+/** The JSON body, checked against `schema`. */
+export async function readBody<S extends z.ZodType>(
+  c: Context<Env>,
+  schema: S,
+): Promise<z.output<S>> {
+  let body: unknown;
+  try {
+    body = await c.req.json();
+  } catch {
+    throw new ApiFailure(400, 'VALIDATION', 'The request body must be JSON.');
+  }
+  return check(c, schema, body);
+}
+
+/** The query string (?today=...), checked against `schema`. */
+export function readQuery<S extends z.ZodType>(c: Context<Env>, schema: S): z.output<S> {
+  return check(c, schema, c.req.query());
+}

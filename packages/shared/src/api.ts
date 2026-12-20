@@ -7,12 +7,42 @@ export const healthResponseSchema = z.object({ ok: z.literal(true) });
 export type HealthResponse = z.infer<typeof healthResponseSchema>;
 
 /**
+ * Every error code the API can return. The app shows a translated message for each one.
+ * - VALIDATION / INVALID_TODAY: 400, a field is missing or wrong (`field` names it).
+ * - UNAUTHORIZED: 401, no valid sign-in token.
+ * - UNDER_16, TERMS_NOT_ACCEPTED: 403, the user may not create a profile (FR-0.9, D-2).
+ * - STEP_NOT_ALLOWED, ONBOARDING_ALREADY_COMPLETE, ONBOARDING_INCOMPLETE, PROFILE_EXISTS,
+ *   CUSTOM_TARGET_MUST_BE_REPLACED: 409, the request doesn't fit the user's current state.
+ * - BELOW_MINIMUM, TOO_FAR_BELOW_TDEE, ABOVE_MAXIMUM: 422, a custom target was refused
+ *   (`limitKcal` is the number to show, FR-0.16).
+ * - NOT_FOUND: 404. INTERNAL: 500.
+ */
+export const apiErrorCodes = [
+  'VALIDATION',
+  'INVALID_TODAY',
+  'UNAUTHORIZED',
+  'UNDER_16',
+  'TERMS_NOT_ACCEPTED',
+  'STEP_NOT_ALLOWED',
+  'ONBOARDING_ALREADY_COMPLETE',
+  'ONBOARDING_INCOMPLETE',
+  'PROFILE_EXISTS',
+  'CUSTOM_TARGET_MUST_BE_REPLACED',
+  'BELOW_MINIMUM',
+  'TOO_FAR_BELOW_TDEE',
+  'ABOVE_MAXIMUM',
+  'NOT_FOUND',
+  'INTERNAL',
+] as const;
+export type ApiErrorCode = (typeof apiErrorCodes)[number];
+
+/**
  * Every error from the API uses this one shape (SRS section 6), e.g.
  * { "error": { "code": "UNDER_16", "message": "..." } }
  */
 export const apiErrorSchema = z.object({
   error: z.object({
-    code: z.string().min(1),
+    code: z.enum(apiErrorCodes),
     message: z.string(),
     /** For VALIDATION errors: the field that failed, e.g. "heightCm" (SRS section 6). */
     field: z.string().optional(),

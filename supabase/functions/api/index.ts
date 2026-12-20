@@ -1,4 +1,21 @@
 // Entry point for the Supabase Edge Function. Runs on Deno only.
-import { app } from './src/app.ts';
+// Supabase gives every Edge Function these 3 variables automatically, so no secrets need setting.
+// The service-role key never leaves the server (NFR-0.5, D-4).
+import { createApp } from './src/app.ts';
+import { supabaseDeps } from './src/supabase-store.ts';
+
+function env(name: string): string {
+  const value = Deno.env.get(name);
+  if (!value) throw new Error(`Missing environment variable ${name}`);
+  return value;
+}
+
+const app = createApp(
+  supabaseDeps({
+    url: env('SUPABASE_URL'),
+    anonKey: env('SUPABASE_ANON_KEY'),
+    serviceRoleKey: env('SUPABASE_SERVICE_ROLE_KEY'),
+  }),
+);
 
 Deno.serve(app.fetch);
