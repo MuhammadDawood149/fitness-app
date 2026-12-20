@@ -46,6 +46,33 @@ describe('sign-in check', () => {
   });
 });
 
+describe('crashes', () => {
+  it('answer 500 in the shared error shape, without details', async () => {
+    const fake = createFakeDeps();
+    fake.addUser('token-a');
+    const app = createApp({
+      ...fake.deps,
+      storeFor: (token, user) => ({
+        ...fake.deps.storeFor(token, user),
+        getProfile: () => Promise.reject(new Error('database is down')),
+      }),
+    });
+    const errors: unknown[] = [];
+    const original = console.error;
+    console.error = (e: unknown) => errors.push(e); // keep the test output clean
+    try {
+      const res = await call(app, 'GET', '/me?today=2026-12-20', { token: 'token-a' });
+      expect(res.status).toBe(500);
+      expect(res.body).toEqual({
+        error: { code: 'INTERNAL', message: 'Something went wrong. Please try again.' },
+      });
+      expect(errors).toHaveLength(1); // logged on the server for debugging
+    } finally {
+      console.error = original;
+    }
+  });
+});
+
 describe('unknown routes', () => {
   it('return 404 in the shared error shape', async () => {
     const { app } = setup();

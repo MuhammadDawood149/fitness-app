@@ -1,6 +1,6 @@
 // Daily calorie and macro targets (SRS section 4, FR-0.15).
 // Pure functions: no database, no network, no clock. Same input -> same output.
-import type { ActivityLevel, Goal, Pace, Sex } from '@easyfit/shared';
+import type { ActivityLevel, Goal, LimitApplied, Pace, Sex } from '@easyfit/shared';
 
 /** Stored with every daily_targets row, so old rows can be explained if the formula changes. */
 export const FORMULA_VERSION = 1;
@@ -72,16 +72,8 @@ export interface TargetInput {
   pace?: Pace | undefined;
 }
 
-/**
- * Which safety limit decided the calorie number, so the app can say so in plain words.
- * - LOSS_CAP: the loss was limited to 25% below TDEE (D-20: rounded up).
- * - MINIMUM: raised to the minimum for this body type.
- * - TDEE_CAP: the minimum was above TDEE, so a loss target was capped at TDEE (D-6: rounded down).
- * - NO_SAFE_LOSS: TDEE is under 1,200, so no safe loss target exists. The target is 1,200 and the
- *   app suggests talking to a doctor (D-6, D-32).
- * - MAXIMUM: lowered to 5,000 kcal (D-32).
- */
-export type LimitApplied = 'LOSS_CAP' | 'MINIMUM' | 'TDEE_CAP' | 'NO_SAFE_LOSS' | 'MAXIMUM';
+/** Which safety limit decided the calorie number: see limitAppliedSchema in @easyfit/shared. */
+export type { LimitApplied };
 
 export interface Macros {
   proteinG: number;

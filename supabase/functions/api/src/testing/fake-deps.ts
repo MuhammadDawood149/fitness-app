@@ -33,7 +33,6 @@ function fakeStore(data: UserData): Store {
         goal: null,
         pace: null,
         targetWeightKg: null,
-        onboardingStep: 1,
         onboardingCompletedAt: null,
         disclaimerAcceptedAt: null,
       };

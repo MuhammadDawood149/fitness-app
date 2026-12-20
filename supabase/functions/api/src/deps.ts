@@ -39,7 +39,7 @@ export interface ProfileRow {
 
 export type NewProfile = Pick<
   ProfileRow,
-  'displayName' | 'sex' | 'dateOfBirth' | 'termsAcceptedAt'
+  'displayName' | 'sex' | 'dateOfBirth' | 'termsAcceptedAt' | 'onboardingStep'
 >;
 
 export type ProfileChanges = Partial<Omit<ProfileRow, 'termsAcceptedAt'>>;

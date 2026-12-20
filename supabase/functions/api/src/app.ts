@@ -5,6 +5,8 @@ import type { ApiError, HealthResponse } from '@easyfit/shared';
 import type { AppDeps } from './deps.ts';
 import type { Env } from './env.ts';
 import { ApiFailure } from './errors.ts';
+import { meRoutes } from './routes/me.ts';
+import { onboardingRoutes } from './routes/onboarding.ts';
 
 export function createApp(deps: AppDeps) {
   // Supabase sends requests for this function to /api/..., so every route lives under /api.
@@ -27,6 +29,9 @@ export function createApp(deps: AppDeps) {
     c.set('store', deps.storeFor(token, user));
     await next();
   });
+
+  meRoutes(app);
+  onboardingRoutes(app);
 
   // Unknown routes and crashes still answer in the one error shape (SRS section 6).
   app.notFound((c) =>
