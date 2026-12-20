@@ -1,0 +1,11 @@
+{
+  "app": {
+    "name": "EasyFit",
+    "loading": "Loading…"
+  },
+  "common": {
+    "back": "Back",
+    "tryAgain": "Try again",
+    "genericError": "Something went wrong. Please try again."
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    // @easyfit/shared imports its files with a .ts extension (D-19); allow that here too.
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    // TypeScript 6 loads no global types unless listed: Jest's describe/it/expect for tests.
+    "types": ["jest"],
+    // "@/lib/supabase" means "src/lib/supabase" (Metro and Jest both understand this).
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx"]
+}
