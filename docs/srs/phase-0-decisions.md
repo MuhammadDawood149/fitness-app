@@ -33,6 +33,11 @@ SRS disagree, this file wins. One line per decision, with the requirement or tes
 - D-13 (FR-0.17, T-9, section 6): `POST /weights` uses the same ask-first flow as `PATCH /profile`: both return `needsConfirm: true` when a custom target would be replaced, and the user confirms by resending with `confirmReplaceCustom: true`.
 - D-14 (FR-0.24, T-13): For Google users, signing in again after deleting the account creates a fresh, empty account. This is acceptable.
 - D-15 (FR-0.9, section 9): The age check happens at Step 1, as the text says. The flow diagram showing it after Step 2 is wrong.
+- D-33 (FR-0.17, T-9, D-13): `confirmReplaceCustom` has three states. Left out: nothing is saved and the reply is `needsConfirm: true`. `true`: the change is saved and the custom target is replaced by the calculated one. `false`: the change is saved and the custom target is kept. If the custom target would break a safety limit after the change, it cannot be kept and only `true` is accepted.
+- D-34 (FR-0.16, FR-0.14): "Set my own" at Step 7: the app calls `POST /onboarding/complete` first (which saves the calculated target), then `PUT /targets/custom`.
+- D-35 (D-12, D-26): Requests that save something or depend on "today" send `today` (the phone's local date, YYYY-MM-DD). The backend accepts it only if it is within one day of its own UTC date; otherwise it replies 400.
+- D-36 (section 6): The backend does not use database transactions. Writes in one request are ordered so that if one fails halfway, sending the same request again finishes the job (for example, `/onboarding/complete` saves the target before marking onboarding done).
+- D-37 (section 7, T-12, T-13): A CI job named "API tests" runs the real routes against a local Supabase stack in GitHub Actions, and is a required check on `main`.
 
 ## Database
 
