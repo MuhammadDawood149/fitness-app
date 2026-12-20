@@ -26,7 +26,8 @@
     "react-i18next": "^18.0.4",
     "react-native": "0.88.2",
     "react-native-safe-area-context": "~5.11.1",
-    "react-native-screens": "~4.31.0"
+    "react-native-screens": "~4.31.0",
+    "react-native-url-polyfill": "^4.0.0"
   },
   "devDependencies": {
     "@react-native/jest-preset": "^0.88.2",
@@ -43,7 +44,7 @@
     "moduleNameMapper": {
       "^@/(.*)$": "<rootDir>/src/$1"
     },
-    "setupFiles": [
+    "setupFilesAfterEnv": [
       "<rootDir>/jest.setup.ts"
     ]
   }

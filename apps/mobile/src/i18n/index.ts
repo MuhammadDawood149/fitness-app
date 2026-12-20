@@ -7,6 +7,12 @@ import { getLocales } from 'expo-localization';
 import en from './en.json';
 
 export const resources = { en: { translation: en } } as const;
+
+// Every key in en.json as a dotted path, e.g. 'auth.errors.invalidCredentials'.
+type Leaves<T, P extends string = ''> = {
+  [K in keyof T & string]: T[K] extends string ? `${P}${K}` : Leaves<T[K], `${P}${K}.`>;
+}[keyof T & string];
+export type TranslationKey = Leaves<typeof en>;
 export const supportedLanguages = Object.keys(resources);
 
 const phoneLanguage = getLocales()[0]?.languageCode ?? 'en';

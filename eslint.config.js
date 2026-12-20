@@ -33,22 +33,18 @@ export default tseslint.config(
         'error',
         {
           mode: 'jsx-only',
+          // Text between tags is always checked. Of the props, only those a user reads or hears;
+          // the rest (variant="link", size="large", routes) are codes for the computer.
           'jsx-attributes': {
-            // Props that hold codes for the computer, not words for the user.
-            exclude: [
-              'testID',
-              'name',
-              'href',
-              'style',
-              'keyboardType',
-              'autoComplete',
-              'textContentType',
-              'autoCapitalize',
-              'returnKeyType',
-              'accessibilityRole',
-              'role',
-              'inputMode',
-              'enterKeyHint',
+            include: [
+              'label',
+              'placeholder',
+              'title',
+              'message',
+              'accessibilityLabel',
+              'accessibilityHint',
+              'aria-label',
+              'alt',
             ],
           },
         },

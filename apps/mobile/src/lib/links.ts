@@ -1,0 +1,6 @@
+// The Terms of Use and Privacy Policy (FR-0.6). Written in docs/legal/ and published with
+// GitHub Pages (SRS section 11); they move to the EasyFit website in Phase 6.
+const LEGAL_BASE = 'https://muhammaddawood149.github.io/fitness-app/legal';
+
+export const TERMS_URL = `${LEGAL_BASE}/terms`;
+export const PRIVACY_URL = `${LEGAL_BASE}/privacy`;
