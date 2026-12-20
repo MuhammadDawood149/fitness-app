@@ -74,3 +74,63 @@ jobs:
           out="${out//$'\r'/'%0D'}"
           out="${out//$'\n'/'%0A'}"
           echo "::error title=Database tests failed::${out}"
+
+  # Runs the real API routes on a fresh local Supabase stack (database, Auth, gateway and the
+  # Edge Function), calling them over HTTP like the app will (D-37, T-12, T-13).
+  api:
+    name: API tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Start local Supabase and apply migrations
+        run: >-
+          npx supabase start
+          -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,logflare,vector,supavisor
+
+      # `supabase start` may already serve the functions; if /health doesn't answer, serve them.
+      - name: Serve the Edge Function
+        run: |
+          health=http://127.0.0.1:54321/functions/v1/api/health
+          wait_for_health() {
+            for _ in $(seq 1 "$1"); do
+              if curl -sf "$health" > /dev/null; then echo "The function is up."; return 0; fi
+              sleep 2
+            done
+            return 1
+          }
+          wait_for_health 5 && exit 0
+          nohup npx supabase functions serve > functions.log 2>&1 &
+          wait_for_health 90 || { echo "The function did not start."; exit 1; }
+
+      - name: API tests
+        run: |
+          set -o pipefail
+          eval "$(npx supabase status -o env)"
+          export SUPABASE_URL="$API_URL" SUPABASE_ANON_KEY="$ANON_KEY"
+          export SUPABASE_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY" SUPABASE_DB_URL="$DB_URL"
+          npm run test:integration --workspace=supabase/functions/api 2>&1 | tee api-test-output.txt
+
+      - name: Report failing API tests
+        if: failure()
+        run: |
+          {
+            echo "Variables from supabase status: $(npx supabase status -o env 2>/dev/null | cut -d= -f1 | tr '\n' ' ')"
+            echo "--- function log ---"
+            tail -n 25 functions.log 2>/dev/null || docker logs --tail 25 "$(docker ps -qf name=edge_runtime | head -n 1)" 2>&1 || true
+            echo "--- tests ---"
+            grep -E 'FAIL|✓|×|Error|AssertionError|Expected|Received|expected|status' api-test-output.txt 2>/dev/null | tail -n 50 || true
+          } > report.txt 2>&1
+          out=$(cat report.txt)
+          out="${out//'%'/'%25'}"
+          out="${out//$'\r'/'%0D'}"
+          out="${out//$'\n'/'%0A'}"
+          echo "::error title=API tests failed::${out}"
