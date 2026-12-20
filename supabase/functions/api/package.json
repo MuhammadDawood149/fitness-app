@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@easyfit/shared": "*",
+    "@supabase/supabase-js": "^2.120.1",
     "hono": "^4.13.23"
   },
   "devDependencies": {
