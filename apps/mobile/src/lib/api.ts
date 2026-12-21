@@ -3,13 +3,21 @@
 // Zod schemas the backend uses, so a mismatch shows up as an error instead of a wrong screen.
 import {
   apiErrorSchema,
+  changeResponseSchema,
   deletedResponseSchema,
+  gymResponseSchema,
   meResponseSchema,
   onboardingStepResponseSchema,
   targetResponseSchema,
   targetsPreviewResponseSchema,
 } from '@easyfit/shared';
-import type { ApiErrorCode, OnboardingStepRequest, TargetsPreviewRequest } from '@easyfit/shared';
+import type {
+  ApiErrorCode,
+  GymPreferencesRequest,
+  OnboardingStepRequest,
+  ProfilePatchRequest,
+  TargetsPreviewRequest,
+} from '@easyfit/shared';
 import type { ZodType } from 'zod';
 import { config } from './config';
 import { localToday } from './dates';
@@ -92,6 +100,24 @@ export const api = {
 
   setCustomTarget: (kcal: number) =>
     request('PUT', '/targets/custom', targetResponseSchema, { today: localToday(), kcal }),
+
+  clearCustomTarget: () =>
+    request('DELETE', '/targets/custom', targetResponseSchema, { today: localToday() }),
+
+  /** Edits answers after onboarding (FR-0.22). confirmReplaceCustom: see D-33. */
+  updateProfile: (body: WithoutToday<ProfilePatchRequest>) =>
+    request('PATCH', '/profile', changeResponseSchema, { ...body, today: localToday() }),
+
+  /** Today's weight (FR-0.23); same ask-first rule as updateProfile (D-13). */
+  saveWeight: (weightKg: number, confirmReplaceCustom?: boolean) =>
+    request('POST', '/weights', changeResponseSchema, {
+      today: localToday(),
+      weightKg,
+      confirmReplaceCustom,
+    }),
+
+  saveGym: (body: GymPreferencesRequest) =>
+    request('PUT', '/gym-preferences', gymResponseSchema, body),
 
   deleteAccount: () => request('DELETE', '/account', deletedResponseSchema, { confirm: 'DELETE' }),
 };

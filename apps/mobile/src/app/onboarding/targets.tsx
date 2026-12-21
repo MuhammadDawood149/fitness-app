@@ -9,8 +9,8 @@ import { Button } from '@/components/Button';
 import { Checkbox } from '@/components/Checkbox';
 import { Notice } from '@/components/Notice';
 import { TextField } from '@/components/TextField';
-import { api, ApiError } from '@/lib/api';
-import { apiErrorKey } from '@/lib/api-errors';
+import { api } from '@/lib/api';
+import { apiErrorKey, customTargetRefusal } from '@/lib/api-errors';
 import { formatNumber } from '@/lib/format';
 import { parseWhole } from '@/lib/numbers';
 import { useMe, useUpdateMe } from '@/lib/queries';
@@ -40,10 +40,6 @@ const MACROS = [
   { label: 'onboarding.targets.fat', field: 'fatG' },
 ] as const;
 
-const REFUSALS = ['BELOW_MINIMUM', 'TOO_FAR_BELOW_TDEE', 'ABOVE_MAXIMUM'] as const;
-type Refusal = (typeof REFUSALS)[number];
-const isRefusal = (code: string): code is Refusal => (REFUSALS as readonly string[]).includes(code);
-
 export default function Targets() {
   const { t } = useTranslation();
   const me = useMe();
@@ -70,11 +66,14 @@ export default function Targets() {
     // Only now does the app move on, so a refused custom target can be fixed right here.
     onSuccess: () => void updateMe.refresh(),
     onError: (e) => {
-      if (e instanceof ApiError && isRefusal(e.code) && e.limitKcal !== undefined) {
-        setError(t(`onboarding.targets.refused.${e.code}`, { kcal: formatNumber(e.limitKcal) }));
-      } else {
-        setError(t(apiErrorKey(e)));
-      }
+      const refusal = customTargetRefusal(e);
+      setError(
+        refusal
+          ? t(`onboarding.targets.refused.${refusal.code}`, {
+              kcal: formatNumber(refusal.limitKcal),
+            })
+          : t(apiErrorKey(e)),
+      );
     },
   });
 

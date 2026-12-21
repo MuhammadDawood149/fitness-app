@@ -4,7 +4,7 @@ import { colors, fontSize, radius, spacing, touchSize } from '@/theme';
 type Props = {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'link';
+  variant?: 'primary' | 'secondary' | 'link' | 'danger';
   disabled?: boolean;
   loading?: boolean;
   testID?: string;
@@ -36,7 +36,9 @@ export function Button({
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={variant === 'primary' ? colors.onPrimary : colors.primary} />
+        <ActivityIndicator
+          color={variant === 'primary' || variant === 'danger' ? colors.onPrimary : colors.primary}
+        />
       ) : (
         <Text style={[styles.label, styles[`${variant}Label`]]}>{label}</Text>
       )}
@@ -56,10 +58,12 @@ const styles = StyleSheet.create({
   primaryPressed: { backgroundColor: colors.primaryPressed },
   secondary: { borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.background },
   link: { minHeight: 40, paddingHorizontal: spacing.sm },
+  danger: { backgroundColor: colors.danger },
   pressed: { opacity: 0.6 },
   inactive: { opacity: 0.45 },
   label: { fontSize: fontSize.body, fontWeight: '600' },
   primaryLabel: { color: colors.onPrimary },
   secondaryLabel: { color: colors.text },
   linkLabel: { color: colors.primary },
+  dangerLabel: { color: colors.onPrimary },
 });

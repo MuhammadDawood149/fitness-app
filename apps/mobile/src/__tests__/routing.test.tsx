@@ -16,7 +16,7 @@ describe('starting the app', () => {
     auth.getSession.mockResolvedValue({ data: { session: fakeSession() }, error: null });
     await renderApp();
     await waitFor(() => expect(screen).toHavePathname('/home'));
-    expect(screen.getByText('Signed in as sara@example.com')).toBeOnTheScreen();
+    expect(screen.getByText('Hi, Sara')).toBeOnTheScreen();
   });
 
   it('starts signed out if the saved session cannot be read', async () => {
@@ -47,11 +47,13 @@ describe('guards', () => {
 });
 
 describe('signing out (FR-0.5)', () => {
-  it('returns to Welcome', async () => {
+  it('signs out from Profile and returns to Welcome', async () => {
     auth.getSession.mockResolvedValue({ data: { session: fakeSession() }, error: null });
     await renderApp();
     await waitFor(() => expect(screen).toHavePathname('/home'));
 
+    await fireEvent.press(screen.getByRole('button', { name: 'Your profile' }));
+    await waitFor(() => expect(screen).toHavePathname('/profile'));
     await fireEvent.press(screen.getByRole('button', { name: 'Sign out' }));
 
     expect(auth.signOut).toHaveBeenCalled();

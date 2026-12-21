@@ -12,6 +12,7 @@ import { supabase } from '@/lib/supabase';
 import { colors, fontSize, radius } from '@/theme';
 import { previousStep, stepPath, TOTAL_STEPS } from './steps';
 import type { StepNumber } from './steps';
+import type { Frame, FrameProps } from '@/forms/frame';
 
 type Props = {
   step: StepNumber;
@@ -91,3 +92,11 @@ const styles = StyleSheet.create({
   fill: { height: 6, borderRadius: radius.pill, backgroundColor: colors.primary },
   title: { fontSize: fontSize.title, fontWeight: '700', color: colors.text },
 });
+
+/** The frame for one onboarding step, so a shared form shows "Step N of 7" and Continue. */
+export function stepFrame(step: StepNumber): Frame {
+  function StepFrame(props: FrameProps) {
+    return <StepScreen step={step} {...props} />;
+  }
+  return StepFrame;
+}

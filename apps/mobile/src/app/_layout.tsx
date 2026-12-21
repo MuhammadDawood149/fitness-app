@@ -14,13 +14,25 @@ import { createQueryClient, useMe } from '@/lib/queries';
 import { allowedOnboardingScreens, stepPath } from '@/onboarding/steps';
 
 const SIGNED_OUT_SCREENS = ['welcome', 'email', 'verify', 'forgot-password'];
+const FINISHED_SCREENS = [
+  'home',
+  'profile',
+  'profile/about',
+  'profile/body',
+  'profile/activity',
+  'profile/goal',
+  'profile/training',
+  'profile/target',
+  'profile/delete-account',
+];
 
 function useRedirect() {
   const { loading, session, recovering } = useAuth();
   const me = useMe();
   const segments = useSegments();
   const navigationReady = useRootNavigationState()?.key !== undefined;
-  const current = segments.join('/') || 'index';
+  // "profile/index" and "profile" are the same screen.
+  const current = segments.filter((s) => s !== 'index').join('/') || 'index';
 
   useEffect(() => {
     if (loading || !navigationReady) return;
@@ -41,7 +53,7 @@ function useRedirect() {
       allowed = ['index'];
     } else if (me.data.onboarding.completed) {
       target = '/home';
-      allowed = ['home'];
+      allowed = FINISHED_SCREENS;
     } else {
       target = stepPath(me.data.onboarding.step); // resume where they stopped (FR-0.7)
       allowed = allowedOnboardingScreens(me.data);
@@ -88,6 +100,7 @@ function RootNavigator() {
 
       <Stack.Protected guard={signedIn && completed === true}>
         <Stack.Screen name="home" />
+        <Stack.Screen name="profile" />
       </Stack.Protected>
     </Stack>
   );

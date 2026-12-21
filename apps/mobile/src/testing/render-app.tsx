@@ -18,6 +18,15 @@ import GoalStep from '@/app/onboarding/goal';
 import Training from '@/app/onboarding/training';
 import TrainingDetails from '@/app/onboarding/training-details';
 import Targets from '@/app/onboarding/targets';
+import ProfileLayout from '@/app/profile/_layout';
+import Profile from '@/app/profile/index';
+import EditAbout from '@/app/profile/about';
+import EditBody from '@/app/profile/body';
+import EditActivity from '@/app/profile/activity';
+import EditGoal from '@/app/profile/goal';
+import EditTraining from '@/app/profile/training';
+import EditTarget from '@/app/profile/target';
+import DeleteAccount from '@/app/profile/delete-account';
 
 export function renderApp(initialUrl = '/') {
   return renderRouter(
@@ -40,6 +49,15 @@ export function renderApp(initialUrl = '/') {
       'onboarding/training': Training,
       'onboarding/training-details': TrainingDetails,
       'onboarding/targets': Targets,
+      'profile/_layout': ProfileLayout,
+      'profile/index': Profile,
+      'profile/about': EditAbout,
+      'profile/body': EditBody,
+      'profile/activity': EditActivity,
+      'profile/goal': EditGoal,
+      'profile/training': EditTraining,
+      'profile/target': EditTarget,
+      'profile/delete-account': DeleteAccount,
     },
     { initialUrl },
   );

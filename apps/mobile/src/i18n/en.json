@@ -74,17 +74,19 @@
     "working": "Signing you in…"
   },
   "home": {
-    "title": "You're signed in",
-    "signedInAs": "Signed in as {{email}}",
-    "comingSoon": "Your profile questions come next.",
-    "signOut": "Sign out"
+    "greeting": "Hi, {{name}}",
+    "targetsTitle": "Today's targets",
+    "own": "This is your own target.",
+    "profile": "Your profile"
   },
   "errors": {
     "invalidToday": "Your phone's date looks wrong. Please check it and try again.",
     "unauthorized": "Please sign in again.",
     "validation": "Please check your answers and try again.",
     "termsNotAccepted": "Please go back and accept the Terms of Use first.",
-    "stepNotAllowed": "Please finish the earlier steps first."
+    "stepNotAllowed": "Please finish the earlier steps first.",
+    "under16": "EasyFit is for people aged 16 and over, so this date of birth can't be saved.",
+    "customMustBeReplaced": "Your own target would be outside the safe range after this change, so it has to be replaced."
   },
   "onboarding": {
     "progress": "Step {{step}} of {{total}}",
@@ -217,5 +219,45 @@
       "notice": "I understand EasyFit gives general guidance, not medical advice.",
       "finish": "Finish"
     }
+  },
+  "profile": {
+    "title": "Your profile",
+    "about": "About you",
+    "body": "Height and weight",
+    "activity": "Activity",
+    "goal": "Goal",
+    "training": "Training",
+    "target": "Daily calorie target",
+    "heightCm": "{{cm}} cm",
+    "heightFtIn": "{{feet}} ft {{inches}} in",
+    "weightKg": "{{kg}} kg",
+    "weightLb": "{{lb}} lb",
+    "targetWeight": "target {{weight}}",
+    "trainingSummary": "{{days}} days a week, {{experience}}, {{equipment}}",
+    "targetOwn": "{{kcal}} kcal, your own",
+    "targetCalculated": "{{kcal}} kcal, calculated",
+    "signOut": "Sign out",
+    "deleteAccount": "Delete account",
+    "save": "Save",
+    "confirm": {
+      "question": "You set your own calorie target. This change gives a new calculated target. Which one should EasyFit use?",
+      "mustReplace": "You set your own calorie target, but after this change it would be outside the safe range, so the new calculated target will replace it.",
+      "replace": "Use the new calculated target",
+      "keep": "Keep my own target",
+      "cancel": "Cancel"
+    },
+    "targetScreen": {
+      "current": "Now: {{kcal}} kcal",
+      "ownNote": "This is your own target.",
+      "calculatedNote": "This is calculated from your answers.",
+      "saveOwn": "Save my own target",
+      "useCalculated": "Use the calculated target"
+    }
+  },
+  "deleteAccount": {
+    "title": "Delete your account",
+    "body": "This permanently deletes your profile, weights, targets and training answers, and your sign-in. It can't be undone.",
+    "typeLabel": "Type DELETE to confirm",
+    "button": "Delete my account"
   }
 }
