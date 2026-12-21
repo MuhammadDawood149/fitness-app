@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
   primary: { backgroundColor: colors.primary },
   primaryPressed: { backgroundColor: colors.primaryPressed },
   secondary: { borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.background },
-  link: { minHeight: 40, paddingHorizontal: spacing.sm },
+  link: { paddingHorizontal: spacing.sm },
   danger: { backgroundColor: colors.danger },
   pressed: { opacity: 0.6 },
   inactive: { opacity: 0.45 },

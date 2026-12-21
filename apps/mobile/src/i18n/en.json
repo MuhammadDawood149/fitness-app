@@ -188,7 +188,7 @@
       "template": "I'll pick a template myself",
       "suggest": "Suggest one for me",
       "limits": "Injuries or limits",
-      "limitsPlaceholder": "For example: bad knee, no jumping",
+      "limitsPlaceholder": "For example: sore knee, no jumping",
       "limitsError": "Keep this under 500 characters."
     },
     "targets": {

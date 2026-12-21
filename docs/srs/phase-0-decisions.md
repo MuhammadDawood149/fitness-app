@@ -68,6 +68,8 @@ SRS disagree, this file wins. One line per decision, with the requirement or tes
 - D-49 (FR-0.17, FR-0.22, FR-0.23): Profile edits units, height and weight on one screen. Only what changed is sent (`PATCH /profile` for units and height, `POST /weights` for weight), and both calls get the same "replace or keep your own target?" answer. If either one asks, the whole change is sent again with the answer.
 - D-50 (FR-0.22, FR-0.17): Profile's edit screens reuse the onboarding questions, so both check answers the same way. When the backend asks before replacing the user's own target, the question replaces the Save button, with "Use the new calculated target", "Keep my own target" (only if it is still safe) and "Cancel".
 - D-51 (FR-0.5, FR-0.26): Sign out moves from Home to Profile, as FR-0.5 says. Home shows a greeting, the four targets, the reason (or "This is your own target"), any safety-limit note, and a link to Profile.
+- D-52 (NFR-0.10, FR-0.15): The word "Fat" is allowed only as the name of the nutrient target, which FR-0.15 requires. No other screen text may use judging words about bodies; a test checks every English string. The Step 6 example "bad knee" became "sore knee".
+- D-53 (NFR-0.9): Every button is at least 48 dp tall, including text-only "link" buttons such as Back (they were 40 dp). The app never turns off font scaling, so text follows the phone's font size.
 
 ## Phase 6 launch checklist
 
