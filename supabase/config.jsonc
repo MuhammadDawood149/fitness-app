@@ -400,6 +400,15 @@
         "skip_nonce_check": false,
         // If enabled, it will allow the user to successfully authenticate when the provider does not return an email address.
         "email_optional": false
+      },
+      // "Continue with Google" (FR-0.2, D-18). The app gets an ID token from Google's account
+      // picker and Supabase checks it, so client_id must be the Google "Web application" client
+      // ID that the app also uses. Both values come from supabase/.env, which Git ignores.
+      "google": {
+        "enabled": true,
+        "client_id": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)",
+        "secret": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)",
+        "skip_nonce_check": false
       }
     },
 
