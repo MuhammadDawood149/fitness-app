@@ -9,6 +9,16 @@ The EasyFit Android app (React Native, Expo SDK 58, Expo Router, i18next).
    the dev project's URL and public (anon) key. Never commit this file.
 3. From the repo root, run `npm run start --workspace=apps/mobile`, then scan the QR code with
    Expo Go. Your phone and laptop must be on the same Wi-Fi.
+4. For email links (confirm sign-up, reset password), start it with a name instead (D-54). Under
+   the QR code, Expo prints `Metro: exp://<IP>:8081`. Stop it (Ctrl+C) and, in `apps/mobile`,
+   start it again with that IP plus `.nip.io`, for example in PowerShell:
+
+   ```powershell
+   $env:REACT_NATIVE_PACKAGER_HOSTNAME = '10.100.21.188.nip.io'; npx expo start
+   ```
+
+   Then open the email **on the phone**. Opened on a computer, the link still confirms the
+   email; tap "I've confirmed my email" in the app to carry on.
 
 Email sign-up, sign-in and password reset all work in Expo Go. Google sign-in needs the EasyFit
 development build instead (D-18); until then its button explains that.

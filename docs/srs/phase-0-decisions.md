@@ -70,6 +70,7 @@ SRS disagree, this file wins. One line per decision, with the requirement or tes
 - D-51 (FR-0.5, FR-0.26): Sign out moves from Home to Profile, as FR-0.5 says. Home shows a greeting, the four targets, the reason (or "This is your own target"), any safety-limit note, and a link to Profile.
 - D-52 (NFR-0.10, FR-0.15): The word "Fat" is allowed only as the name of the nutrient target, which FR-0.15 requires. No other screen text may use judging words about bodies; a test checks every English string. The Step 6 example "bad knee" became "sore knee".
 - D-53 (NFR-0.9): Every button is at least 48 dp tall, including text-only "link" buttons such as Back (they were 40 dp). The app never turns off font scaling, so text follows the phone's font size.
+- D-54 (FR-0.1, FR-0.3, D-41): Supabase refuses email-link addresses whose host is a raw IP, such as Expo Go's `exp://10.100.21.188:8081`, and sends the user to its fallback page instead. When testing email links in Expo Go, start Expo with `REACT_NATIVE_PACKAGER_HOSTNAME=<IP>.nip.io` so the address has a name. Real builds use `easyfit://` and are not affected.
 
 ## Phase 6 launch checklist
 
