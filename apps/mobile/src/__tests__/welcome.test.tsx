@@ -2,6 +2,7 @@
 import { fireEvent, screen, waitFor } from 'expo-router/testing-library';
 import { Linking } from 'react-native';
 import { config } from '@/lib/config';
+import { api, meAtStep } from '@/testing/mock-api';
 import { auth, signsIn } from '@/testing/mock-supabase';
 import { renderApp } from '@/testing/render-app';
 
@@ -80,7 +81,8 @@ describe('Continue with Google (FR-0.2)', () => {
     ).toBeOnTheScreen();
   });
 
-  it('signs in with the Google ID token and records the terms (T-1, D-2)', async () => {
+  it('signs in with Google, records the terms and lands on onboarding Step 1 (T-1, D-2)', async () => {
+    api.me.mockResolvedValue(meAtStep(1)); // a brand-new account has no profile yet
     config.googleWebClientId = 'web-client-id';
     mockGoogle.signIn.mockResolvedValue({ type: 'success', data: { idToken: 'google-id-token' } });
     auth.signInWithIdToken.mockImplementation(signsIn('sara@gmail.com'));
@@ -97,8 +99,7 @@ describe('Continue with Google (FR-0.2)', () => {
     expect(auth.updateUser).toHaveBeenCalledWith({
       data: { terms_accepted_at: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/) },
     });
-    // Milestone 6 sends a new user to onboarding Step 1 from here.
-    await waitFor(() => expect(screen).toHavePathname('/home'));
+    await waitFor(() => expect(screen).toHavePathname('/onboarding/about-you'));
   });
 
   it('does nothing when the user closes the Google picker', async () => {

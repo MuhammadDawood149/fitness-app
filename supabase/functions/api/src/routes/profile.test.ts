@@ -52,6 +52,22 @@ describe('PATCH /profile (FR-0.22)', () => {
     expect(data.targets).toHaveLength(1);
   });
 
+  it('a new target weight never changes the daily target (FR-0.13)', async () => {
+    const { patchProfile, setCustom, data } = setup();
+    const plain = await patchProfile({ targetWeightKg: 72 });
+    expect(plain.body).toMatchObject({ needsConfirm: false, target: { kcal: 2220 } });
+    expect(data.targets).toHaveLength(1);
+
+    // Even with the user's own target, it is not a formula input, so nothing asks first.
+    expect((await setCustom(2300)).status).toBe(200);
+    const withCustom = await patchProfile({ targetWeightKg: 68 });
+    expect(withCustom.body).toMatchObject({
+      needsConfirm: false,
+      target: { kcal: 2300, isCustom: true },
+    });
+    expect(data.profile).toMatchObject({ targetWeightKg: 68 });
+  });
+
   it('a formula input change saves a new target from today (FR-0.17, D-10)', async () => {
     const { patchProfile, data } = setup();
     const res = await patchProfile({ activityLevel: 'light' });

@@ -254,6 +254,33 @@ describe('Steps 3 to 6', () => {
     await waitFor(() => expect(screen).toHavePathname('/onboarding/goal'));
   });
 
+  it('keeps the answer when the network drops, and saves it on retry (NFR-0.11)', async () => {
+    api.me.mockResolvedValue(meAtStep(3));
+    api.saveStep.mockRejectedValueOnce(new ApiError(0, 'NETWORK', 'offline'));
+    await renderApp();
+    await waitFor(() => expect(screen).toHavePathname('/onboarding/activity'));
+
+    await fireEvent.press(screen.getByRole('radio', { name: 'Very active' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
+
+    await waitFor(() =>
+      expect(
+        screen.getByText("Can't reach EasyFit. Check your internet connection and try again."),
+      ).toBeOnTheScreen(),
+    );
+    expect(screen).toHavePathname('/onboarding/activity');
+    expect(screen.getByRole('radio', { name: 'Very active' })).toBeChecked();
+
+    api.saveStep.mockImplementation(() => {
+      api.me.mockResolvedValue(meAtStep(4));
+      return Promise.resolve({ onboardingStep: 4 });
+    });
+    await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
+
+    expect(api.saveStep).toHaveBeenLastCalledWith({ step: 3, activityLevel: 'very_active' });
+    await waitFor(() => expect(screen).toHavePathname('/onboarding/goal'));
+  });
+
   it('asks for a pace only when losing or gaining (FR-0.12, FR-0.13)', async () => {
     meChanges(meAtStep(4), meAtStep(5));
     await renderApp();
