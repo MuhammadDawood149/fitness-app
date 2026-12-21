@@ -1,0 +1,97 @@
+// Talks to the EasyFit backend (the Hono routes in supabase/functions/api, SRS section 6).
+// Every request carries the user's sign-in token, and every answer is checked against the same
+// Zod schemas the backend uses, so a mismatch shows up as an error instead of a wrong screen.
+import {
+  apiErrorSchema,
+  deletedResponseSchema,
+  meResponseSchema,
+  onboardingStepResponseSchema,
+  targetResponseSchema,
+  targetsPreviewResponseSchema,
+} from '@easyfit/shared';
+import type { ApiErrorCode, OnboardingStepRequest, TargetsPreviewRequest } from '@easyfit/shared';
+import type { ZodType } from 'zod';
+import { config } from './config';
+import { localToday } from './dates';
+import { supabase } from './supabase';
+
+/** An error answer from the backend, or NETWORK when it could not be reached at all. */
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: ApiErrorCode | 'NETWORK',
+    message: string,
+    readonly field?: string,
+    readonly limitKcal?: number,
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+type Method = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
+
+async function request<T>(method: Method, path: string, schema: ZodType<T>, body?: unknown) {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token ?? '';
+
+  let response: Response;
+  try {
+    response = await fetch(`${config.apiUrl}${path}`, {
+      method,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new ApiError(0, 'NETWORK', 'The backend could not be reached.');
+  }
+
+  const json: unknown = await response.json().catch(() => null);
+  if (!response.ok) {
+    const parsed = apiErrorSchema.safeParse(json);
+    if (!parsed.success)
+      throw new ApiError(response.status, 'INTERNAL', 'Unexpected error answer.');
+    const { code, message, field, limitKcal } = parsed.data.error;
+    throw new ApiError(response.status, code, message, field, limitKcal);
+  }
+  return schema.parse(json);
+}
+
+/** Leaves out `today`: the client adds the phone's date to every request that needs it. */
+type WithoutToday<T> = T extends unknown ? Omit<T, 'today'> : never;
+
+export const api = {
+  me: () => request('GET', `/me?today=${localToday()}`, meResponseSchema),
+
+  saveStep: (body: WithoutToday<OnboardingStepRequest>) =>
+    request('PATCH', '/onboarding/step', onboardingStepResponseSchema, {
+      ...body,
+      today: localToday(),
+    }),
+
+  under16: (dateOfBirth: string) =>
+    request('POST', '/onboarding/under-16', deletedResponseSchema, {
+      today: localToday(),
+      dateOfBirth,
+    }),
+
+  previewTargets: (body: WithoutToday<TargetsPreviewRequest>) =>
+    request('POST', '/targets/preview', targetsPreviewResponseSchema, {
+      ...body,
+      today: localToday(),
+    }),
+
+  completeOnboarding: () =>
+    request('POST', '/onboarding/complete', targetResponseSchema, {
+      today: localToday(),
+      disclaimerAccepted: true,
+    }),
+
+  setCustomTarget: (kcal: number) =>
+    request('PUT', '/targets/custom', targetResponseSchema, { today: localToday(), kcal }),
+
+  deleteAccount: () => request('DELETE', '/account', deletedResponseSchema, { confirm: 'DELETE' }),
+};

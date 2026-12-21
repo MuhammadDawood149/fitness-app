@@ -8,7 +8,9 @@
     "tryAgain": "Try again",
     "backToStart": "Back to start",
     "genericError": "Something went wrong. Please try again.",
-    "networkError": "Can't reach EasyFit. Check your internet connection and try again."
+    "networkError": "Can't reach EasyFit. Check your internet connection and try again.",
+    "continue": "Continue",
+    "optional": "Optional"
   },
   "welcome": {
     "promise": "Track what you eat, train smarter, completely free.",
@@ -76,5 +78,144 @@
     "signedInAs": "Signed in as {{email}}",
     "comingSoon": "Your profile questions come next.",
     "signOut": "Sign out"
+  },
+  "errors": {
+    "invalidToday": "Your phone's date looks wrong. Please check it and try again.",
+    "unauthorized": "Please sign in again.",
+    "validation": "Please check your answers and try again.",
+    "termsNotAccepted": "Please go back and accept the Terms of Use first.",
+    "stepNotAllowed": "Please finish the earlier steps first."
+  },
+  "onboarding": {
+    "progress": "Step {{step}} of {{total}}",
+    "signOut": "Sign out",
+    "aboutYou": {
+      "title": "About you",
+      "name": "Your name",
+      "namePlaceholder": "What should we call you?",
+      "nameError": "Enter a name of up to 50 characters.",
+      "bodyType": "Body type for calorie calculation",
+      "bodyTypeHint": "Used only to work out your calories.",
+      "male": "Male",
+      "female": "Female",
+      "preferNot": "Prefer not to say",
+      "preferNotHint": "Your targets may be slightly less precise.",
+      "dob": "Date of birth",
+      "day": "Day",
+      "month": "Month",
+      "year": "Year",
+      "dobError": "Enter your real date of birth."
+    },
+    "under16": {
+      "title": "Sorry, EasyFit is for people aged 16 and over",
+      "body": "Calorie targets for younger people need a doctor's advice, so we can't set them up safely here. We haven't saved any of your answers, and your account will be deleted.",
+      "ok": "OK"
+    },
+    "body": {
+      "title": "Your body",
+      "units": "Units",
+      "metric": "Metric",
+      "metricHint": "kg, cm",
+      "imperial": "Imperial",
+      "imperialHint": "lb, ft/in",
+      "height": "Height",
+      "heightCm": "Height (cm)",
+      "feet": "Feet",
+      "inches": "Inches",
+      "weight": "Current weight",
+      "weightKg": "Current weight (kg)",
+      "weightLb": "Current weight (lb)",
+      "heightErrorMetric": "Enter a height between 120 and 230 cm.",
+      "heightErrorImperial": "Enter a height between 3 ft 11 in and 7 ft 6 in.",
+      "weightErrorMetric": "Enter a weight between 30 and 300 kg.",
+      "weightErrorImperial": "Enter a weight between 67 and 661 lb."
+    },
+    "activity": {
+      "title": "How active are you?",
+      "hint": "Count your job and your workouts.",
+      "sedentary": "Mostly sitting",
+      "sedentaryExample": "Student, office job",
+      "light": "Lightly active",
+      "lightExample": "Walking, 1–3 workouts a week",
+      "moderate": "Moderately active",
+      "moderateExample": "3–5 workouts a week",
+      "very_active": "Very active",
+      "very_activeExample": "6–7 workouts a week or a standing job",
+      "extra_active": "Extremely active",
+      "extra_activeExample": "Hard physical job plus training"
+    },
+    "goal": {
+      "title": "Your goal",
+      "lose": "Lose weight",
+      "maintain": "Keep my weight",
+      "gain": "Gain weight",
+      "pace": "How fast?",
+      "slow": "Slow",
+      "steady": "Steady",
+      "slowMetric": "0.25 kg a week",
+      "steadyMetric": "0.5 kg a week",
+      "slowImperial": "About 0.5 lb a week",
+      "steadyImperial": "About 1 lb a week",
+      "targetWeightKg": "Target weight (kg)",
+      "targetWeightLb": "Target weight (lb)",
+      "targetWeightHint": "Shown as progress later. It never changes your daily target."
+    },
+    "training": {
+      "title": "Do you train, or plan to?",
+      "hint": "Gym, home workouts or bodyweight training.",
+      "yes": "Yes",
+      "yesHint": "Ask me a few questions about it",
+      "notYet": "Not yet",
+      "notYetHint": "Skip this for now"
+    },
+    "trainingDetails": {
+      "title": "Your training",
+      "days": "Days per week",
+      "experience": "Experience",
+      "beginner": "Beginner",
+      "beginnerHint": "Under 6 months",
+      "intermediate": "Intermediate",
+      "intermediateHint": "6 months to 2 years",
+      "advanced": "Advanced",
+      "advancedHint": "Over 2 years",
+      "equipment": "Equipment",
+      "full_gym": "Full gym",
+      "home_dumbbells": "Dumbbells at home",
+      "bodyweight": "Bodyweight only",
+      "plan": "Your workout plan",
+      "template": "I'll pick a template myself",
+      "suggest": "Suggest one for me",
+      "limits": "Injuries or limits",
+      "limitsPlaceholder": "For example: bad knee, no jumping",
+      "limitsError": "Keep this under 500 characters."
+    },
+    "targets": {
+      "title": "Your daily targets",
+      "reason": "Based on your weight, activity and goal.",
+      "kcal": "{{kcal}} kcal",
+      "protein": "Protein",
+      "carbs": "Carbs",
+      "fat": "Fat",
+      "grams": "{{grams}} g",
+      "lessPrecise": "You chose \"prefer not to say\", so these may be slightly less precise.",
+      "limits": {
+        "LOSS_CAP": "We limited your loss to 25% below your daily energy use, to keep it safe.",
+        "MINIMUM": "We raised this to the safe minimum for your body type.",
+        "TDEE_CAP": "A bigger loss would go below the safe minimum, so this matches your daily energy use.",
+        "NO_SAFE_LOSS": "We can't work out a safe weight-loss target for your profile, so this is set to 1,200 kcal. Please talk to a doctor before trying to lose weight.",
+        "MAXIMUM": "We lowered this to 5,000 kcal, the highest the app sets."
+      },
+      "setOwn": "Set my own calorie target",
+      "useCalculated": "Use the calculated target",
+      "ownKcal": "My daily calories (kcal)",
+      "ownKcalError": "Enter a whole number of calories.",
+      "refused": {
+        "BELOW_MINIMUM": "That's below the safe minimum for you. The lowest you can set is {{kcal}} kcal.",
+        "TOO_FAR_BELOW_TDEE": "That's more than 25% below your daily energy use. The lowest you can set is {{kcal}} kcal.",
+        "ABOVE_MAXIMUM": "The highest you can set is {{kcal}} kcal."
+      },
+      "notice": "I understand EasyFit gives general guidance, not medical advice.",
+      "finish": "Finish"
+    }
   }
 }

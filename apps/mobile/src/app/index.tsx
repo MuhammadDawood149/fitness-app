@@ -1,11 +1,30 @@
-// The start screen: a spinner while the saved session is read. The root layout then moves the
-// user to Welcome (signed out), Reset password (opened a reset link) or Home (signed in).
+// The start screen: a spinner while the session and profile load. The root layout then moves the
+// user to Welcome, Reset password, their onboarding step or Home. If the profile can't be loaded,
+// it says so and offers "Try again".
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { colors } from '@/theme';
+import { Button } from '@/components/Button';
+import { Notice } from '@/components/Notice';
+import { apiErrorKey } from '@/lib/api-errors';
+import { useMe } from '@/lib/queries';
+import { colors, spacing } from '@/theme';
 
 export default function Index() {
   const { t } = useTranslation();
+  const me = useMe();
+
+  if (me.isError) {
+    return (
+      <View style={styles.center}>
+        <Notice kind="error" message={t(apiErrorKey(me.error))} />
+        <Button
+          label={t('common.tryAgain')}
+          onPress={() => void me.refetch()}
+          loading={me.isFetching}
+        />
+      </View>
+    );
+  }
   return (
     <View style={styles.center}>
       <ActivityIndicator
@@ -20,8 +39,10 @@ export default function Index() {
 const styles = StyleSheet.create({
   center: {
     flex: 1,
-    alignItems: 'center',
+    alignItems: 'stretch',
     justifyContent: 'center',
+    gap: spacing.md,
+    padding: spacing.lg,
     backgroundColor: colors.background,
   },
 });

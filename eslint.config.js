@@ -25,7 +25,11 @@ export default tseslint.config(
   {
     // NFR-0.8: screens and components may not contain text typed directly; it must come from a
     // translation key (t('...')). Tests are exempt: they look for the translated text.
-    files: ['apps/mobile/src/app/**/*.tsx', 'apps/mobile/src/components/**/*.tsx'],
+    files: [
+      'apps/mobile/src/app/**/*.tsx',
+      'apps/mobile/src/components/**/*.tsx',
+      'apps/mobile/src/onboarding/**/*.tsx',
+    ],
     ignores: ['**/*.test.tsx'],
     plugins: { i18next },
     rules: {
