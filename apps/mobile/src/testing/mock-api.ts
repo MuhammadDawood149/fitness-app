@@ -1,6 +1,6 @@
 // A stand-in for the backend client (src/lib/api.ts), used in every test instead of real
 // network calls. Tests set what each call answers; by default the user has finished onboarding.
-import type { Gym, MeResponse, Profile, TargetsPreviewResponse } from '@easyfit/shared';
+import type { Gym, MeResponse, Profile, Target, TargetsPreviewResponse } from '@easyfit/shared';
 
 // The real error class, so screens can check `instanceof ApiError` as they do in the app.
 export const { ApiError } = jest.requireActual<typeof import('@/lib/api')>('@/lib/api');
@@ -13,6 +13,10 @@ export const api = {
   completeOnboarding: jest.fn(),
   setCustomTarget: jest.fn(),
   deleteAccount: jest.fn(),
+  clearCustomTarget: jest.fn(),
+  updateProfile: jest.fn(),
+  saveWeight: jest.fn(),
+  saveGym: jest.fn(),
 };
 
 export const fullProfile: Profile = {
@@ -40,22 +44,24 @@ export const fullGym: Gym = {
   limitsNote: null,
 };
 
+export const fullTarget: Target = {
+  validFrom: '2026-12-01',
+  kcal: 1800,
+  proteinG: 112,
+  carbsG: 203,
+  fatG: 60,
+  isCustom: false,
+  limitApplied: null,
+  lessPrecise: false,
+};
+
 /** /me for a finished user. */
 export function completedMe(): MeResponse {
   return {
     profile: fullProfile,
     currentWeight: { entryDate: '2026-12-01', weightKg: 70 },
     gym: fullGym,
-    target: {
-      validFrom: '2026-12-01',
-      kcal: 1800,
-      proteinG: 112,
-      carbsG: 203,
-      fatG: 60,
-      isCustom: false,
-      limitApplied: null,
-      lessPrecise: false,
-    },
+    target: fullTarget,
     onboarding: { step: 7, completed: true },
   };
 }

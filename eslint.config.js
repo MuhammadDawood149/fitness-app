@@ -29,6 +29,8 @@ export default tseslint.config(
       'apps/mobile/src/app/**/*.tsx',
       'apps/mobile/src/components/**/*.tsx',
       'apps/mobile/src/onboarding/**/*.tsx',
+      'apps/mobile/src/forms/**/*.tsx',
+      'apps/mobile/src/profile/**/*.tsx',
     ],
     ignores: ['**/*.test.tsx'],
     plugins: { i18next },

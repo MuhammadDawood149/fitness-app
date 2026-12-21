@@ -63,6 +63,11 @@ SRS disagree, this file wins. One line per decision, with the requirement or tes
 - D-44 (FR-0.7): After sign-in the app loads `GET /me`. Until onboarding is finished, the user can only be on steps up to the one they have reached (minus Step 6 after "not yet"), and Home is closed. Back opens the previous step with its saved answers, even after an app restart; saving an earlier step again moves to the next screen. If `/me` can't be loaded, the start screen says so and offers "Try again" (no silent retries).
 - D-45 (FR-0.10): In imperial, height is whole feet and inches and weight is whole pounds. Both are converted to metric (1 decimal place) before saving, and switching units converts what has already been typed. Decimal numbers accept "," as well as ".".
 - D-46 (FR-0.9, D-3): Someone who goes back to Step 1 and changes their date of birth to under 16 already has a profile, so `POST /onboarding/under-16` refuses (PROFILE_EXISTS). The stop screen's "OK" then deletes the account with `DELETE /account` instead, so the result is the same: the account is gone.
+- D-47 (FR-0.10, T-5): A saved height or weight is used exactly as saved until the user types in that field. Otherwise showing it in imperial and converting back would change it slightly (175.0 cm shows as 5 ft 9 in, which is 175.3 cm).
+- D-48 (FR-0.9, FR-0.22): On Profile, a date of birth under 16 is refused with a message; nothing is saved or deleted. The under-16 stop screen (D-3) is for onboarding only.
+- D-49 (FR-0.17, FR-0.22, FR-0.23): Profile edits units, height and weight on one screen. Only what changed is sent (`PATCH /profile` for units and height, `POST /weights` for weight), and both calls get the same "replace or keep your own target?" answer. If either one asks, the whole change is sent again with the answer.
+- D-50 (FR-0.22, FR-0.17): Profile's edit screens reuse the onboarding questions, so both check answers the same way. When the backend asks before replacing the user's own target, the question replaces the Save button, with "Use the new calculated target", "Keep my own target" (only if it is still safe) and "Cancel".
+- D-51 (FR-0.5, FR-0.26): Sign out moves from Home to Profile, as FR-0.5 says. Home shows a greeting, the four targets, the reason (or "This is your own target"), any safety-limit note, and a link to Profile.
 
 ## Phase 6 launch checklist
 
