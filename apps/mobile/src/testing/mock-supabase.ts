@@ -25,6 +25,9 @@ export const auth = {
 
 export const supabase = { auth };
 
+/** The sign-in saved on the phone, before Supabase has checked it. None by default. */
+export const readSavedSession = jest.fn<Promise<Session | null>, []>();
+
 /** The session after the latest sign-in or sign-out in this test, if any happened. */
 let latest: { session: Session | null } | null = null;
 
@@ -61,6 +64,7 @@ export function fakeSession(email = 'sara@example.com'): Session {
 export function resetMockSupabase() {
   listeners = [];
   for (const fn of Object.values(auth)) fn.mockReset();
+  readSavedSession.mockReset().mockResolvedValue(null);
 
   // getSession stands for "the session saved on the phone". Like real Supabase, a new listener
   // gets INITIAL_SESSION a moment later, with the session as it is at that moment: a sign-in
