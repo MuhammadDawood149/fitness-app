@@ -10,7 +10,7 @@ import { Stack, router, useRootNavigationState, useSegments } from 'expo-router'
 import { StatusBar } from 'expo-status-bar';
 import { QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
-import { createQueryClient, useMe } from '@/lib/queries';
+import { createQueryClient, useMe, useSavedMe } from '@/lib/queries';
 import { allowedOnboardingScreens, stepPath } from '@/onboarding/steps';
 
 const SIGNED_OUT_SCREENS = ['welcome', 'email', 'verify', 'forgot-password'];
@@ -67,6 +67,7 @@ function RootNavigator() {
   const me = useMe();
   const client = useQueryClient();
   useRedirect();
+  useSavedMe();
 
   // Forget the previous user's data on sign-out.
   useEffect(() => {

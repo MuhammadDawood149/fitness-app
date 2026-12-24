@@ -1,11 +1,11 @@
 // Knows whether someone is signed in, and tells every screen when that changes.
 //
 // On start it reads the saved session from secure storage, so a returning user stays signed in
-// (FR-0.4, T-14). After that, Supabase reports every sign-in, sign-out and token refresh.
+// (FR-0.4, T-14), without waiting for the network (D-57). After that, Supabase reports every sign-in, sign-out and token refresh.
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { supabase } from '@/lib/supabase';
+import { readSavedSession, supabase } from '@/lib/supabase';
 
 type PendingSignUp = { email: string; password: string };
 
@@ -36,14 +36,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Supabase first sends INITIAL_SESSION with the saved session (or null if there is none or it
     // can't be read), then every later change, always in order. Listening to this alone avoids a
     // separate getSession() call that could answer after a newer sign-in and undo it.
+    let answered = false; // true once Supabase has said who is signed in
+    const applySavedSession = async (whenNone: () => void) => {
+      const saved = await readSavedSession();
+      if (answered) return;
+      if (!saved) return whenNone();
+      setSession(saved);
+      setLoading(false);
+    };
+
+    // Supabase refreshes an old sign-in over the network before its first event. Until then, use
+    // the saved one so Home can open at once (NFR-0.2, D-57).
+    void applySavedSession(() => undefined);
+
     const { data } = supabase.auth.onAuthStateChange((event, newSession) => {
+      if (event === 'INITIAL_SESSION' && !newSession) {
+        // Nobody is signed in, or the phone is offline and the refresh failed. In the second case
+        // the sign-in is still saved, so keep it.
+        void applySavedSession(() => {
+          setSession(null);
+          setLoading(false);
+        });
+        return;
+      }
+      answered = true;
       setSession(newSession);
       setLoading(false);
       if (event === 'PASSWORD_RECOVERY') setRecovering(true);
       if (event === 'SIGNED_OUT') setRecovering(false);
       if (newSession) pending.current = null;
     });
-    return () => data.subscription.unsubscribe();
+    return () => {
+      answered = true;
+      data.subscription.unsubscribe();
+    };
   }, []);
 
   const value = useMemo<AuthState>(

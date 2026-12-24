@@ -47,7 +47,8 @@ That's all. We use your health information only to run the app for you.
 - Your information is stored with **Supabase**, the company that hosts the EasyFit database and
   sign-in system. It is sent over encrypted connections.
 - The database only lets each account read and change its own information.
-- On your phone, your sign-in is kept in the phone's encrypted secure storage.
+- On your phone, your sign-in and a copy of your latest profile and targets are kept in the
+  phone's encrypted secure storage. Signing out deletes them.
 - Google sign-in is provided by **Google**, under Google's own privacy policy.
 - We do not give your information to anyone else unless the law requires it.
 

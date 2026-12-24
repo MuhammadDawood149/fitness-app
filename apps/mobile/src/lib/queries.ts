@@ -1,8 +1,10 @@
 // Data loaded from the backend, cached by TanStack Query so screens share one copy.
+import { useEffect } from 'react';
 import { QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { MeResponse } from '@easyfit/shared';
 import { useAuth } from '@/auth/AuthProvider';
 import { api } from './api';
+import { forgetSavedMe, readSavedMe, saveMe } from './saved-me';
 
 export function createQueryClient() {
   // No automatic retries: a failed load shows a "Try again" button instead (D-43).
@@ -22,6 +24,36 @@ export function useMe() {
   const { session } = useAuth();
   const key = useMeKey();
   return useQuery({ queryKey: key, queryFn: api.me, enabled: session !== null });
+}
+
+/**
+ * Keeps a copy of /me on the phone so Home opens without waiting for the backend (NFR-0.2, D-57).
+ * The fresh answer replaces it as soon as it arrives. Only finished users are saved: during
+ * onboarding the step must come from the backend. Used once, in the root layout.
+ */
+export function useSavedMe() {
+  const { loading, session } = useAuth();
+  const userId = session?.user.id;
+  const client = useQueryClient();
+  const { data, dataUpdatedAt } = useMe();
+
+  useEffect(() => {
+    if (!userId) return;
+    void readSavedMe(userId).then((saved) => {
+      const key = ['me', userId];
+      // updatedAt 0 marks it as old, so it is never mistaken for a fresh answer.
+      if (saved && client.getQueryState(key) && client.getQueryData(key) === undefined)
+        client.setQueryData(key, saved, { updatedAt: 0 });
+    });
+  }, [userId, client]);
+
+  useEffect(() => {
+    if (userId && data?.onboarding.completed && dataUpdatedAt > 0) void saveMe(userId, data);
+  }, [userId, data, dataUpdatedAt]);
+
+  useEffect(() => {
+    if (!loading && !userId) void forgetSavedMe();
+  }, [loading, userId]);
 }
 
 /** Changes the cached /me straight away (before the backend is asked again). */

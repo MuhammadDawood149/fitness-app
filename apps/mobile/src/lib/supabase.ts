@@ -4,6 +4,7 @@
 import 'react-native-url-polyfill/auto';
 import { AppState } from 'react-native';
 import { createClient } from '@supabase/supabase-js';
+import type { Session } from '@supabase/supabase-js';
 import { secureStorage } from './secure-storage';
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
@@ -16,8 +17,12 @@ if (!url || !anonKey) {
   );
 }
 
+// Supabase's own default name, written out because readSavedSession needs it too.
+const storageKey = `sb-${new URL(url).hostname.split('.')[0]}-auth-token`;
+
 export const supabase = createClient(url, anonKey, {
   auth: {
+    storageKey,
     storage: secureStorage,
     persistSession: true, // stay signed in across restarts (FR-0.4)
     autoRefreshToken: true,
@@ -27,6 +32,20 @@ export const supabase = createClient(url, anonKey, {
     flowType: 'pkce',
   },
 });
+
+/**
+ * The sign-in saved on the phone, without checking or refreshing it (D-57). Supabase deletes it
+ * when it stops being valid, so if it is there, the user is still signed in.
+ */
+export async function readSavedSession(): Promise<Session | null> {
+  try {
+    const raw = await secureStorage.getItem(storageKey);
+    const saved = raw === null ? null : (JSON.parse(raw) as Partial<Session> | null);
+    return saved?.refresh_token && saved.user?.id ? (saved as Session) : null;
+  } catch {
+    return null;
+  }
+}
 
 // Refresh the session only while the app is on screen, as Supabase recommends for mobile apps.
 AppState.addEventListener('change', (state) => {
