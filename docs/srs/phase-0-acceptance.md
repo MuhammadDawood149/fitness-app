@@ -34,41 +34,41 @@ Checked on 21 December 2026 against [phase-0.md](phase-0.md) and [phase-0-decisi
 
 ## Functional requirements (section 3)
 
-| ID      | Result | Evidence                                                                                                                                               |
-| ------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| FR-0.1  | Pass   | App `email.test.tsx` and `verify.test.tsx`; auth settings in `supabase/config.jsonc` (D-38, D-40, D-41).                                               |
-| FR-0.2  | Pass   | T-1.                                                                                                                                                   |
-| FR-0.3  | Pass   | App `password-reset.test.tsx` (D-39).                                                                                                                  |
-| FR-0.4  | Pass   | T-14; App `secure-storage.test.ts` (D-16).                                                                                                             |
-| FR-0.5  | Pass   | App `routing.test.tsx`: "signs out from Profile and returns to Welcome" (D-51).                                                                        |
-| FR-0.6  | Pass   | App `welcome.test.tsx`: both buttons stay off until the terms box is ticked, and the terms and privacy links open. The pages are live on GitHub Pages. |
-| FR-0.7  | Pass   | App `onboarding.test.tsx` (the onboarding gate) and `profile.test.tsx` (Profile is closed until onboarding is done); T-3 (D-44).                       |
-| FR-0.8  | Pass   | App `onboarding.test.tsx`, Steps 1 and 2 (D-43).                                                                                                       |
-| FR-0.9  | Pass   | T-4; on Profile, a date under 16 is refused without deleting anything (App `profile.test.tsx`, D-48).                                                  |
-| FR-0.10 | Pass   | T-5; untouched imperial values are not rounded (App `profile.test.tsx`, D-47).                                                                         |
-| FR-0.11 | Pass   | App `onboarding.test.tsx` (Step 3). The labels match the SRS examples.                                                                                 |
-| FR-0.12 | Pass   | App `onboarding.test.tsx`: "asks for a pace only when losing or gaining"; API `profile.test.ts`.                                                       |
-| FR-0.13 | Pass   | API `profile.test.ts`: "a new target weight never changes the daily target (FR-0.13)", even with a custom target set.                                  |
-| FR-0.14 | Pass   | App `onboarding.test.tsx`: Finish stays off until the notice is accepted.                                                                              |
-| FR-0.15 | Pass   | T-6; App `onboarding.test.tsx` (the reason line).                                                                                                      |
-| FR-0.16 | Pass   | T-8; App `profile.test.tsx` (going back to the calculated target).                                                                                     |
-| FR-0.17 | Pass   | T-9; API `profile.test.ts` (recalculation, replace, keep, and "must replace"); App `profile.test.tsx` (D-49, D-50).                                    |
-| FR-0.18 | Pass   | T-10.                                                                                                                                                  |
-| FR-0.19 | Pass   | App `onboarding.test.tsx` (Step 6). Days 2 to 6, the experience bands and equipment match the SRS.                                                     |
-| FR-0.20 | Pass   | T-11.                                                                                                                                                  |
-| FR-0.21 | Pass   | App `onboarding.test.tsx` (the limits note is saved, trimmed).                                                                                         |
-| FR-0.22 | Pass   | App `profile.test.tsx`: every answer has an edit screen, using the same forms as onboarding.                                                           |
-| FR-0.23 | Pass   | API `profile.test.ts`: "one weight per day: a second one today replaces the first". DB unique key (D-11).                                              |
-| FR-0.24 | Pass   | T-13.                                                                                                                                                  |
-| FR-0.25 | Pass   | ESLint `i18next/no-literal-string` runs on every screen, component, form and profile file in CI.                                                       |
-| FR-0.26 | Pass   | App `profile.test.tsx`: "shows today's four targets with the reason".                                                                                  |
+| ID      | Result | Evidence                                                                                                                                                                                                   |
+| ------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FR-0.1  | Pass   | App `email.test.tsx` and `verify.test.tsx`; auth settings in `supabase/config.jsonc` (D-38, D-40, D-41). Email links checked by the project owner on a phone with the standalone build (24 December 2026). |
+| FR-0.2  | Pass   | T-1.                                                                                                                                                                                                       |
+| FR-0.3  | Pass   | App `password-reset.test.tsx` (D-39). The email link was part of the same phone check (24 December 2026).                                                                                                  |
+| FR-0.4  | Pass   | T-14; App `secure-storage.test.ts` (D-16).                                                                                                                                                                 |
+| FR-0.5  | Pass   | App `routing.test.tsx`: "signs out from Profile and returns to Welcome" (D-51).                                                                                                                            |
+| FR-0.6  | Pass   | App `welcome.test.tsx`: both buttons stay off until the terms box is ticked, and the terms and privacy links open. The pages are live on GitHub Pages.                                                     |
+| FR-0.7  | Pass   | App `onboarding.test.tsx` (the onboarding gate) and `profile.test.tsx` (Profile is closed until onboarding is done); T-3 (D-44).                                                                           |
+| FR-0.8  | Pass   | App `onboarding.test.tsx`, Steps 1 and 2 (D-43).                                                                                                                                                           |
+| FR-0.9  | Pass   | T-4; on Profile, a date under 16 is refused without deleting anything (App `profile.test.tsx`, D-48).                                                                                                      |
+| FR-0.10 | Pass   | T-5; untouched imperial values are not rounded (App `profile.test.tsx`, D-47).                                                                                                                             |
+| FR-0.11 | Pass   | App `onboarding.test.tsx` (Step 3). The labels match the SRS examples.                                                                                                                                     |
+| FR-0.12 | Pass   | App `onboarding.test.tsx`: "asks for a pace only when losing or gaining"; API `profile.test.ts`.                                                                                                           |
+| FR-0.13 | Pass   | API `profile.test.ts`: "a new target weight never changes the daily target (FR-0.13)", even with a custom target set.                                                                                      |
+| FR-0.14 | Pass   | App `onboarding.test.tsx`: Finish stays off until the notice is accepted.                                                                                                                                  |
+| FR-0.15 | Pass   | T-6; App `onboarding.test.tsx` (the reason line).                                                                                                                                                          |
+| FR-0.16 | Pass   | T-8; App `profile.test.tsx` (going back to the calculated target).                                                                                                                                         |
+| FR-0.17 | Pass   | T-9; API `profile.test.ts` (recalculation, replace, keep, and "must replace"); App `profile.test.tsx` (D-49, D-50).                                                                                        |
+| FR-0.18 | Pass   | T-10.                                                                                                                                                                                                      |
+| FR-0.19 | Pass   | App `onboarding.test.tsx` (Step 6). Days 2 to 6, the experience bands and equipment match the SRS.                                                                                                         |
+| FR-0.20 | Pass   | T-11.                                                                                                                                                                                                      |
+| FR-0.21 | Pass   | App `onboarding.test.tsx` (the limits note is saved, trimmed).                                                                                                                                             |
+| FR-0.22 | Pass   | App `profile.test.tsx`: every answer has an edit screen, using the same forms as onboarding.                                                                                                               |
+| FR-0.23 | Pass   | API `profile.test.ts`: "one weight per day: a second one today replaces the first". DB unique key (D-11).                                                                                                  |
+| FR-0.24 | Pass   | T-13.                                                                                                                                                                                                      |
+| FR-0.25 | Pass   | ESLint `i18next/no-literal-string` runs on every screen, component, form and profile file in CI.                                                                                                           |
+| FR-0.26 | Pass   | App `profile.test.tsx`: "shows today's four targets with the reason".                                                                                                                                      |
 
 ## Non-functional requirements (section 8)
 
 | ID       | Result                                              | Evidence                                                                                                                                                                                                                                                     |
 | -------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| NFR-0.1  | Pass (screen count); timing still to check          | Onboarding has 7 steps; non-gym users answer 6. The under-3-minutes target needs a timed run on a phone.                                                                                                                                                     |
-| NFR-0.2  | Pass                                                | First timing failed (3 to 5 seconds, 24 December 2026). Home now opens from data saved on the phone (D-57), and three starts timed by hand were all under 2 seconds.                                                                                         |
+| NFR-0.1  | Pass                                                | Onboarding has 7 steps; non-gym users answer 6. A first run timed by the project owner on a phone took under 3 minutes (24 December 2026).                                                                                                                   |
+| NFR-0.2  | Pass                                                | First timing failed (3 to 5 seconds, 24 December 2026). Home now opens from data saved on the phone (D-57), and three starts timed by hand were all under 2 seconds. In airplane mode Home still shows the saved numbers.                                    |
 | NFR-0.3  | Pass                                                | T-12; DB `01_privileges.test.sql` (RLS on for every table, exact grants; D-30).                                                                                                                                                                              |
 | NFR-0.4  | Pass                                                | App `secure-storage.test.ts`. The session is stored only through the chunked SecureStore adapter (D-16).                                                                                                                                                     |
 | NFR-0.5  | Pass                                                | App `phase-0-rules.test.tsx`: "the app code never mentions the service-role key". The only env file in Git is `.env.example`. The Android bundle has no key-like tokens; its one `sb_secret_` text is Supabase's library checking a key's prefix, not a key. |
@@ -84,6 +84,4 @@ Checked on 21 December 2026 against [phase-0.md](phase-0.md) and [phase-0-decisi
 
 These need a real phone, or a setup only the project owner can do:
 
-1. **Email links on a phone (FR-0.1, FR-0.3):** sign up with a real email, open the confirmation link on the phone, and try a password reset link.
-2. **Onboarding time (NFR-0.1):** time a first run from Step 1 to Home (target: under 3 minutes).
-3. **Screen sizes (NFR-0.12):** look at every screen on a small (5-inch) and a large (7-inch) phone or emulator.
+1. **Screen sizes (NFR-0.12):** look at every screen on a small (5-inch) and a large (7-inch) phone or emulator.
