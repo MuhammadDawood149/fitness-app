@@ -35,6 +35,15 @@ Supabase's free email service sends only a few emails per hour (D-17), so test s
 
 Google sign-in needs the two Google OAuth clients described in D-55.
 
+## Standalone build (no laptop needed)
+
+In `apps/mobile`, run `npx eas-cli@latest build --profile preview --platform android`. This is the
+app as users get it, so use it to time the start (T-14, NFR-0.2). It can't read `.env`; its public
+settings are stored on Expo. After changing `.env`, run
+`npx eas-cli@latest env:push --environment preview --path .env` before building (D-56).
+
+It replaces the development build on the phone, because both are the same app to Android.
+
 ## Folders
 
 | Folder           | Holds                                                                  |
