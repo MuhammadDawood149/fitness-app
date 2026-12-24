@@ -25,6 +25,16 @@ development build instead (D-18); until then its button explains that.
 
 Supabase's free email service sends only a few emails per hour (D-17), so test sign-ups sparingly.
 
+## Run it with Google sign-in (development build)
+
+1. Install the latest development build from the project's Builds page on expo.dev. Make a new one
+   only when a native package or `app.json` changes: in `apps/mobile`, run
+   `npx eas-cli@latest build --profile development --platform android`.
+2. In `apps/mobile`, run `npx expo start --dev-client` and scan the QR code. The `.nip.io` name
+   above works here too.
+
+Google sign-in needs the two Google OAuth clients described in D-55.
+
 ## Folders
 
 | Folder           | Holds                                                                  |
