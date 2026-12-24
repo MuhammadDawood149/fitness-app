@@ -70,6 +70,8 @@ SRS disagree, this file wins. One line per decision, with the requirement or tes
 - D-51 (FR-0.5, FR-0.26): Sign out moves from Home to Profile, as FR-0.5 says. Home shows a greeting, the four targets, the reason (or "This is your own target"), any safety-limit note, and a link to Profile.
 - D-52 (NFR-0.10, FR-0.15): The word "Fat" is allowed only as the name of the nutrient target, which FR-0.15 requires. No other screen text may use judging words about bodies; a test checks every English string. The Step 6 example "bad knee" became "sore knee".
 - D-53 (NFR-0.9): Every button is at least 48 dp tall, including text-only "link" buttons such as Back (they were 40 dp). The app never turns off font scaling, so text follows the phone's font size.
+- D-54 (FR-0.1, FR-0.3, D-41): Supabase refuses email-link addresses whose host is a raw IP, such as Expo Go's `exp://10.100.21.188:8081`, and sends the user to its fallback page instead. When testing email links in Expo Go, start Expo with `REACT_NATIVE_PACKAGER_HOSTNAME=<IP>.nip.io` so the address has a name. Real builds use `easyfit://` and are not affected.
+- D-55 (FR-0.2, T-1, D-18): Google sign-in uses one Google Cloud project with two OAuth clients. The "Web application" client's ID is used by the app (`EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`) and by Supabase, which checks Google's ID token against it. The "Android" client (package `com.easyfitapp.mobile` plus the SHA-1 of the EAS signing key) lets the app ask Google at all. The Supabase client ID and secret live in `supabase/.env` (Git-ignored) and reach the dev project through `supabase config push --yes`; the CLI does not read a piped "y". The app's development build is made with EAS (`eas.json`, profile `development`).
 
 ## Phase 6 launch checklist
 

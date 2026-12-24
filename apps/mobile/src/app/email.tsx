@@ -105,7 +105,9 @@ export default function EmailScreen() {
 
   return (
     <Screen>
-      <Button label={t('common.back')} variant="link" onPress={() => router.back()} />
+      <View style={styles.top}>
+        <Button label={t('common.back')} variant="link" onPress={() => router.back()} />
+      </View>
       <Text style={styles.title} accessibilityRole="header">
         {t(signingUp ? 'auth.signUpTitle' : 'auth.signInTitle')}
       </Text>
@@ -163,6 +165,7 @@ export default function EmailScreen() {
 }
 
 const styles = StyleSheet.create({
+  top: { flexDirection: 'row' },
   title: { fontSize: fontSize.title, fontWeight: '700', color: colors.text },
   hint: { fontSize: fontSize.small, color: colors.textMuted, marginTop: spacing.xs },
 });

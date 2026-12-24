@@ -22,6 +22,12 @@
       "expo-secure-store",
       "expo-localization",
       "@react-native-google-signin/google-signin"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "1fda1c0c-1cba-45b7-8695-690c31ab9e50"
+      }
+    },
+    "owner": "mdawood149"
   }
 }
