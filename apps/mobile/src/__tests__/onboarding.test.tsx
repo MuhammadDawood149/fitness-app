@@ -281,6 +281,16 @@ describe('Steps 3 to 6', () => {
     await waitFor(() => expect(screen).toHavePathname('/onboarding/goal'));
   });
 
+  it('explains the target weight in text that can wrap on a small screen (FR-0.13, NFR-0.12)', async () => {
+    api.me.mockResolvedValue(meAtStep(4));
+    await renderApp();
+    await waitFor(() => expect(screen).toHavePathname('/onboarding/goal'));
+
+    expect(
+      screen.getByText('Shown as progress later. It never changes your daily target.'),
+    ).toBeOnTheScreen();
+  });
+
   it('asks for a pace only when losing or gaining (FR-0.12, FR-0.13)', async () => {
     meChanges(meAtStep(4), meAtStep(5));
     await renderApp();

@@ -2,18 +2,25 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import type { TextInputProps } from 'react-native';
 import { colors, fontSize, radius, spacing, touchSize } from '@/theme';
 
-type Props = Omit<TextInputProps, 'style'> & { label: string; error?: string };
+type Props = Omit<TextInputProps, 'style'> & {
+  label: string;
+  /** Help shown under the box. Long text goes here, not in placeholder, which can't wrap. */
+  hint?: string;
+  error?: string;
+};
 
-export function TextField({ label, error, ...input }: Props) {
+export function TextField({ label, hint, error, ...input }: Props) {
   return (
     <View style={styles.wrap}>
       <Text style={styles.label}>{label}</Text>
       <TextInput
         accessibilityLabel={label}
+        accessibilityHint={hint}
         placeholderTextColor={colors.textMuted}
         style={[styles.input, error ? styles.inputError : null]}
         {...input}
       />
+      {hint ? <Text style={styles.hint}>{hint}</Text> : null}
       {error ? <Text style={styles.error}>{error}</Text> : null}
     </View>
   );
@@ -33,5 +40,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   inputError: { borderColor: colors.danger },
+  hint: { fontSize: fontSize.small, color: colors.textMuted },
   error: { fontSize: fontSize.small, color: colors.danger },
 });
