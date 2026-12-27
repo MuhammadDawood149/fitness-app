@@ -87,7 +87,7 @@ export function GoalForm({ Frame, me, onSubmit, busy, error }: FormProps<GoalVal
       ) : null}
       <TextField
         label={`${t(metric ? 'onboarding.goal.targetWeightKg' : 'onboarding.goal.targetWeightLb')} · ${t('common.optional')}`}
-        placeholder={t('onboarding.goal.targetWeightHint')}
+        hint={t('onboarding.goal.targetWeightHint')}
         value={target}
         onChangeText={setTarget}
         error={targetError}
