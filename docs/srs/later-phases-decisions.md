@@ -1,0 +1,77 @@
+# Phases 2 to 8 – review and decisions
+
+Made on 28 December 2026 by checking the SRS files for Phases 2 to 8 against each other and
+against the built app. Where this file and an SRS disagree, this file wins. When a phase starts,
+its own decisions file continues the numbering.
+
+## Needs the project owner
+
+These can't be decided or done by code alone. None of them blocks Phases 1 to 3.
+
+| When                                    | What                                                                                | Why                                 |
+| --------------------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------- |
+| Before Phase 4                          | Choose the AI provider (P4-D-1)                                                     | Gemini's terms don't allow this app |
+| Before the Phase 2 and Phase 1 releases | Someone checks the exercise texts and the food list                                 | NFR-2.7, Phase 1 section 9          |
+| Before Phase 4 launch                   | Check a mental-health helpline for Pakistan by calling it                           | Rule S-1                            |
+| Phase 6                                 | Google Play account (US$25 and ID), final app name, at least 12 testers for 14 days | Play's rules                        |
+| Phase 7                                 | A native Urdu reviewer, and a second one for health and legal text                  | Phase 7 section 3.1                 |
+| Phase 8                                 | Apple Developer membership (US$99 a year) and an iPhone to test on                  | Apple's rules                       |
+
+## Every phase
+
+- LP-D-1 (Phase 0 D-36): Phase 5 says it is the first to need a database function. In fact Phase 1 (a food with its servings) and Phase 2 (a plan with its days) need one too. All of them run as the signed-in user, unless a decision says otherwise.
+- LP-D-2: Everything saved offline gets its id on the phone, as in Phase 1 (P1-D-12), and waits in the same encrypted on-phone database (P1-D-20).
+
+## Phase 2: Gym
+
+- P2-D-1 (NFR-2.2): `workout_sessions.id` is made on the phone too, not only the set ids. Otherwise a workout can't be started offline.
+- P2-D-2 (NFR-2.2, FR-2.18, FR-2.22): The summary, records and progression hints are worked out in `packages/shared`, so the phone can show them offline and the backend gets the same numbers.
+- P2-D-3 (FR-2.4, section 3.1): There are no 5 or 6 day templates for home dumbbells or bodyweight. The table in section 3.1 wins over "2 to 6 days for all three equipment levels"; those users are offered 4 days with the reason.
+- P2-D-4 (section 3.1): Each number of days is its own template, with every training day written out (3 days of Full body A/B = A, B, A). A plan day holds one weekday, so a day used twice a week must exist twice.
+- P2-D-5 (section 3.4): `exercises` gets a `load_type` (barbell, machine, dumbbell, bodyweight). The hint rules need it and the table didn't have it.
+- P2-D-6 (section 3.4): A hint compares past sets with the plan's current rep range.
+- P2-D-7 (NFR-2.5): Weights are stored in kg with 3 decimal places, so a weight typed in lb shows the same number again.
+- P2-D-8 (NFR-2.8): Exercise and template text lives in the database, not in the app's translation file, because Phase 7 adds `name_ur` columns there.
+- P2-D-9 (section 3.2): "Advanced" uses the intermediate-plus templates.
+- P2-D-10 (section 8): Main lifts rest 120 seconds by default, other exercises 90. The screen stays on during a workout.
+- P2-D-11 (FR-2.17): The rest timer uses a local notification, so notification permission is first asked here, not in Phase 6.
+
+## Phase 3: Progress and check-in
+
+- P3-D-1 (FR-3.1, Phase 0 T-9): With a custom calorie target, every weigh-in would ask "replace your target?". From Home and Progress the app keeps the user's own target without asking, and only asks if it is no longer safe. Profile still asks.
+- P3-D-2 (FR-3.4): The "hide weight" choice needs a place: a new `weight_display` column on `profiles`.
+- P3-D-3 (FR-3.12, NFR-3.3): A check-in saved offline and sent more than 7 days late is refused. The app then says so instead of dropping it silently.
+- P3-D-4 (section 4): The `/photos` routes and the `progress_photos` table are not built. Photos stay on the phone.
+- P3-D-5 (FR-3.17): "Planned" workouts come from the plan that was active that week, with its weekdays as they are now. Old weekday changes are not kept.
+- P3-D-6 (FR-3.15): A new day's water goal starts as the last one the user chose.
+
+## Phase 4: AI coach
+
+- P4-D-1 (FR-4.7, section 5): **Gemini's free tier can't be used, and this blocks Phase 4 until the owner chooses.** Its terms (read on 28 December 2026) say users must be 18 or older and that apps likely to be used by under-18s are not allowed; EasyFit accepts 16. They also forbid sending sensitive or personal information on the free tier, where people may read it. EasyFit would send health data. A consent screen doesn't change that. Options: a provider whose terms allow this use, a small paid budget, or releasing without the coach.
+- P4-D-2 (S-7, section 10): Whatever the provider, the coach is only for users aged 18 and over, unless the provider's terms clearly allow younger users. Everyone else keeps the rest of the app.
+- P4-D-3 (FR-4.14): Memory search uses the small text model built into Supabase Edge Functions, so notes aren't sent to an outside company for this. It understands English only.
+- P4-D-4 (FR-4.10, NFR-4.6): `coach_usage` can only be changed by a database function with its own rights. Under the usual rules a user could reset their own count, and the shared daily total can't belong to one user.
+- P4-D-5 (NFR-4.6): 1,000 users × 20 messages is 20,000 calls a day, probably far above any free limit. The shared daily budget decides, so the coach will sometimes be "resting".
+
+## Phase 5: Suggestions
+
+- P5-D-1 (section 3.4, 4.1): A lighter week needs a place: a `light_week_starting` date on `plans`. The plan's own sets are never changed, so it ends by itself.
+- P5-D-2 (T5-4, section 4.1): Nearly every exercise for the front of the thigh loads the knee, so "same primary muscle without the knee tag" often finds nothing. The swap looks for the same muscle first, then the same muscle group (legs).
+- P5-D-3 (section 3.3): An approved calorie change is a custom target, so P3-D-1 must be built first. Otherwise the next weigh-in would ask to undo it.
+- P5-D-4 (FR-5.13): AI-written plans depend on P4-D-1. The rest of Phase 5 (patterns, proposals, undo) uses no AI and can be built before it.
+
+## Phase 6: Launch
+
+- P6-D-1 (FR-6.9): All reminders together can pass 3 a day. When they do, the order is workout, check-in, summary, meals.
+- P6-D-2 (FR-6.1): Supabase's free plan allows 2 active projects (dev and prod), pauses a project after a week without use, and has no backups. So FR-6.4 (the weekly backup) becomes a Must.
+- P6-D-3 (FR-6.11): If Phase 4 isn't ready, the app can launch without the coach. The store text and the privacy policy then don't mention it.
+
+## Phase 7: Urdu
+
+- P7-D-1 (section 4): The Roman Urdu spelling rules must also be applied to the stored names, not only to what the user types. Otherwise "chaawal" becomes "chawal" but a food saved as "chaawal" no longer matches.
+
+## Phase 8: iOS and desktop
+
+- P8-D-1 (FR-8.3): Ending the Apple link needs a token that Apple gives at sign-in, so it must be stored, on the server only. "Phase 8 adds no tables" is therefore wrong.
+- P8-D-2 (T8-1): Sign in with Apple sends no verification email, because Apple has already checked the address. The test uses a password-reset or other email instead.
+- P8-D-3 (NFR-8.6): SecureStore and the encrypted database don't exist in a browser, so the web version keeps its data in a different way. This is designed when the phase starts.
