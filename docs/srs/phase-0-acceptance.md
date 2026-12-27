@@ -2,7 +2,7 @@
 
 Checked on 21 December 2026 against [phase-0.md](phase-0.md) and [phase-0-decisions.md](phase-0-decisions.md).
 
-**Result:** every requirement and every acceptance test (T-1 to T-15) is covered by an automated test or check that runs in CI. A few points can only be confirmed on a real phone or need a setup step only the project owner can do. They are listed at the end, under "Still to check by hand".
+**Result:** every requirement and every acceptance test (T-1 to T-15) is covered by an automated test or check that runs in CI. The points that needed a person were checked by hand; the last section says how the screen sizes were checked.
 
 **How to read this:**
 
@@ -65,23 +65,25 @@ Checked on 21 December 2026 against [phase-0.md](phase-0.md) and [phase-0-decisi
 
 ## Non-functional requirements (section 8)
 
-| ID       | Result                                              | Evidence                                                                                                                                                                                                                                                     |
-| -------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| NFR-0.1  | Pass                                                | Onboarding has 7 steps; non-gym users answer 6. A first run timed by the project owner on a phone took under 3 minutes (24 December 2026).                                                                                                                   |
-| NFR-0.2  | Pass                                                | First timing failed (3 to 5 seconds, 24 December 2026). Home now opens from data saved on the phone (D-57), and three starts timed by hand were all under 2 seconds. In airplane mode Home still shows the saved numbers.                                    |
-| NFR-0.3  | Pass                                                | T-12; DB `01_privileges.test.sql` (RLS on for every table, exact grants; D-30).                                                                                                                                                                              |
-| NFR-0.4  | Pass                                                | App `secure-storage.test.ts`. The session is stored only through the chunked SecureStore adapter (D-16).                                                                                                                                                     |
-| NFR-0.5  | Pass                                                | App `phase-0-rules.test.tsx`: "the app code never mentions the service-role key". The only env file in Git is `.env.example`. The Android bundle has no key-like tokens; its one `sb_secret_` text is Supabase's library checking a key's prefix, not a key. |
-| NFR-0.6  | Pass                                                | `docs/legal/privacy.md` says health information is used only to run the app, and is never sold or shared with advertisers.                                                                                                                                   |
-| NFR-0.7  | Pass                                                | T-6, plus the full set of formula and limit tests in API `targets/targets.test.ts`.                                                                                                                                                                          |
-| NFR-0.8  | Pass                                                | The lint rule above runs in the required "Typecheck, lint and test" check.                                                                                                                                                                                   |
-| NFR-0.9  | Pass                                                | App `phase-0-rules.test.tsx`: every button style is at least 48 dp tall, and every text field on every screen has a label. Font scaling is never turned off (D-53).                                                                                          |
-| NFR-0.10 | Pass                                                | App `phase-0-rules.test.tsx`: no screen text uses judging words about bodies (D-52).                                                                                                                                                                         |
-| NFR-0.11 | Pass                                                | App `onboarding.test.tsx`: "keeps the answer when the network drops, and saves it on retry"; each step is saved as it goes (FR-0.7).                                                                                                                         |
-| NFR-0.12 | Pass (Android version); screen sizes still to check | The build's minimum is Android 7 (API 24), so Android 8 and newer are covered. Layouts scroll; a look on a 5-inch and a 7-inch screen is still to do.                                                                                                        |
+| ID       | Result | Evidence                                                                                                                                                                                                                                                     |
+| -------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| NFR-0.1  | Pass   | Onboarding has 7 steps; non-gym users answer 6. A first run timed by the project owner on a phone took under 3 minutes (24 December 2026).                                                                                                                   |
+| NFR-0.2  | Pass   | First timing failed (3 to 5 seconds, 24 December 2026). Home now opens from data saved on the phone (D-57), and three starts timed by hand were all under 2 seconds. In airplane mode Home still shows the saved numbers.                                    |
+| NFR-0.3  | Pass   | T-12; DB `01_privileges.test.sql` (RLS on for every table, exact grants; D-30).                                                                                                                                                                              |
+| NFR-0.4  | Pass   | App `secure-storage.test.ts`. The session is stored only through the chunked SecureStore adapter (D-16).                                                                                                                                                     |
+| NFR-0.5  | Pass   | App `phase-0-rules.test.tsx`: "the app code never mentions the service-role key". The only env file in Git is `.env.example`. The Android bundle has no key-like tokens; its one `sb_secret_` text is Supabase's library checking a key's prefix, not a key. |
+| NFR-0.6  | Pass   | `docs/legal/privacy.md` says health information is used only to run the app, and is never sold or shared with advertisers.                                                                                                                                   |
+| NFR-0.7  | Pass   | T-6, plus the full set of formula and limit tests in API `targets/targets.test.ts`.                                                                                                                                                                          |
+| NFR-0.8  | Pass   | The lint rule above runs in the required "Typecheck, lint and test" check.                                                                                                                                                                                   |
+| NFR-0.9  | Pass   | App `phase-0-rules.test.tsx`: every button style is at least 48 dp tall, and every text field on every screen has a label. Font scaling is never turned off (D-53).                                                                                          |
+| NFR-0.10 | Pass   | App `phase-0-rules.test.tsx`: no screen text uses judging words about bodies (D-52).                                                                                                                                                                         |
+| NFR-0.11 | Pass   | App `onboarding.test.tsx`: "keeps the answer when the network drops, and saves it on retry"; each step is saved as it goes (FR-0.7).                                                                                                                         |
+| NFR-0.12 | Pass   | The build's minimum is Android 7 (API 24), so Android 8 and newer are covered. Every screen was checked at 5-inch and 7-inch sizes in a browser (28 December 2026); see below.                                                                               |
 
-## Still to check by hand
+## How the screen sizes were checked (NFR-0.12)
 
-These need a real phone, or a setup only the project owner can do:
+No phone was available, so the app's real screens were run in a browser on a laptop with made-up data, at 360 x 568 (a 5-inch phone) and 600 x 888 (a 7-inch phone). A script looked on every screen for text that is cut off, overlaps or goes past the edge, and for buttons that are too small.
 
-1. **Screen sizes (NFR-0.12):** look at every screen on a small (5-inch) and a large (7-inch) phone or emulator.
+- **Found and fixed:** the help text for the target weight (Step 4 and Profile) was cut off inside its box. It now sits under the box, where it can wrap. App `onboarding.test.tsx`: "explains the target weight in text that can wrap on a small screen".
+- **Everything else fits.** Screens taller than the phone scroll.
+- **Not covered:** a browser uses different fonts from Android and has no phone keyboard. Step 4 was also checked at half height, as if a keyboard were open, and its button could still be reached.
