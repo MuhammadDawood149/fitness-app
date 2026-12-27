@@ -44,3 +44,6 @@ SRS disagree, this file wins. Phase 0's decisions (`phase-0-decisions.md`) still
 
 - P1-D-23 (section 7): The "My foods" tab needs a list of the user's own foods, which no route gave. `GET /foods/mine` was added.
 - P1-D-24 (NFR-1.9): Food entries will fill most of the free 500 MB. At about 12 entries a day, 1,000 daily users write around 4 million rows a year, which may not fit. The size is checked before launch and again each month after it.
+- P1-D-25 (FR-1.1, section 7): The food list and the recipes are in `supabase/food-list/foods.txt`, one line per food. `build.mjs` calculates the numbers and writes the migration. After the migration has run, changes go through the admin routes or a new migration.
+- P1-D-26 (FR-1.4): Where USDA has no such food (paneer, gur, tinda, methi leaves), the closest one is used and the food is marked as an estimate.
+- P1-D-27 (FR-1.4): The recipes are the team's own and nobody has checked them yet. Before launch, someone who cooks these dishes should read `foods.txt` (the SRS's open question 2).

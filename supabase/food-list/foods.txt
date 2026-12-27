@@ -1,0 +1,500 @@
+# The system foods of EasyFit (FR-1.1 to FR-1.5). build.mjs turns this file into a migration.
+#
+#   Name | other names for search | servings, the default one first | where the numbers come from
+#
+# The last part is one of:
+#   = apple                    the USDA values of this ingredient (see ingredients.tsv)
+#   ~ white-cheese             the USDA values of the closest food; shown as an estimate
+#   rice 500, oil 80 > 1500    a recipe: raw grams of each ingredient > grams of the finished dish.
+#                              Always shown as an estimate (P1-D-18).
+# Weights are without bones and peel. Oil in fried food is what the food soaks up, not what is
+# in the pan. For grilled meat, some lean meat stands in for the fat that drips off.
+# Serving weights are team estimates until someone weighs them at home (P1-D-19).
+
+## Pakistani: breads
+Chapati (whole wheat) | roti, chapatti, phulka, fulka | 1 medium roti=40, 1 small roti=30, 1 large roti=60 | atta 100 > 135
+Tandoori roti | tandoor roti, khameeri roti | 1 roti=90, 1 small roti=60 | atta 100, yeast 0.5, salt 1 > 138
+Naan | plain naan, tandoori naan, nan | 1 naan=120, 1/2 naan=60 | maida 100, yogurt 10, oil 2, sugar 2, yeast 0.5, salt 1.2 > 138
+Roghni naan | sesame naan, roghani naan | 1 naan=140, 1/2 naan=70 | maida 100, milk 25, oil 6, sesame 3, sugar 2, yeast 0.5, salt 1.2 > 142
+Garlic naan | lehsan naan | 1 naan=130, 1/2 naan=65 | maida 100, yogurt 10, butter 7, garlic 4, sugar 2, yeast 0.5, salt 1.2 > 145
+Keema naan | qeema naan | 1 naan=200, 1/2 naan=100 | maida 100, beef-mince 60, onion 15, oil 4, yogurt 10, yeast 0.5, salt 1.8 > 180
+Kulcha | naan kulcha | 1 kulcha=90 | maida 100, milk 20, oil 3, sugar 2, yeast 0.5, salt 1.2 > 138
+Sheermal | shirmal | 1 sheermal=120, 1/2 sheermal=60 | maida 100, milk 45, ghee 15, sugar 10, egg 8, yeast 0.5, salt 1 > 155
+Taftan | taftaan | 1 taftan=120 | maida 100, milk 40, ghee 10, sugar 6, yogurt 10, yeast 0.5, salt 1 > 150
+Paratha (plain) | parantha, pratha, tawa paratha | 1 medium paratha=80, 1 large paratha=120 | atta 100, ghee 20, salt 1 > 145
+Lachha paratha | laccha paratha, lacha paratha | 1 paratha=100 | maida 100, ghee 26, salt 1 > 148
+Aloo paratha | potato paratha, aalu paratha | 1 paratha=150 | atta 100, potato 90, ghee 20, onion 8, green-chilli 2, salt 2 > 215
+Mooli paratha | radish paratha | 1 paratha=140 | atta 100, radish 90, ghee 18, green-chilli 2, salt 2 > 195
+Gobi paratha | cauliflower paratha, gobhi paratha | 1 paratha=145 | atta 100, cauliflower 90, ghee 18, green-chilli 2, salt 2 > 200
+Keema paratha | qeema paratha | 1 paratha=160 | atta 100, beef-mince 80, onion 20, ghee 16, salt 2 > 215
+Egg paratha | anda paratha | 1 paratha with 1 egg=130 | atta 55, egg 50, ghee 14, salt 1 > 130
+Puri | poori, halwa puri bread | 1 puri=35, 2 puris=70 | maida 100, oil 22, salt 1 > 142
+Bhatura | bhature | 1 bhatura=80 | maida 100, yogurt 25, oil 20, sugar 2, salt 1 > 155
+Makai ki roti | corn roti, makki ki roti, maize roti | 1 roti=70 | cornmeal 100, ghee 5, salt 0.5 > 155
+Bajra roti | bajre ki roti, millet roti | 1 roti=60 | millet 100, ghee 3 > 150
+Jowar roti | jawar roti, sorghum roti | 1 roti=60 | sorghum-flour 100 > 150
+Missi roti | besan roti, besan ki roti | 1 roti=60 | atta 50, besan 50, onion 15, oil 4, salt 1.5 > 145
+Rice flour roti | chawal ki roti | 1 roti=60 | rice-flour 100, oil 2, salt 1 > 170
+
+## Pakistani: rice dishes
+Boiled rice | plain rice, white rice, chawal, basmati rice, steamed rice | 1 plate=250, 1 cup=160, 1/2 plate=125 | = rice-cooked
+Chicken biryani | biryani, biriyani, bryani, briyani, murgh biryani | 1 plate=300, 1 cup=180, 1 large plate=450 | rice 500, chicken 700, yogurt 150, onion 250, tomato 200, oil 120, ginger 15, garlic 15, curry-powder 15, salt 25 > 2250
+Beef biryani | gosht biryani | 1 plate=300, 1 cup=180 | rice 500, beef 700, yogurt 150, onion 250, tomato 200, oil 130, ginger 15, garlic 15, curry-powder 15, salt 25 > 2230
+Mutton biryani | goat biryani, bakra biryani | 1 plate=300, 1 cup=180 | rice 500, goat 700, yogurt 150, onion 250, tomato 200, oil 140, ginger 15, garlic 15, curry-powder 15, salt 25 > 2230
+Sindhi biryani | aloo biryani, biryani with potato | 1 plate=300, 1 cup=180 | rice 500, goat 600, potato 300, yogurt 200, onion 250, tomato 250, oil 150, green-chilli 20, ginger 15, garlic 15, curry-powder 18, salt 27 > 2550
+Vegetable biryani | sabzi biryani | 1 plate=300, 1 cup=170 | rice 500, potato 200, carrot 150, peas 150, green-beans 100, yogurt 120, onion 200, tomato 150, oil 110, curry-powder 15, salt 23 > 2350
+Chicken pulao | murgh pulao, chicken pilaf, pulao | 1 plate=300, 1 cup=180 | rice 500, chicken 600, onion 200, yogurt 60, oil 100, ginger 15, garlic 15, curry-powder 8, salt 24 > 2050
+Beef yakhni pulao | yakhni pulao, beef pulao | 1 plate=300, 1 cup=180 | rice 500, beef 600, onion 200, yogurt 60, oil 110, ginger 15, garlic 15, curry-powder 8, salt 24 > 2050
+Mutton pulao | goat pulao, gosht pulao | 1 plate=300, 1 cup=180 | rice 500, goat 600, onion 200, yogurt 60, oil 120, ginger 15, garlic 15, curry-powder 8, salt 24 > 2050
+Kabuli pulao | afghani pulao, qabuli palaw, afghan rice | 1 plate=300, 1 cup=180 | rice 500, goat 500, carrot 200, raisins 60, almonds 20, onion 150, oil 110, sugar 15, salt 22 > 2050
+Chana pulao | chickpea pulao, cholay pulao | 1 plate=300, 1 cup=180 | rice 500, chickpeas 150, onion 150, yogurt 50, oil 90, ginger 10, garlic 10, curry-powder 8, salt 22 > 2000
+Matar pulao | peas pulao, mattar pulao, matar chawal | 1 plate=280, 1 cup=170 | rice 500, peas 250, onion 120, oil 80, ginger 10, garlic 10, curry-powder 4, salt 20 > 1850
+Tahiri | tehri, aloo tahiri, potato rice | 1 plate=300, 1 cup=175 | rice 500, potato 400, onion 150, tomato 150, oil 90, curry-powder 10, salt 22 > 2150
+Daal chawal | dal chawal, dal rice, lentils and rice | 1 plate=350, 1 small plate=250 | rice 200, masoor 80, onion 40, tomato 50, oil 30, garlic 8, curry-powder 3, salt 9 > 1000
+Khichdi | khichri, kitchari | 1 bowl=250, 1 plate=300 | rice 150, moong 100, onion 50, ghee 25, ginger 5, garlic 5, salt 10 > 1000
+Zeera rice | jeera rice, cumin rice | 1 plate=250, 1 cup=160 | rice 500, oil 45, curry-powder 6, salt 18 > 1500
+Chicken fried rice | egg fried rice, chinese rice | 1 plate=300, 1 cup=165 | rice 400, chicken-breast 250, egg 150, carrot 100, cabbage 100, capsicum 80, spring-onion 50, oil 70, soy-sauce 40, salt 10 > 1850
+Zarda | meethay chawal, sweet rice, meethe chawal | 1 bowl=200, 1/2 cup=90 | rice 500, sugar 400, ghee 100, almonds 30, raisins 40, coconut-dried 20 > 1950
+
+## Pakistani: chicken dishes
+Chicken karahi | karahi, kadai chicken, karhai, murgh karahi | 1 bowl=250, 1/2 bowl=125, 1 plate=300 | chicken 1000, tomato 600, oil 120, ginger 30, garlic 20, green-chilli 30, yogurt 50, curry-powder 12, salt 14 > 1400
+White chicken karahi | white karahi | 1 bowl=250, 1/2 bowl=125 | chicken 1000, yogurt 250, cream 100, oil 100, ginger 25, garlic 20, green-chilli 30, curry-powder 6, salt 14 > 1250
+Chicken handi | boneless handi, handi | 1 bowl=250, 1/2 bowl=125 | chicken-breast 750, yogurt 150, cream 120, tomato 200, onion 100, butter 40, oil 60, ginger 15, garlic 15, curry-powder 10, salt 13 > 1200
+Chicken salan | chicken curry, murgh salan, chicken shorba | 1 bowl=250, 1/2 bowl=125, 1 plate=300 | chicken 800, onion 250, tomato 250, yogurt 80, oil 100, ginger 15, garlic 15, curry-powder 12, salt 14 > 1600
+Aloo chicken | aloo murgh, chicken potato curry | 1 bowl=250, 1/2 bowl=125 | chicken 600, potato 400, onion 200, tomato 200, oil 90, ginger 15, garlic 15, curry-powder 12, salt 14 > 1650
+Chicken korma | murgh korma, qorma, chicken qorma | 1 bowl=250, 1/2 bowl=125 | chicken 900, yogurt 300, onion 250, oil 150, almonds 20, ginger 15, garlic 15, curry-powder 12, salt 14 > 1500
+Chicken jalfrezi | jalfrezi | 1 bowl=250, 1/2 bowl=125 | chicken-breast 600, capsicum 250, onion 200, tomato 250, egg 50, oil 80, ginger 10, garlic 15, curry-powder 10, salt 12 > 1350
+Chicken qeema | chicken keema, chicken mince curry | 1 bowl=200, 1/2 bowl=100 | chicken-mince 700, onion 200, tomato 200, oil 60, ginger 15, garlic 15, curry-powder 10, salt 11 > 950
+Butter chicken | makhni chicken, murgh makhani | 1 bowl=250, 1/2 bowl=125 | chicken-breast 700, tomato 500, butter 80, cream 120, yogurt 80, oil 20, sugar 10, ginger 15, garlic 15, curry-powder 10, salt 13 > 1350
+Palak chicken | chicken spinach curry, murgh palak | 1 bowl=250, 1/2 bowl=125 | chicken 700, spinach 700, onion 150, tomato 150, oil 90, ginger 15, garlic 15, curry-powder 8, salt 13 > 1400
+Chicken tikka | tikka boti, chicken tikka boti | 1 plate=200, 1 leg or breast piece=120 | chicken 1000, yogurt 100, oil 40, lemon-juice 30, ginger 15, garlic 15, curry-powder 15, salt 14 > 780
+Malai boti | chicken malai boti, malai tikka | 1 skewer=100, 1 plate=200 | chicken-breast 1000, cream 100, yogurt 80, oil 30, ginger 15, garlic 15, green-chilli 10, salt 13 > 850
+Tandoori chicken | tandoori murgh | 1 leg piece=130, 1/4 chicken=180 | chicken 1000, yogurt 120, lemon-juice 30, oil 20, ginger 15, garlic 15, curry-powder 15, salt 14 > 780
+Chicken broast | broast, fried chicken, chicken broasted | 1 piece=130, 1/4 chicken=230 | chicken 400, chicken-skin-raw 600, maida 150, egg 50, oil 70, garlic 10, salt 16 > 1000
+Chargha | lahori chargha, chicken chargha | 1/4 chicken=200, 1/2 chicken=400 | chicken 500, chicken-skin-raw 500, yogurt 100, oil 40, lemon-juice 30, ginger 15, garlic 15, curry-powder 15, salt 15 > 790
+Chicken steam roast | steam roast, shadi wala roast | 1 piece=150 | chicken 1000, yogurt 150, oil 70, lemon-juice 30, ginger 15, garlic 15, curry-powder 15, salt 14 > 850
+Chicken manchurian | manchurian | 1 bowl=250, 1/2 bowl=125 | chicken-breast 600, ketchup 200, egg 50, cornstarch 60, maida 30, capsicum 80, oil 90, garlic 20, sugar 15, soy-sauce 20, chilli-sauce 30, salt 6 > 1250
+Chicken shashlik | shashlik with gravy | 1 bowl=250, 2 skewers=150 | chicken-breast 600, capsicum 200, onion 150, tomato 200, ketchup 100, oil 60, garlic 15, soy-sauce 15, sugar 10, salt 8 > 1150
+Chicken liver masala | kaleji chicken, murgh kaleji | 1 bowl=200, 1/2 bowl=100 | chicken-liver 700, onion 150, tomato 150, oil 60, ginger 15, garlic 15, curry-powder 10, salt 10 > 830
+Pota kaleji | chicken gizzard and liver, pota masala | 1 bowl=200, 1/2 bowl=100 | chicken-gizzard 400, chicken-liver 300, onion 150, tomato 150, oil 60, ginger 15, garlic 15, curry-powder 10, salt 10 > 830
+
+## Pakistani: beef and mutton dishes
+Beef nihari | nihari, nihaari, nehari | 1 bowl=300, 1/2 bowl=150 | beef-shank 1000, atta 80, oil 130, onion 100, ginger 25, garlic 20, curry-powder 25, salt 18 > 2200
+Haleem | daleem, beef haleem | 1 bowl=300, 1/2 bowl=150 | beef 600, bulgur 150, barley 80, split-chickpeas 80, masoor 40, mash 40, onion 200, oil 130, ginger 20, garlic 20, curry-powder 20, salt 22 > 2700
+Chicken haleem | murgh haleem | 1 bowl=300, 1/2 bowl=150 | chicken 600, bulgur 150, barley 80, split-chickpeas 80, masoor 40, mash 40, onion 200, oil 120, ginger 20, garlic 20, curry-powder 20, salt 22 > 2700
+Paya | siri paye, paye, trotters curry | 1 bowl=300, 1/2 bowl=150 | beef-shank 450, beef-tripe 150, onion 150, yogurt 80, oil 110, ginger 20, garlic 20, curry-powder 15, salt 16 > 1900
+Mutton karahi | gosht karahi, goat karahi | 1 bowl=250, 1/2 bowl=125 | goat 1000, tomato 600, oil 140, ginger 30, garlic 20, green-chilli 30, curry-powder 12, salt 14 > 1350
+Beef karahi | beef kadai | 1 bowl=250, 1/2 bowl=125 | beef 1000, tomato 600, oil 120, ginger 30, garlic 20, green-chilli 30, curry-powder 12, salt 14 > 1350
+Namkeen gosht | namkeen karahi, peshawari karahi | 1 plate=200, 1/2 plate=100 | goat 1000, oil 80, tomato 200, green-chilli 20, garlic 10, salt 14 > 850
+Mutton korma | mutton qorma, gosht korma | 1 bowl=250, 1/2 bowl=125 | goat 900, yogurt 300, onion 250, oil 160, almonds 20, ginger 15, garlic 15, curry-powder 12, salt 14 > 1450
+Beef korma | beef qorma | 1 bowl=250, 1/2 bowl=125 | beef 900, yogurt 300, onion 250, oil 150, ginger 15, garlic 15, curry-powder 12, salt 14 > 1450
+Beef salan | beef curry, gosht salan, gaye ka gosht | 1 bowl=250, 1/2 bowl=125 | beef 800, onion 250, tomato 250, yogurt 80, oil 100, ginger 15, garlic 15, curry-powder 12, salt 14 > 1600
+Mutton salan | mutton curry, bakray ka gosht | 1 bowl=250, 1/2 bowl=125 | goat 800, onion 250, tomato 250, yogurt 80, oil 110, ginger 15, garlic 15, curry-powder 12, salt 14 > 1600
+Aloo gosht | potato meat curry, alu gosht | 1 bowl=250, 1/2 bowl=125, 1 plate=300 | goat 600, potato 450, onion 200, tomato 200, oil 100, ginger 15, garlic 15, curry-powder 12, salt 14 > 1700
+Palak gosht | saag gosht, spinach meat curry | 1 bowl=250, 1/2 bowl=125 | goat 700, spinach 800, onion 150, tomato 150, oil 110, ginger 15, garlic 15, curry-powder 8, salt 13 > 1450
+Bhindi gosht | okra meat curry | 1 bowl=250, 1/2 bowl=125 | goat 600, okra 500, onion 200, tomato 200, oil 110, ginger 15, garlic 15, curry-powder 10, salt 13 > 1450
+Shaljam gosht | turnip meat curry, shalgam gosht | 1 bowl=250, 1/2 bowl=125 | goat 600, turnip 700, onion 200, tomato 150, oil 100, ginger 15, garlic 15, curry-powder 10, salt 13 > 1600
+Lauki gosht | kaddu gosht, ghiya gosht, bottle gourd with meat | 1 bowl=250, 1/2 bowl=125 | goat 600, bottle-gourd 800, onion 200, tomato 200, oil 100, ginger 15, garlic 15, curry-powder 10, salt 13 > 1650
+Daal gosht | dal gosht, meat with lentils | 1 bowl=250, 1/2 bowl=125 | goat 500, split-chickpeas 250, onion 200, tomato 200, oil 110, ginger 15, garlic 15, curry-powder 12, salt 15 > 1700
+Achar gosht | achari gosht, pickle meat curry | 1 bowl=250, 1/2 bowl=125 | beef 800, yogurt 250, tomato 200, onion 150, green-chilli 60, oil 130, ginger 15, garlic 15, curry-powder 18, salt 15 > 1450
+Qeema | keema, beef qeema, minced beef curry, bhuna qeema | 1 bowl=200, 1/2 bowl=100 | beef-mince 700, onion 200, tomato 200, oil 50, ginger 15, garlic 15, curry-powder 10, salt 11 > 930
+Aloo qeema | aloo keema, keema with potato | 1 bowl=250, 1/2 bowl=125 | beef-mince 500, potato 400, onion 200, tomato 200, oil 60, ginger 15, garlic 15, curry-powder 10, salt 12 > 1250
+Matar qeema | keema matar, qeema matar, mince with peas | 1 bowl=250, 1/2 bowl=125 | beef-mince 500, peas 350, onion 200, tomato 200, oil 60, ginger 15, garlic 15, curry-powder 10, salt 12 > 1200
+Karela qeema | qeema karela, bitter gourd with mince | 1 bowl=250, 1/2 bowl=125 | beef-mince 500, bitter-gourd 500, onion 250, tomato 200, oil 100, ginger 15, garlic 15, curry-powder 10, salt 12 > 1200
+Shimla mirch qeema | qeema capsicum, mince with capsicum | 1 bowl=250, 1/2 bowl=125 | beef-mince 500, capsicum 400, onion 200, tomato 200, oil 60, ginger 15, garlic 15, curry-powder 10, salt 12 > 1150
+Kofta curry | koftay, kofte, meatball curry | 1 bowl with 3 koftas=250, 1 kofta with gravy=85 | beef-mince 600, onion 250, yogurt 150, tomato 100, oil 90, besan 25, ginger 15, garlic 15, curry-powder 15, salt 14 > 1300
+Nargisi kofta | egg kofta | 1 kofta with gravy=150 | beef-mince 500, egg 300, onion 200, yogurt 150, oil 100, besan 25, ginger 15, garlic 15, curry-powder 12, salt 13 > 1350
+Mutton kaleji | kaleji, liver masala, kaleji masala | 1 bowl=200, 1/2 bowl=100 | goat-liver 700, onion 150, tomato 150, oil 70, ginger 15, garlic 15, curry-powder 10, salt 10 > 830
+Maghaz masala | brain masala, bheja fry, magaz | 1 bowl=200, 1/2 bowl=100 | goat-brain 600, onion 150, tomato 200, oil 80, ginger 15, garlic 15, curry-powder 8, salt 9 > 850
+Gurda kapura | gurday, kidney masala, katakat, taka tak | 1 plate=200, 1/2 plate=100 | goat-kidney 700, tomato 200, onion 100, butter 60, oil 40, ginger 15, garlic 15, curry-powder 10, salt 10 > 800
+Ojri | tripe curry, boti ojri | 1 bowl=250, 1/2 bowl=125 | beef-tripe 1000, onion 200, tomato 200, oil 90, ginger 20, garlic 20, curry-powder 15, salt 13 > 1200
+
+## Pakistani: barbecue and kebabs
+Seekh kebab (beef) | seekh kabab, beef seekh kabab, sheekh kabab | 1 kebab=65, 2 kebabs=130 | beef-mince 700, beef 300, onion 150, oil 15, green-chilli 20, ginger 15, garlic 15, curry-powder 15, salt 14 > 830
+Chicken seekh kebab | chicken seekh kabab, reshmi kabab | 1 kebab=60, 2 kebabs=120 | chicken-mince 1000, onion 120, oil 15, green-chilli 20, ginger 15, garlic 15, curry-powder 12, salt 14 > 830
+Shami kebab | shami kabab, shaami kabab | 1 kebab=60, 2 kebabs=120 | beef 700, split-chickpeas 200, egg 100, onion 100, oil 90, ginger 15, garlic 15, curry-powder 12, salt 14 > 1200
+Chapli kebab | chapli kabab, peshawari kabab | 1 kebab=120, 1/2 kebab=60 | beef-mince 1000, onion 200, tomato 150, cornmeal 70, egg 50, oil 100, coriander 20, curry-powder 15, salt 15 > 1150
+Beef bihari boti | bihari kabab, bihari boti | 1 skewer=100, 1 plate=200 | beef 1000, mustard-oil 70, yogurt 80, onion 80, papaya 40, poppy-seeds 10, ginger 15, garlic 15, curry-powder 15, salt 14 > 760
+Beef tikka | beef boti, tikka boti beef | 1 skewer=100, 1 plate=200 | beef 1000, yogurt 60, oil 40, papaya 30, ginger 15, garlic 15, curry-powder 15, salt 14 > 700
+Mutton chops | lamb chops, champ, mutton champ | 1 chop=60, 3 chops=180 | goat 1000, yogurt 60, oil 80, ginger 15, garlic 15, curry-powder 12, salt 14 > 720
+Mutton leg roast | raan, mutton raan, raan roast | 1 plate=200, 1 slice=80 | goat 1000, yogurt 120, oil 60, lemon-juice 20, ginger 15, garlic 15, curry-powder 12, salt 14 > 730
+Sajji | balochi sajji, chicken sajji | 1/4 chicken=200, 1/2 chicken=400 | chicken 500, chicken-skin-raw 500, oil 10, lemon-juice 20, salt 14 > 740
+Gola kebab | gola kabab | 1 plate=150, 1 kebab=30 | beef-mince 700, beef 300, onion 120, cream 40, oil 10, ginger 15, garlic 15, curry-powder 15, salt 14 > 830
+Aloo tikki | aloo kabab, potato cutlet, aloo cutlet | 1 tikki=60, 2 tikkis=120 | potato-boiled 500, egg 50, cornstarch 20, oil 45, onion 40, coriander 10, curry-powder 5, salt 8 > 610
+Chicken roll paratha | paratha roll, kathi roll, chicken paratha roll | 1 roll=220 | maida 60, ghee 14, chicken-breast 100, yogurt 15, mayonnaise 12, onion 20, oil 5, curry-powder 2, salt 2 > 220
+Seekh kebab roll | kabab roll, beef roll paratha | 1 roll=220 | maida 60, ghee 14, beef-mince 90, onion 30, yogurt 20, curry-powder 2, salt 2 > 220
+Chicken shawarma | shawarma, shwarma | 1 shawarma=230 | maida 60, chicken 100, mayonnaise 20, yogurt 15, cucumber 20, cabbage 20, oil 6, salt 2 > 230
+Bun kebab | bun kabab, anda shami burger | 1 bun kebab=200 | burger-bun 60, beef 30, split-chickpeas 12, egg 50, onion 20, tomato 15, oil 14, ketchup 10, salt 1.5 > 200
+Zinger burger | zinger, crispy chicken burger | 1 burger=205 | burger-bun 65, chicken-breast 85, maida 20, mayonnaise 15, oil 12, lettuce 15, cheese-slice 10, salt 1.5 > 205
+
+## Pakistani: fish and seafood
+Fried fish (Lahori) | lahori fish, machli, fried machli, fish fry | 1 piece=100, 1 plate=250 | carp 1000, besan 120, oil 100, lemon-juice 20, ginger 15, garlic 15, curry-powder 15, salt 14 > 960
+Fish curry | machli ka salan, fish salan | 1 bowl=250, 1/2 bowl=125 | carp 800, onion 200, tomato 250, yogurt 100, oil 90, ginger 15, garlic 15, curry-powder 12, salt 13 > 1350
+Grilled fish (tandoori) | grilled machli, tandoori fish | 1 piece=120, 1 plate=200 | carp 1000, yogurt 60, oil 30, lemon-juice 30, ginger 15, garlic 15, curry-powder 12, salt 13 > 800
+Prawn karahi | jhinga karahi, shrimp karahi | 1 bowl=250, 1/2 bowl=125 | shrimp 800, tomato 400, oil 90, onion 100, ginger 15, garlic 20, green-chilli 20, curry-powder 10, salt 11 > 1050
+
+## Pakistani: daal and beans
+Daal masoor | masoor dal, red lentils, masoor ki daal | 1 bowl=250, 1/2 bowl=125, 1 cup=200 | masoor 200, onion 60, tomato 80, oil 40, garlic 12, curry-powder 4, salt 9 > 1050
+Daal chana | chana dal, chanay ki daal, split chickpeas | 1 bowl=250, 1/2 bowl=125, 1 cup=200 | split-chickpeas 250, onion 80, tomato 100, oil 50, ginger 8, garlic 12, curry-powder 5, salt 10 > 1000
+Daal moong | moong dal, mung dal, moong ki daal | 1 bowl=250, 1/2 bowl=125, 1 cup=200 | moong 200, onion 60, tomato 60, oil 40, garlic 12, curry-powder 4, salt 9 > 1050
+Daal mash | mash dal, urad dal, mash ki daal, dry mash daal | 1 bowl=200, 1/2 bowl=100 | mash 250, onion 100, tomato 100, oil 70, ginger 10, garlic 12, green-chilli 10, curry-powder 5, salt 10 > 850
+Mixed daal | mix dal, panchmel dal | 1 bowl=250, 1/2 bowl=125, 1 cup=200 | masoor 80, moong 70, split-chickpeas 70, onion 60, tomato 80, oil 45, garlic 12, curry-powder 4, salt 9 > 1050
+Daal tarka (toor) | arhar dal, toor dal, tarka daal | 1 bowl=250, 1/2 bowl=125, 1 cup=200 | toor 200, onion 60, tomato 80, ghee 45, garlic 12, curry-powder 4, salt 9 > 1050
+Daal makhni | dal makhani, dal makhni | 1 bowl=250, 1/2 bowl=125 | mash 150, kidney-beans 50, butter 50, cream 60, onion 80, tomato 150, oil 20, garlic 12, ginger 10, curry-powder 5, salt 10 > 1100
+Sabut masoor | whole masoor, kali daal, brown lentils | 1 bowl=250, 1/2 bowl=125, 1 cup=200 | lentils 220, onion 80, tomato 80, oil 45, garlic 12, ginger 8, curry-powder 5, salt 10 > 1050
+Chana masala | cholay, chole, chickpea curry, chanay, chana | 1 bowl=250, 1/2 bowl=125, 1 cup=200 | chickpeas 300, onion 150, tomato 200, oil 70, ginger 10, garlic 12, curry-powder 8, salt 12 > 1150
+Kala chana | black chickpeas, kalay chanay | 1 bowl=250, 1/2 bowl=125 | chickpeas 300, onion 120, tomato 120, oil 55, ginger 10, garlic 12, curry-powder 8, salt 12 > 1200
+Murgh cholay | chicken chanay, murgh chanay, lahori chanay | 1 bowl=300, 1/2 bowl=150 | chicken 500, chickpeas 250, onion 200, yogurt 80, oil 110, ginger 15, garlic 15, curry-powder 12, salt 15 > 1750
+Lobia | black-eyed beans curry, lobia masala, raungi | 1 bowl=250, 1/2 bowl=125, 1 cup=200 | black-eyed-beans 250, onion 120, tomato 150, oil 55, ginger 10, garlic 12, curry-powder 6, salt 11 > 1100
+Rajma | red kidney beans curry, lal lobia, rajma masala | 1 bowl=250, 1/2 bowl=125, 1 cup=200 | kidney-beans 250, onion 120, tomato 200, oil 55, ginger 10, garlic 12, curry-powder 6, salt 11 > 1150
+Kadhi pakora | karhi pakora, curry pakora, kari | 1 bowl=250, 1/2 bowl=125 | yogurt 500, besan 180, onion 200, potato 80, oil 130, spinach 40, garlic 12, curry-powder 8, salt 16 > 1900
+
+## Pakistani: vegetable dishes
+Aloo gobi | aloo gobhi, potato cauliflower | 1 bowl=200, 1/2 bowl=100 | potato 350, cauliflower 600, onion 120, tomato 150, oil 70, ginger 10, garlic 10, curry-powder 6, salt 11 > 1050
+Aloo palak | potato spinach, aalu palak | 1 bowl=200, 1/2 bowl=100 | potato 400, spinach 700, onion 120, tomato 100, oil 70, garlic 12, green-chilli 10, curry-powder 5, salt 11 > 1000
+Aloo matar | aloo mutter, potato peas curry | 1 bowl=250, 1/2 bowl=125 | potato 400, peas 350, onion 150, tomato 200, oil 70, ginger 10, garlic 10, curry-powder 6, salt 12 > 1250
+# USDA has no fenugreek leaves: spinach is the closest.
+Aloo methi | potato fenugreek leaves, aalu methi | 1 bowl=200, 1/2 bowl=100 | potato 500, spinach 350, onion 100, tomato 80, oil 70, garlic 12, green-chilli 10, curry-powder 5, salt 10 > 850
+Aloo baingan | potato eggplant, aloo began | 1 bowl=200, 1/2 bowl=100 | potato 350, eggplant 500, onion 120, tomato 200, oil 80, garlic 12, curry-powder 6, salt 11 > 1000
+Aloo ki bhujia | aloo bhujia, aloo sabzi, potato bhujia | 1 bowl=200, 1/2 bowl=100 | potato 700, onion 150, tomato 100, oil 70, green-chilli 10, curry-powder 6, salt 11 > 900
+Aloo shorba | potato curry, aloo ka salan | 1 bowl=250, 1/2 bowl=125 | potato 600, onion 120, tomato 200, oil 60, garlic 10, curry-powder 6, salt 12 > 1200
+Bhindi masala | okra, bhindi, lady finger, fried okra | 1 bowl=200, 1/2 bowl=100 | okra 700, onion 250, tomato 200, oil 90, garlic 10, green-chilli 10, curry-powder 6, salt 9 > 850
+Baingan bharta | eggplant bharta, began ka bharta, bhurta | 1 bowl=200, 1/2 bowl=100 | eggplant 1000, onion 150, tomato 250, oil 70, garlic 12, green-chilli 10, curry-powder 5, salt 10 > 950
+Karela | bitter gourd, karelay, karele pyaz | 1 bowl=200, 1/2 bowl=100 | bitter-gourd 700, onion 350, tomato 150, oil 100, garlic 10, curry-powder 8, salt 10 > 850
+Lauki | ghiya, bottle gourd curry, kaddu ki sabzi, loki | 1 bowl=250, 1/2 bowl=125 | bottle-gourd 1000, onion 100, tomato 150, oil 55, garlic 10, green-chilli 10, curry-powder 5, salt 10 > 1000
+Tori | turai, ridge gourd curry, tori ki sabzi | 1 bowl=250, 1/2 bowl=125 | ridge-gourd 1000, onion 150, tomato 150, oil 60, garlic 10, green-chilli 10, curry-powder 5, salt 10 > 950
+# USDA has no tinda: zucchini is the closest.
+Tinday | tinda, apple gourd | 1 bowl=250, 1/2 bowl=125 | zucchini 1000, onion 150, tomato 200, oil 65, garlic 10, ginger 8, curry-powder 6, salt 10 > 1050
+Petha kaddu | pumpkin curry, kaddu, meetha kaddu | 1 bowl=200, 1/2 bowl=100 | pumpkin 1000, onion 100, oil 60, sugar 15, garlic 10, green-chilli 10, curry-powder 5, salt 10 > 900
+Saag (sarson) | sarson ka saag, mustard greens, saag | 1 bowl=250, 1/2 bowl=125 | mustard-greens 1000, spinach 400, ghee 80, cornmeal 40, garlic 20, ginger 15, green-chilli 20, salt 11 > 1150
+Palak | spinach curry, palak ka saag | 1 bowl=200, 1/2 bowl=100 | spinach 1200, onion 120, tomato 100, oil 70, garlic 15, green-chilli 10, curry-powder 4, salt 9 > 900
+Palak paneer | spinach with paneer, saag paneer | 1 bowl=250, 1/2 bowl=125 | spinach 1000, white-cheese 300, onion 120, tomato 100, oil 60, cream 40, garlic 15, ginger 10, curry-powder 5, salt 9 > 1200
+Matar paneer | mutter paneer, peas with paneer | 1 bowl=250, 1/2 bowl=125 | peas 350, white-cheese 300, onion 150, tomato 300, oil 60, cream 30, garlic 12, ginger 10, curry-powder 7, salt 11 > 1200
+Mixed vegetables | mix sabzi, mixed sabzi, sabzi | 1 bowl=200, 1/2 bowl=100 | potato 250, carrot 200, peas 200, cauliflower 250, green-beans 100, onion 120, tomato 150, oil 70, garlic 10, curry-powder 6, salt 12 > 1100
+Cabbage curry | band gobi, bandh gobhi, patta gobi | 1 bowl=200, 1/2 bowl=100 | cabbage 900, onion 120, tomato 150, oil 65, garlic 10, green-chilli 10, curry-powder 5, salt 10 > 850
+Gajar matar | carrot peas, gajar mutter | 1 bowl=200, 1/2 bowl=100 | carrot 500, peas 300, onion 100, tomato 100, oil 60, garlic 10, curry-powder 5, salt 10 > 900
+Shaljam | shalgam, turnip curry | 1 bowl=250, 1/2 bowl=125 | turnip 1000, onion 150, tomato 150, oil 65, sugar 8, garlic 10, ginger 8, curry-powder 6, salt 11 > 1050
+Arvi | arbi, taro curry | 1 bowl=200, 1/2 bowl=100 | taro 700, onion 200, tomato 200, oil 75, garlic 10, ginger 8, curry-powder 7, salt 11 > 1050
+Shimla mirch aloo | capsicum potato, aloo shimla mirch | 1 bowl=200, 1/2 bowl=100 | capsicum 400, potato 400, onion 150, tomato 150, oil 70, garlic 10, curry-powder 6, salt 10 > 950
+
+## Pakistani: eggs and breakfast
+Pakistani omelette | anda omelette, masala omelette, desi omelette | 1-egg omelette=70, 2-egg omelette=140 | egg 100, onion 20, tomato 15, green-chilli 4, oil 10, salt 1 > 140
+Fried egg | half fry, anda fry, sunny side up | 1 egg=46, 2 eggs=92 | = egg-fried
+Boiled egg | ubla anda, hard-boiled egg, anda | 1 egg=50, 2 eggs=100 | = egg-boiled
+Anda curry | egg curry, anday ka salan | 1 bowl with 2 eggs=250 | egg 500, onion 250, tomato 250, yogurt 80, oil 80, ginger 12, garlic 12, curry-powder 10, salt 12 > 1250
+Khagina | egg bhurji, anda bhurji, scrambled egg masala | 1 bowl=150, 1/2 bowl=75 | egg 300, onion 150, tomato 120, oil 40, green-chilli 10, curry-powder 3, salt 5 > 550
+Halwa puri | halwa puri chana, halwa poori nashta | 1 plate with chana and halwa=320 | maida 50, oil 25, sooji 20, sugar 25, ghee 12, chickpeas 40, onion 20, potato 30, curry-powder 2, salt 3 > 320
+Sooji ka halwa | suji halwa, semolina halwa, halwa | 1/2 cup=100, 1 bowl=180 | sooji 100, sugar 110, ghee 75, almonds 10, raisins 10 > 520
+Daliya | dalia, wheat porridge, meetha daliya | 1 bowl=250, 1 cup=200 | bulgur 100, milk 600, sugar 50 > 850
+Besan ka cheela | chilla, besan pancake | 1 cheela=80 | besan 100, onion 40, tomato 30, oil 14, green-chilli 5, salt 3 > 260
+French toast (Pakistani) | meetha toast, anda toast, bombay toast | 1 slice=65, 2 slices=130 | white-bread 60, egg 50, milk 30, sugar 10, oil 10 > 130
+
+## Pakistani: snacks and street food
+Samosa (potato) | aloo samosa, samosay | 1 samosa=80, 2 samosas=160 | maida 200, potato-boiled 400, oil 120, peas 40, green-chilli 10, curry-powder 6, salt 10 > 800
+Samosa (mince) | qeema samosa, keema samosa | 1 small samosa=40, 3 small samosas=120 | maida 200, beef-mince 300, onion 150, oil 90, green-chilli 10, curry-powder 6, salt 8 > 660
+Chicken roll (fried) | spring roll, chicken spring roll, egg roll | 1 roll=60, 2 rolls=120 | maida 200, chicken-breast 250, cabbage 200, carrot 80, capsicum 50, oil 90, soy-sauce 10, salt 6 > 750
+Pakora | pakoray, bhajia, aloo pakora, onion pakora | 1 plate=100, 1 pakora=20 | besan 200, potato 150, onion 200, spinach 50, oil 110, green-chilli 10, curry-powder 5, salt 9 > 720
+Kachori | kachauri, daal kachori | 1 kachori=70 | maida 200, moong 70, oil 100, curry-powder 5, salt 6 > 450
+Chana chaat | chickpea chaat, cholay chaat | 1 bowl=200, 1 cup=160 | chickpeas 200, potato-boiled 200, onion 80, tomato 120, yogurt 100, tamarind 20, sugar 15, coriander 10, curry-powder 3, salt 7 > 1000
+Fruit chaat | fruit salad, froot chaat | 1 bowl=200, 1 cup=150 | banana 200, apple 250, orange 200, guava 150, grapes 100, sugar 30, lemon-juice 15, salt 1.5 > 945
+Dahi bhalla | dahi baray, dahi bara, dahi vada | 1 plate=250, 1 bhalla with yogurt=100 | mash 150, yogurt 700, oil 60, sugar 25, tamarind 15, onion 40, curry-powder 3, salt 9 > 1200
+Gol gappay | gol gappa, pani puri, golgappe | 1 plate of 6=200, 1 piece with filling=33 | maida 25, sooji 15, oil 12, chickpeas 12, potato-boiled 40, tamarind 10, sugar 8, salt 2 > 200
+Papri chaat | papdi chaat | 1 plate=200 | maida 40, oil 12, chickpeas 20, potato-boiled 40, yogurt 60, tamarind 6, sugar 8, onion 10, salt 2 > 220
+Chaat samosa | samosa chaat | 1 plate=300 | maida 40, potato-boiled 80, oil 26, chickpeas 25, yogurt 60, onion 20, tamarind 6, sugar 6, salt 3 > 300
+Nimco | nimko, dal moth, chevda, namkeen mix | 1 handful=30, 1 small bowl=50 | besan 100, moong 30, peanuts-roasted 20, puffed-rice 15, oil 62, curry-powder 3, salt 5 > 220
+Sev | besan sev, sevian namkeen | 1 handful=30 | besan 100, oil 50, curry-powder 2, salt 3 > 145
+Roasted chickpeas | bhunay chanay, bhuna chana, roasted chana | 1 handful=30, 1/2 cup=60 | chickpeas 100, salt 1 > 96
+Namak pare | namak para, salty crackers | 1 handful=30 | maida 200, oil 85, salt 5 > 275
+Shakar pare | shakar para, sweet crackers | 1 handful=30 | maida 200, sugar 80, ghee 70 > 340
+Bhutta | roasted corn, chhalli, corn on the cob | 1 cob=100 | = corn-cooked
+Papad | papadum, papar | 1 papad=10, 2 papads=20 | mash 90, oil 20, salt 5 > 112
+Daal seviyan | daal sev, fried daal | 1 handful=30 | moong 100, oil 28, salt 3 > 125
+
+## Pakistani: soups, sides and chutneys
+Yakhni (chicken soup) | yakhni, chicken yakhni, chicken broth | 1 bowl=250, 1 cup=200 | chicken 150, onion 30, garlic 5, ginger 5, oil 5, salt 7 > 1000
+Chicken corn soup | corn soup, chinese soup | 1 bowl=250, 1 cup=200 | chicken-breast 200, corn-cooked 250, egg 100, cornstarch 45, soy-sauce 15, salt 11 > 1600
+Hot and sour soup | hot n sour soup | 1 bowl=250, 1 cup=200 | chicken-breast 200, egg 100, carrot 60, cabbage 80, cornstarch 45, ketchup 60, chilli-sauce 30, soy-sauce 30, vinegar 20, salt 8 > 1600
+Raita | cucumber raita, dahi raita, mint raita | 1/2 cup=120, 2 tablespoons=30 | yogurt 400, cucumber 120, onion 30, mint 8, salt 4 > 560
+Dahi (plain yogurt) | dahi, curd, yogurt, yoghurt | 1/2 cup=120, 1 cup=245, 1 bowl=200 | = yogurt
+Kachumber salad | kachumbar, onion tomato salad, desi salad | 1 bowl=120, 1/2 bowl=60 | onion 150, tomato 200, cucumber 200, lemon-juice 15, coriander 10, green-chilli 5, salt 3 > 580
+Mint chutney | podina chutney, hari chutney, green chutney | 1 tablespoon=15, 2 tablespoons=30 | mint 60, coriander 60, yogurt 100, green-chilli 20, lemon-juice 10, salt 4 > 250
+Imli chutney | tamarind chutney, khatti meethi chutney | 1 tablespoon=18, 2 tablespoons=36 | tamarind 100, brown-sugar 150, salt 5 > 420
+Mango pickle | aam ka achar, achar, achaar, mixed pickle | 1 tablespoon=15 | mango 300, mustard-oil 90, curry-powder 20, salt 35 > 420
+Mango chutney (sweet) | aam ki chutney, meethi chutney | 1 tablespoon=20 | mango 500, sugar 300, ginger 10, salt 5 > 600
+Garlic chutney | lehsan ki chutney, red chilli chutney | 1 tablespoon=15 | garlic 80, tomato 150, oil 30, curry-powder 10, lemon-juice 10, salt 5 > 200
+
+## Pakistani: sweets
+Kheer | rice pudding, chawal ki kheer | 1 bowl=180, 1/2 cup=120 | milk 1000, rice 60, sugar 110, almonds 10, pistachios 5 > 850
+Firni | phirni | 1 bowl=150 | milk 1000, rice-flour 60, sugar 110, pistachios 8 > 870
+Seviyan | sheer khurma, sawaiyan, vermicelli milk, meethi seviyan | 1 bowl=200, 1/2 cup=120 | milk 1000, pasta 80, sugar 90, ghee 20, dates 30, almonds 15, pistachios 10 > 980
+Seviyan (dry) | sookhi seviyan, sweet vermicelli | 1 bowl=130 | pasta 200, sugar 150, ghee 70, coconut-dried 20, almonds 15 > 680
+Gajar ka halwa | carrot halwa, gajrela | 1/2 cup=120, 1 bowl=180 | carrot 1000, milk 1000, sugar 180, ghee 80, almonds 20, pistachios 10 > 1000
+Lauki ka halwa | ghiya ka halwa, bottle gourd halwa | 1/2 cup=120 | bottle-gourd 1000, milk 800, sugar 170, ghee 60, almonds 20 > 850
+Chana daal halwa | chanay ki daal ka halwa, besan halwa | 1 piece=50 | split-chickpeas 250, milk 500, sugar 250, ghee 150, almonds 20 > 900
+Gulab jamun | gulab jaman, kala jamun | 1 piece=50, 2 pieces=100 | milk-powder 150, maida 50, egg 50, oil 45, sugar 230, milk 40 > 640
+Jalebi | jaleebi, jalaibi | 1 piece=50, 1 plate=100 | maida 150, sugar 240, oil 65, yogurt 30 > 480
+Barfi | burfi, khoya barfi, milk barfi | 1 piece=30, 2 pieces=60 | milk-powder 200, sugar 120, ghee 30, milk 100, pistachios 8 > 400
+Besan laddu | ladoo, laddoo, besan ladoo | 1 laddu=40 | besan 200, ghee 110, sugar 170, almonds 10 > 485
+Motichoor laddu | boondi laddu, motichur ladoo | 1 laddu=40 | besan 150, sugar 220, oil 80, pistachios 5 > 510
+Ras malai | rasmalai, rusmalai | 1 piece with milk=90, 2 pieces with milk=180 | milk 1000, milk-powder 80, egg 40, sugar 110, pistachios 10 > 950
+Rasgulla | rasgullay, rosogolla, cham cham | 1 piece=50, 2 pieces=100 | white-cheese 100, sugar 130, maida 5 > 360
+Shahi tukray | shahi tukda, bread pudding, double ka meetha | 1 piece=120 | white-bread 150, milk 600, sugar 120, ghee 50, almonds 12, pistachios 8 > 760
+Kulfi | malai kulfi, qulfi | 1 stick=80 | milk 1000, sugar 90, cream 60, almonds 15, pistachios 10 > 560
+Falooda | faluda, kulfi falooda | 1 glass=350 | milk 180, vanilla-ice-cream 60, cornstarch 15, sugar 28, pistachios 3, chia 3 > 350
+Rabri | rabdi | 1/2 cup=120 | milk 1000, sugar 80, almonds 10, pistachios 5 > 480
+Sohan halwa | multani halwa, sohan halva | 1 piece=30 | sugar 200, ghee 120, maida 60, cornstarch 40, milk 200, almonds 40, pistachios 20 > 490
+Patisa | soan papdi, soan papri | 1 piece=30 | besan 100, maida 100, ghee 130, sugar 240, pistachios 10 > 560
+Panjiri | punjeeri | 1/4 cup=40 | sooji 200, ghee 140, sugar 150, almonds 50, coconut-dried 20, raisins 20 > 570
+Gajak | til gajak, sesame brittle, rewri | 1 piece=20 | sesame 150, brown-sugar 130, ghee 10 > 280
+Chikki | peanut brittle, gur wali moongphali | 1 piece=25 | peanuts-roasted 150, brown-sugar 130 > 270
+Trifle | fruit custard trifle, trifle pudding | 1 bowl=180 | milk 500, sponge-cake 100, sugar 60, cornstarch 30, banana 100, apple 80, cream 60, gelatin-dessert 150 > 1040
+Fruit custard | custard with fruit | 1 bowl=200 | milk 500, sugar 60, cornstarch 30, banana 120, apple 120, grapes 80 > 880
+
+## Pakistani: drinks
+Chai with sugar | tea, milk tea, doodh wali chai, chai, chaye | 1 cup=200, 1 small cup=150 | milk 90, sugar 8 > 200
+Chai without sugar | pheeki chai, tea without sugar, unsweetened milk tea | 1 cup=200, 1 small cup=150 | milk 90 > 200
+Doodh patti | doodh pati, doodh patti chai, karak chai | 1 cup=200, 1 small cup=150 | milk 210, sugar 10 > 200
+Kashmiri chai | pink tea, gulabi chai, noon chai | 1 cup=200 | milk 180, sugar 12, pistachios 2, almonds 2, salt 0.2 > 200
+Kahwa | qehwa, green tea with sugar, sabz chai, peshawari kahwa | 1 cup=200, 1 small cup=120 | sugar 6 > 200
+Lassi (sweet) | meethi lassi, sweet lassi, lassi | 1 glass=300, 1 large glass=450 | yogurt 180, milk 30, sugar 20 > 300
+Lassi (salted) | namkeen lassi, salty lassi, chaach, chaas | 1 glass=300, 1 large glass=450 | yogurt 180, salt 1 > 300
+Mango lassi | aam ki lassi | 1 glass=300 | yogurt 150, mango 100, sugar 15, milk 35 > 300
+Mango shake | mango milkshake, aam ka shake | 1 glass=300 | milk 170, mango 110, sugar 15 > 300
+Banana shake | banana milkshake, kela shake | 1 glass=300 | milk 200, banana 85, sugar 12 > 300
+Apple shake | apple milkshake, saib shake | 1 glass=300 | milk 190, apple 95, sugar 14 > 300
+Dates shake | khajoor shake, dates milkshake | 1 glass=300 | milk 250, dates 45 > 300
+Rooh Afza with water | rooh afza sharbat, red sharbat, lal sharbat | 1 glass=250 | sugar 25 > 250
+Rooh Afza with milk | doodh rooh afza, doodh soda, pink milk | 1 glass=250 | milk 200, sugar 22 > 250
+Shikanjabeen | nimbu pani, lemonade, skanjvi, limo pani | 1 glass=250 | sugar 20, lemon-juice 20, salt 0.6 > 250
+Sugarcane juice | ganay ka ras, ganne ka juice | 1 glass=250 | sugar 33 > 250
+Sattu | sattu drink, sattu sharbat | 1 glass=300 | barley 35, sugar 18 > 300
+Thandai | sardai, almond drink, badam sharbat | 1 glass=250 | milk 180, almonds 12, poppy-seeds 4, sugar 15 > 250
+Imli aloo bukhara sharbat | tamarind plum drink, imli ka sharbat | 1 glass=250 | sugar 26, tamarind 10, plum 15 > 250
+
+## Everyday: fruit
+Apple | saib, seb | 1 medium apple=180, 1 small apple=130, 1 cup sliced=110 | = apple
+Banana | kela, kaila | 1 medium banana=118, 1 small banana=90, 1 large banana=136 | = banana
+Mango | aam, chaunsa, sindhri | 1 medium mango=200, 1 cup sliced=165, 1/2 mango=100 | = mango
+Orange | malta, santra | 1 medium orange=140, 1 large orange=180 | = orange
+Kinnow | mandarin, tangerine, kinoo, feutral | 1 medium kinnow=110, 1 small mandarin=75 | = mandarin
+Guava | amrood, amrud | 1 medium guava=100, 1 small guava=55 | = guava
+Grapes | angoor, angur | 1 cup=150, 10 grapes=50 | = grapes
+Watermelon | tarbooz, tarbuz | 1 cup=150, 1 slice=280 | = watermelon
+Melon | kharbooza, garma, sarda, cantaloupe | 1 cup=160, 1 slice=70 | = melon
+Pomegranate | anar | 1/2 cup seeds=87, 1 medium fruit=175 | = pomegranate
+Papaya | papita | 1 cup=145, 1 slice=100 | = papaya
+Pear | nashpati, naashpati | 1 medium pear=178 | = pear
+Peach | aarhoo, aaroo, aru | 1 medium peach=150 | = peach
+Plum | aloo bukhara, alu bukhara | 1 plum=66, 3 plums=198 | = plum
+Apricot | khubani | 1 apricot=35, 3 apricots=105 | = apricot
+Strawberries | strawberry | 1 cup=150, 5 strawberries=60 | = strawberry
+Pineapple | ananas | 1 cup=165, 1 slice=84 | = pineapple
+Kiwi | kiwifruit | 1 kiwi=75 | = kiwi
+Cherries | cherry | 1 cup=140, 10 cherries=80 | = cherries
+Lychee | litchi, leechi | 5 lychees=50, 1 cup=190 | = lychee
+Persimmon | japani phal, amlok | 1 persimmon=168 | = persimmon
+Loquat | lokat, lokaat | 5 loquats=80, 1 cup=150 | = loquat
+Ber | jujube, bair | 5 fruits=60, 1 cup=100 | = jujube
+Avocado | | 1/2 avocado=100, 1/4 avocado=50 | = avocado
+Dates | khajoor, khajur | 1 date=8, 3 dates=24 | = dates
+Dates (large, medjool) | medjool khajoor | 1 date=24, 2 dates=48 | = medjool-dates
+Dried figs | anjeer, injeer | 1 fig=8, 3 figs=24 | = dried-figs
+Raisins | kishmish, munakka | 1 tablespoon=9, 1 small handful=30 | = raisins
+Dried apricots | khushk khubani, dry apricot | 5 halves=18, 1 small handful=30 | = dried-apricots
+Coconut (fresh) | nariyal, khopra | 1 piece=45 | = coconut
+
+## Everyday: vegetables and salad
+Cucumber | kheera, khira | 1/2 cucumber=150, 1 cup sliced=104 | = cucumber
+Tomato | tamatar | 1 medium tomato=120, 1 cup chopped=180 | = tomato
+Onion (raw) | pyaz, piyaz | 1/2 medium onion=55, 1 medium onion=110 | = onion
+Carrot (raw) | gajar | 1 medium carrot=61, 1 cup=125 | = carrot
+Radish | mooli, muli | 1 cup sliced=116, 1 piece=50 | = radish
+Beetroot (raw) | chukandar | 1 beetroot=82, 1 cup=136 | = beetroot
+Lettuce | salad patta | 1 cup=55 | = lettuce
+Capsicum (raw) | shimla mirch, bell pepper, green pepper | 1 medium capsicum=119 | = capsicum
+Cabbage (raw) | band gobi raw, patta gobi raw | 1 cup=70 | = cabbage
+Broccoli (cooked) | boiled broccoli | 1 cup=156, 1/2 cup=78 | = broccoli-cooked
+Spinach (boiled) | boiled palak | 1/2 cup=90, 1 cup=180 | = spinach-cooked
+Green peas (boiled) | matar, boiled matar | 1/2 cup=80, 1 cup=160 | = peas-cooked
+Sweet corn (boiled) | makai, boiled corn | 1/2 cup=75, 1 cup=150 | = corn-cooked
+Mushrooms (raw) | khumbi | 1 cup=70 | = mushroom
+Potato (boiled) | ubla aloo, boiled aloo | 1 medium potato=140, 1 small potato=90 | = potato-boiled
+Potato (baked) | baked aloo | 1 medium potato=170 | = potato-baked
+Mashed potato | aloo mash | 1/2 cup=105, 1 cup=210 | = potato-mashed
+Sweet potato (boiled) | shakarkandi, shakarqandi | 1 medium=150, 1 cup=200 | = sweet-potato-boiled
+Kale (raw) | karam saag | 1 cup=21 | = kale
+Celery | ajmod | 1 stalk=40 | = celery
+Russian salad | creamy fruit vegetable salad | 1/2 cup=120 | potato-boiled 200, carrot 80, peas-cooked 80, apple 120, mayonnaise 70, cream 50, sugar 10, salt 3 > 610
+Coleslaw | cabbage salad | 1/2 cup=100 | cabbage 300, carrot 80, mayonnaise 80, sugar 10, vinegar 10, salt 3 > 480
+
+## Everyday: grains, bread and cereal
+Brown rice (cooked) | bhura chawal | 1 cup=195, 1 plate=250 | = brown-rice-cooked
+Pasta (cooked) | macaroni, spaghetti, boiled pasta | 1 cup=140, 1 plate=250 | = pasta-cooked
+Egg noodles (cooked) | noodles, boiled noodles | 1 cup=160 | = egg-noodles-cooked
+Quinoa (cooked) | kinwa | 1 cup=185, 1/2 cup=93 | = quinoa-cooked
+Couscous (cooked) | cous cous | 1 cup=157 | = couscous-cooked
+Barley (cooked) | jau, boiled barley | 1 cup=157 | = barley-cooked
+Bulgur wheat (cooked) | gandum daliya, cracked wheat | 1 cup=182 | = bulgur-cooked
+White bread | double roti, bread slice, toast | 1 slice=28, 2 slices=56 | = white-bread
+Brown bread | whole wheat bread, atta bread | 1 slice=32, 2 slices=64 | = wheat-bread
+Pita bread | pitta, khubz | 1 pita=60 | = pita
+Burger bun | bun, hot dog bun | 1 bun=50 | = burger-bun
+Oats (dry) | jai, rolled oats | 1/2 cup=40, 1 cup=80 | = oats
+Oatmeal cooked with water | porridge, oats with water | 1 cup=234, 1/2 cup=117 | = oats-cooked
+Oatmeal cooked with milk | oats with milk, milk porridge | 1 bowl=250 | oats 40, milk 240 > 250
+Corn flakes | cornflakes, cereal | 1 cup=28, 1 large bowl=45 | = corn-flakes
+Bran flakes | wheat flakes, bran cereal | 3/4 cup=30 | = bran-flakes
+Granola | muesli | 1/2 cup=60 | = granola
+Croissant | butter croissant | 1 croissant=57 | = croissant
+Pancake | hotcake | 1 pancake=40, 3 pancakes=120 | = pancake
+Waffle | waffles | 1 waffle=75 | = waffle
+
+## Everyday: meat, fish and eggs
+Chicken breast (roasted, no skin) | grilled chicken breast, murgh seena, plain chicken | 1 breast=170, 100 g=100 | = chicken-breast-cooked
+Chicken thigh (roasted, no skin) | chicken leg, murgh raan | 1 thigh=60, 2 thighs=120 | = chicken-thigh-cooked
+Beef steak (grilled, lean) | sirloin steak, steak | 1 steak=170, 100 g=100 | = beef-steak-cooked
+Goat meat (roasted, lean) | mutton plain, bakra gosht | 100 g=100, 1 piece=40 | = goat-cooked
+Lamb leg (roasted, lean) | dumba, lamb roast | 100 g=100, 1 slice=50 | = lamb-leg-cooked
+Turkey breast (roasted) | turkey | 100 g=100, 1 slice=30 | = turkey-breast-cooked
+Salmon (baked) | salmon fish | 1 fillet=150, 100 g=100 | = salmon-cooked
+Tilapia (baked) | white fish, tilapia fish | 1 fillet=87, 100 g=100 | = tilapia-cooked
+Tuna (canned in water) | tuna, tin tuna | 1 can drained=120, 1/2 can=60 | = tuna-water
+Tuna (canned in oil) | tuna in oil | 1 can drained=120, 1/2 can=60 | = tuna-oil
+Shrimp (boiled) | prawns, jhinga | 100 g=100, 5 medium=30 | = shrimp-cooked
+Chicken nuggets | nuggets | 6 nuggets=96, 1 nugget=16 | = nuggets
+Chicken sausage | hot dog, frankfurter | 1 sausage=45 | = hot-dog
+Scrambled eggs | anda scrambled | 2 eggs=120, 1 egg=60 | = egg-scrambled
+Plain omelette | sada omelette | 2-egg omelette=120, 1-egg omelette=60 | = egg-omelette
+Egg white | anday ki safedi | 1 egg white=33, 3 egg whites=99 | = egg-white
+Egg yolk | anday ki zardi | 1 yolk=17 | = egg-yolk
+
+## Everyday: beans, tofu and spreads
+Chickpeas (boiled) | boiled chana, safaid chanay, ubalay chanay | 1/2 cup=82, 1 cup=164 | = chickpeas-cooked
+Lentils (boiled) | boiled daal, plain lentils | 1/2 cup=99, 1 cup=198 | = lentils-cooked
+Kidney beans (boiled) | boiled rajma, red beans | 1/2 cup=88, 1 cup=177 | = kidney-beans-cooked
+Mung beans (boiled) | boiled moong | 1/2 cup=101, 1 cup=202 | = moong-cooked
+Black-eyed beans (boiled) | boiled lobia | 1/2 cup=86, 1 cup=172 | = black-eyed-beans-cooked
+Soybeans (boiled) | soya beans | 1/2 cup=86, 1 cup=172 | = soybeans-cooked
+Baked beans | tin beans, canned beans | 1/2 cup=127 | = baked-beans
+Tofu (firm) | soy paneer | 100 g=100, 1/2 cup=126 | = tofu
+Hummus | houmous | 2 tablespoons=30, 1/2 cup=120 | = hummus
+Falafel | falafil | 1 patty=17, 4 patties=68 | = falafel
+Peanut butter | peanut spread | 1 tablespoon=16, 2 tablespoons=32 | = peanut-butter
+
+## Everyday: milk and cheese
+Milk (cow, whole) | doodh, full cream milk, dudh | 1 glass=250, 1 cup=244, 1/2 glass=125 | = milk
+Buffalo milk | bhains ka doodh, khula doodh | 1 glass=250, 1 cup=244 | = buffalo-milk
+Goat milk | bakri ka doodh | 1 glass=250 | = goat-milk
+Milk (low fat) | low fat doodh, 1% milk | 1 glass=250, 1 cup=244 | = low-fat-milk
+Milk (skimmed) | skim milk, fat free milk | 1 glass=250, 1 cup=244 | = skim-milk
+Milk powder (whole) | dry milk, khushk doodh | 1 tablespoon=8, 1/4 cup=32 | = milk-powder
+Condensed milk | sweetened condensed milk, milkmaid | 1 tablespoon=19 | = condensed-milk
+Chocolate milk | chocolate doodh | 1 glass=250 | = chocolate-milk
+Soy milk | soya milk | 1 glass=250 | = soy-milk
+Low-fat yogurt | low fat dahi | 1 cup=245, 1/2 cup=120 | = low-fat-yogurt
+Greek yogurt | greek dahi, hung curd | 1 cup=225, 1/2 cup=113 | = greek-yogurt
+Greek yogurt (fat free) | nonfat greek yogurt | 1 cup=225, 1/2 cup=113 | = greek-yogurt-nonfat
+Fruit yogurt | flavoured yogurt, strawberry yogurt | 1 small cup=125 | = fruit-yogurt
+# USDA has no paneer: queso blanco is made the same way.
+Paneer | cottage cheese desi, paneer cheese | 1 piece=30, 100 g=100 | ~ white-cheese
+Cheddar cheese | cheese | 1 slice=28, 1 cube=17 | = cheddar
+Cheese slice (processed) | burger cheese, sandwich cheese | 1 slice=21 | = cheese-slice
+Mozzarella cheese | pizza cheese | 1 slice=28, 1/4 cup grated=28 | = mozzarella
+Cottage cheese | creamed cottage cheese | 1/2 cup=113 | = cottage-cheese
+Cream cheese | cheese spread | 1 tablespoon=15 | = cream-cheese
+Feta cheese | feta | 1/4 cup=38 | = feta
+Cream (fresh) | malai, balai, heavy cream | 1 tablespoon=15 | = cream
+
+## Everyday: fats, sugar and sauces
+Cooking oil | vegetable oil, soybean oil, canola oil | 1 tablespoon=14, 1 teaspoon=4.5 | = oil
+Olive oil | zaitoon ka tail | 1 tablespoon=14, 1 teaspoon=4.5 | = olive-oil
+Desi ghee | ghee, clarified butter, banaspati | 1 tablespoon=13, 1 teaspoon=4.5 | = ghee
+Butter | makhan, makkhan | 1 tablespoon=14, 1 teaspoon=5 | = butter
+Margarine | spread | 1 tablespoon=14 | = margarine
+Sugar | cheeni, chini, shakar | 1 teaspoon=4, 1 tablespoon=12.5 | = sugar
+# USDA has no gur: brown sugar is the closest.
+Gur | jaggery, gurr, shakkar | 1 small piece=10, 1 tablespoon=14 | ~ brown-sugar
+Honey | shehad, shahad | 1 tablespoon=21, 1 teaspoon=7 | = honey
+Jam | murabba, jelly | 1 tablespoon=20 | = jam
+Mayonnaise | mayo | 1 tablespoon=14 | = mayonnaise
+Tomato ketchup | ketchup, tomato sauce, catsup | 1 tablespoon=17 | = ketchup
+Chilli sauce | hot sauce, chili sauce, sriracha | 1 tablespoon=17, 1 teaspoon=6 | = chilli-sauce
+Soy sauce | soya sauce | 1 tablespoon=16 | = soy-sauce
+Barbecue sauce | bbq sauce | 1 tablespoon=17 | = bbq-sauce
+Olives | zaitoon | 5 olives=20 | = olives
+Chocolate syrup | chocolate sauce | 1 tablespoon=19 | = chocolate-syrup
+
+## Everyday: nuts and seeds
+Almonds | badam | 10 almonds=12, 1 handful=28 | = almonds
+Walnuts | akhrot | 5 halves=10, 1 handful=28 | = walnuts
+Cashews | kaju | 10 cashews=16, 1 handful=28 | = cashews
+Pistachios | pista | 1 handful=28, 10 pistachios=7 | = pistachios
+Peanuts (roasted) | moongphali, mungphali, mong phali | 1 handful=28, 1/2 cup=73 | = peanuts-roasted
+Pine nuts | chilgoza, chilghoza | 1 tablespoon=9, 1 handful=28 | = pine-nuts
+Hazelnuts | findaq | 1 handful=28 | = hazelnuts
+Mixed nuts | dry fruit, khushk maiwa | 1 handful=28 | = mixed-nuts
+Sesame seeds | til | 1 tablespoon=9 | = sesame
+Sunflower seeds | surajmukhi ke beej | 1 handful=28 | = sunflower-seeds
+Pumpkin seeds | kaddu ke beej | 1 handful=28 | = pumpkin-seeds
+Chia seeds | | 1 tablespoon=12 | = chia
+Flaxseed | alsi | 1 tablespoon=10 | = flaxseed
+
+## Everyday: fast food and ready meals
+Cheese pizza | pizza, pizza slice | 1 slice=107, 2 slices=214 | = pizza
+Beef burger | hamburger | 1 burger=100 | = hamburger
+Cheeseburger | cheese burger | 1 burger=115 | = cheeseburger
+Chicken burger | chicken fillet burger, chicken sandwich fast food | 1 burger=180 | = chicken-sandwich
+Fish burger | fish sandwich | 1 burger=180 | = fish-sandwich
+Chicken strips | chicken tenders, fried chicken strips | 3 strips=120, 1 strip=40 | = chicken-tenders
+French fries | fries, chips, finger chips | 1 medium pack=117, 1 small pack=75, 1 large pack=154 | = fries
+Macaroni and cheese | mac and cheese, mac n cheese | 1 cup=200 | = macaroni-cheese
+Chicken chow mein | chowmein, chow mein, chicken noodles | 1 plate=300, 1 cup=170 | pasta 300, chicken-breast 250, cabbage 150, carrot 100, capsicum 100, oil 60, soy-sauce 40, garlic 10, salt 6 > 1350
+White sauce pasta | alfredo pasta, creamy pasta, chicken pasta | 1 plate=300, 1 cup=200 | pasta 250, chicken-breast 250, milk 400, cheddar 80, butter 40, maida 30, salt 7 > 1350
+Beef lasagne | lasagna | 1 piece=250 | pasta 200, beef-mince 400, tomato 400, onion 100, milk 400, mozzarella 150, butter 30, maida 30, oil 20, salt 10 > 1700
+Club sandwich | chicken club sandwich | 1 sandwich=250 | white-bread 84, chicken-breast 80, egg 50, mayonnaise 25, cheese-slice 20, tomato 25, cucumber 15, lettuce 10, salt 1 > 285
+Chicken sandwich | chicken mayo sandwich, tea sandwich | 1 sandwich=140 | white-bread 56, chicken-breast 70, mayonnaise 18, cabbage 10, salt 0.6 > 137
+Egg sandwich | anda sandwich | 1 sandwich=130 | white-bread 56, egg-boiled 50, mayonnaise 12, cucumber 12, salt 0.5 > 130
+
+## Everyday: biscuits, cakes and snacks
+Rusk | cake rusk, papay | 1 rusk=12, 2 rusks=24 | ~ rusk
+Butter biscuits | biscuit, bakery biscuits, cookies | 2 biscuits=20, 1 biscuit=10 | = butter-cookies
+Chocolate chip cookies | choc chip cookie | 1 cookie=15, 2 cookies=30 | = chocolate-chip-cookies
+Oatmeal cookies | oat biscuits | 1 cookie=18 | = oatmeal-cookies
+Salted crackers | saltines, namkeen biscuit | 5 crackers=15 | = saltines
+Sponge cake | plain cake, tea cake | 1 slice=40 | = sponge-cake
+Pound cake | bakery cake, madeira | 1 slice=50 | = pound-cake
+Cheesecake | cheese cake | 1 slice=80 | = cheesecake
+Muffin | cupcake, blueberry muffin | 1 muffin=113, 1 small muffin=57 | = muffin
+Doughnut | donut | 1 doughnut=52 | = doughnut
+Potato crisps | chips packet, potato chips | 1 small pack=28, 1 medium pack=50 | = crisps
+Tortilla chips | nachos, corn chips | 1 handful=28 | = tortilla-chips
+Popcorn (air-popped) | pop corn | 1 cup=8, 3 cups=24 | = popcorn
+Milk chocolate | chocolate, chocolate bar | 1 small bar=44, 2 squares=15 | = milk-chocolate
+Dark chocolate | dark choc | 2 squares=20, 1 small bar=44 | = dark-chocolate
+Chocolate wafer bar | wafer | 1 bar=42 | = wafer-bar
+Granola bar | cereal bar, muesli bar | 1 bar=28 | = granola-bar
+Hard candy | sweets, toffee, candy | 1 candy=6 | = hard-candy
+Caramel toffee | toffee caramel | 1 piece=10 | = caramels
+Vanilla ice cream | ice cream | 1 scoop=66, 1 cup=132 | = vanilla-ice-cream
+Chocolate ice cream | choc ice cream | 1 scoop=66, 1 cup=132 | = chocolate-ice-cream
+Custard | plain custard | 1/2 cup=133 | = custard
+Chocolate pudding | choc pudding | 1/2 cup=110 | = chocolate-pudding
+Jelly | gelatin dessert, jello | 1/2 cup=135 | = gelatin-dessert
+
+## Everyday: drinks
+Black tea without sugar | plain tea, black tea | 1 cup=240 | = black-tea
+Green tea without sugar | plain green tea | 1 cup=240 | = green-tea
+Black coffee | coffee without milk, americano | 1 cup=240 | = coffee
+Coffee with milk and sugar | milk coffee, doodh wali coffee, cappuccino | 1 cup=240 | milk 150, sugar 8 > 240
+Cold coffee | iced coffee, cold coffee shake | 1 glass=300 | milk 220, sugar 18, vanilla-ice-cream 40 > 300
+Cola | coke, pepsi, soft drink, cold drink | 1 glass=250, 1 can=330, 1 bottle=500 | = cola
+Diet cola | diet coke, coke zero, pepsi zero | 1 can=330, 1 glass=250 | = diet-cola
+Lemon-lime soda | sprite, 7up, seven up | 1 glass=250, 1 can=330 | = lemon-soda
+Orange soda | fanta, mirinda | 1 glass=250, 1 can=330 | = orange-soda
+Energy drink | sports energy drink | 1 can=250 | = energy-drink
+Orange juice | malta juice, kinnow juice, fresh juice | 1 glass=250 | = orange-juice
+Apple juice | saib ka juice | 1 glass=250, 1 small pack=200 | = apple-juice
+Mango juice (packed) | mango nectar, mango drink | 1 glass=250, 1 small pack=200 | = mango-juice
+Chocolate milkshake | chocolate shake | 1 glass=300 | = milkshake
+Coconut water | nariyal pani | 1 glass=250 | = coconut-water
+Whey protein powder | protein powder, whey, protein shake | 1 scoop=30 | = whey
