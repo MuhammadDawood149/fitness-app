@@ -142,7 +142,13 @@ describe('POST /targets/preview (FR-0.15)', () => {
   it('saves nothing', async () => {
     const { preview, data } = setup();
     await preview(workedExample);
-    expect(data()).toEqual({ profile: null, weights: [], targets: [], gym: null });
+    expect(data()).toEqual({
+      profile: null,
+      weights: [],
+      targets: [],
+      gym: null,
+      food: { entries: [], favourites: [] },
+    });
   });
 
   it('refuses an under-16 date of birth', async () => {

@@ -80,17 +80,29 @@ async function api(method: string, path: string, options: { token?: string; body
   return { status: res.status, body: body as any };
 }
 
-/** How many rows this user owns in each Phase 0 table, plus their sign-in. */
+/** How many rows this user owns in each table, plus their sign-in. */
 async function rowsOwnedBy(userId: string) {
   const [counts] = await sql<
-    { users: number; profiles: number; weights: number; targets: number; gym: number }[]
+    {
+      users: number;
+      profiles: number;
+      weights: number;
+      targets: number;
+      gym: number;
+      foods: number;
+      entries: number;
+      favourites: number;
+    }[]
   >`
     select
       (select count(*)::int from auth.users where id = ${userId}) as users,
       (select count(*)::int from public.profiles where user_id = ${userId}) as profiles,
       (select count(*)::int from public.weight_entries where user_id = ${userId}) as weights,
       (select count(*)::int from public.daily_targets where user_id = ${userId}) as targets,
-      (select count(*)::int from public.gym_preferences where user_id = ${userId}) as gym`;
+      (select count(*)::int from public.gym_preferences where user_id = ${userId}) as gym,
+      (select count(*)::int from public.foods where owner_id = ${userId}) as foods,
+      (select count(*)::int from public.log_entries where user_id = ${userId}) as entries,
+      (select count(*)::int from public.favourite_foods where user_id = ${userId}) as favourites`;
   if (!counts) throw new Error('The count query returned no row');
   return counts;
 }
@@ -241,6 +253,157 @@ describe('API tests on a real Supabase stack', () => {
     expect(saved).toEqual({ display_name: 'Ali K', activity_level: 'light', trains: false });
   });
 
+  // ---- Phase 1: food ----------------------------------------------------------------------
+
+  const systemFoodId = crypto.randomUUID();
+  const servingId = crypto.randomUUID();
+  const entryId = crypto.randomUUID();
+  let shake: { id: string; servings: { id: string }[] };
+
+  it('Phase 1 T-1, T-2, T-3: search finds a system food, also misspelled', async () => {
+    await sql`insert into public.foods (id, name, aliases, kcal_100g, protein_100g, carbs_100g, fat_100g, source)
+      values (${systemFoodId}, 'Zzchapati', '{"zzroti"}', 297, 9.6, 46.4, 7.45, 'test')`;
+    await sql`insert into public.food_servings (id, food_id, name, grams, is_default)
+      values (${servingId}, ${systemFoodId}, '1 medium roti', 40, true)`;
+
+    for (const q of ['zzroti', 'ZZchap', 'zzchappati']) {
+      const res = await api('GET', `/foods/search?q=${q}`, { token: a.token });
+      expect(res.status, JSON.stringify(res.body)).toBe(200);
+      expect(res.body.foods[0]).toMatchObject({
+        id: systemFoodId,
+        isCustom: false,
+        per100g: { kcal: 297, proteinG: 9.6, carbsG: 46.4, fatG: 7.45 },
+        servings: [{ id: servingId, name: '1 medium roti', grams: 40, isDefault: true }],
+      });
+    }
+    const none = await api('GET', '/foods/search?q=xyzfood', { token: a.token });
+    expect(none.body).toEqual({ foods: [] });
+  });
+
+  it('Phase 1 T-4, T-13: logging stores the calculated numbers, once, whatever the app sends', async () => {
+    const body = {
+      today,
+      id: entryId,
+      date: today,
+      meal: 'lunch',
+      foodId: systemFoodId,
+      amount: { servingId, quantity: 2 },
+      kcal: 10, // T-13: ignored
+    };
+    const first = await api('POST', '/entries', { token: a.token, body });
+    expect(first.status, JSON.stringify(first.body)).toBe(200);
+    expect(first.body.entry).toMatchObject({ grams: 80, kcal: 238, proteinG: 7.7 });
+    const again = await api('POST', '/entries', { token: a.token, body });
+    expect(again.body).toEqual(first.body);
+
+    const day = await api('GET', `/days/${today}`, { token: a.token });
+    expect(day.body.totals).toEqual({ kcal: 238, proteinG: 7.7, carbsG: 37.1, fatG: 6 });
+    expect(day.body.meals[1].entries).toEqual([first.body.entry]);
+    expect(day.body.target.kcal).toBeGreaterThanOrEqual(1200);
+  });
+
+  it('Phase 1 T-5: changing the food later does not change what was logged', async () => {
+    await sql`update public.foods set kcal_100g = 100 where id = ${systemFoodId}`;
+    const day = await api('GET', `/days/${today}`, { token: a.token });
+    expect(day.body.totals.kcal).toBe(238);
+  });
+
+  it('Phase 1 T-9, T-11: change, delete, undo, and recent foods', async () => {
+    const changed = await api('PATCH', `/entries/${entryId}`, {
+      token: a.token,
+      body: { meal: 'dinner', amount: { grams: 100 } },
+    });
+    expect(changed.body.entry).toMatchObject({ meal: 'dinner', grams: 100, kcal: 297 });
+
+    expect((await api('DELETE', `/entries/${entryId}`, { token: a.token })).status).toBe(200);
+    const empty = await api('GET', `/days/${today}`, { token: a.token });
+    expect(empty.body.totals.kcal).toBe(0);
+
+    const undone = await api('POST', `/entries/${entryId}/restore`, { token: a.token });
+    expect(undone.body).toEqual(changed.body);
+
+    const recent = await api('GET', '/foods/recent', { token: a.token });
+    expect(recent.body.recent).toHaveLength(1);
+    expect(recent.body.recent[0]).toMatchObject({ grams: 100, food: { id: systemFoodId } });
+  });
+
+  it('custom foods: create, change, favourite, copy a meal', async () => {
+    const food = {
+      name: 'Zzsecret shake',
+      per100g: { kcal: 100, proteinG: 20, carbsG: 5, fatG: 1 },
+      servings: [{ name: '1 glass', grams: 250, isDefault: true }],
+    };
+    const created = await api('POST', '/foods', { token: a.token, body: food });
+    expect(created.status, JSON.stringify(created.body)).toBe(200);
+    shake = created.body.food;
+
+    const changed = await api('PATCH', `/foods/${shake.id}`, {
+      token: a.token,
+      body: {
+        ...food,
+        servings: [
+          { id: shake.servings[0]?.id, name: '1 glass', grams: 300, isDefault: false },
+          { name: '1 cup', grams: 200, isDefault: true },
+        ],
+      },
+    });
+    expect(changed.body.food.servings).toMatchObject([
+      { name: '1 cup', isDefault: true },
+      { id: shake.servings[0]?.id, grams: 300, isDefault: false },
+    ]);
+
+    const favourite = await api('PUT', `/favourites/${shake.id}`, { token: a.token });
+    expect(favourite.status, JSON.stringify(favourite.body)).toBe(200);
+    const favourites = await api('GET', '/favourites', { token: a.token });
+    expect(favourites.body).toEqual({ foods: [changed.body.food] });
+    const mine = await api('GET', '/foods/mine', { token: a.token });
+    expect(mine.body).toEqual({ foods: [changed.body.food] });
+
+    const copied = await api('POST', '/days/2026-01-05/copy-meal', {
+      token: a.token,
+      body: { today, fromDate: today, meal: 'dinner' },
+    });
+    expect(copied.status, JSON.stringify(copied.body)).toBe(200);
+    expect(copied.body.entries).toMatchObject([{ date: '2026-01-05', grams: 100, kcal: 297 }]);
+  });
+
+  it("Phase 1 T-7: user B can't find, open, log or change user A's food and entries", async () => {
+    const found = await api('GET', '/foods/search?q=zzsecret', { token: b.token });
+    expect(found.body).toEqual({ foods: [] });
+    expect((await api('GET', `/foods/${shake.id}`, { token: b.token })).status).toBe(404);
+    expect((await api('DELETE', `/foods/${shake.id}`, { token: b.token })).status).toBe(404);
+    expect((await api('DELETE', `/entries/${entryId}`, { token: b.token })).status).toBe(404);
+    expect((await b.db.from('log_entries').select('*')).data).toEqual([]);
+    expect((await b.db.from('foods').select('*').eq('id', shake.id)).data).toEqual([]);
+  });
+
+  it('FR-1.6: only an admin can add a system food', async () => {
+    const body = {
+      name: 'Zzadmin daal',
+      per100g: { kcal: 90, proteinG: 5, carbsG: 12, fatG: 2.5 },
+      servings: [{ name: '1 bowl', grams: 200, isDefault: true }],
+      source: 'test',
+      isEstimate: true,
+    };
+    const refused = await api('POST', '/admin/foods', { token: a.token, body });
+    expect(refused.status).toBe(403);
+
+    const boss = await newUser('admin');
+    const made = await admin.auth.admin.updateUserById(boss.id, {
+      app_metadata: { role: 'admin' },
+    });
+    expect(made.error).toBeNull();
+    // The role is part of the sign-in token, so they sign in again (P1-D-7).
+    const signedIn = await boss.db.auth.signInWithPassword(boss);
+    const token = signedIn.data.session?.access_token ?? '';
+    const added = await api('POST', '/admin/foods', { token, body });
+    expect(added.status, JSON.stringify(added.body)).toBe(200);
+    expect(added.body.food).toMatchObject({ isCustom: false, isEstimate: true });
+
+    const found = await api('GET', '/foods/search?q=zzadmin', { token: a.token });
+    expect(found.body.foods).toEqual([added.body.food]);
+  });
+
   it('T-4: an under-15 date stops at Step 1 with nothing saved, and "OK" deletes the sign-in', async () => {
     const c = await newUser('c');
     const young = `${year - 15}-01-01`;
@@ -262,7 +425,14 @@ describe('API tests on a real Supabase stack', () => {
   });
 
   it('T-13: DELETE /account removes the sign-in and every row; signing in again fails', async () => {
-    expect(await rowsOwnedBy(a.id)).toMatchObject({ users: 1, profiles: 1, gym: 1 });
+    expect(await rowsOwnedBy(a.id)).toMatchObject({
+      users: 1,
+      profiles: 1,
+      gym: 1,
+      foods: 1,
+      favourites: 1,
+    });
+    expect((await rowsOwnedBy(a.id)).entries).toBeGreaterThan(0);
 
     const res = await api('DELETE', '/account', { token: a.token, body: { confirm: 'DELETE' } });
     expect(res).toEqual({ status: 200, body: { deleted: true } });
@@ -273,6 +443,9 @@ describe('API tests on a real Supabase stack', () => {
       weights: 0,
       targets: 0,
       gym: 0,
+      foods: 0,
+      entries: 0,
+      favourites: 0,
     });
     expect((await api('GET', `/me?today=${today}`, { token: a.token })).status).toBe(401);
 

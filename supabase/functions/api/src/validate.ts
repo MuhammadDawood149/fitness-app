@@ -2,7 +2,7 @@
 // the field"). If the input has a `today`, it is also checked against the server's clock (D-35),
 // so no route can forget to.
 import type { Context } from 'hono';
-import type { z } from 'zod';
+import { z } from 'zod';
 import type { Env } from './env.ts';
 import { ApiFailure } from './errors.ts';
 import { isTodayAcceptable } from './today.ts';
@@ -47,4 +47,12 @@ export async function readBody<S extends z.ZodType>(
 /** The query string (?today=...), checked against `schema`. */
 export function readQuery<S extends z.ZodType>(c: Context<Env>, schema: S): z.output<S> {
   return check(c, schema, c.req.query());
+}
+
+const uuidSchema = z.uuid();
+
+/** An id from the path, or null if it isn't one: the caller then answers "not found". */
+export function idParam(c: Context<Env>, name: string): string | null {
+  const result = uuidSchema.safeParse(c.req.param(name));
+  return result.success ? result.data : null;
 }

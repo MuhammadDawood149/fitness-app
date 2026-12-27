@@ -2,6 +2,7 @@
 // User data is always read and written AS THE USER (their token + the public key), so RLS
 // decides which rows are reachable (NFR-0.3). Only `admin` uses the service-role key (D-4).
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { check } from './check.ts';
 import type {
   Admin,
   AppDeps,
@@ -14,6 +15,7 @@ import type {
   TargetRow,
   WeightRow,
 } from './deps.ts';
+import { supabaseFoodStore } from './food/supabase-food-store.ts';
 
 export interface SupabaseConfig {
   url: string;
@@ -22,12 +24,6 @@ export interface SupabaseConfig {
 }
 
 const NO_SESSION = { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false };
-
-/** Throws if Supabase reported an error, so the route answers 500 instead of carrying on. */
-function check<T>(result: { data: T; error: { message: string } | null }): T {
-  if (result.error) throw new Error(`Database error: ${result.error.message}`);
-  return result.data;
-}
 
 // ---- Translating between the API's camelCase and the database's snake_case ---------------
 
@@ -89,10 +85,36 @@ function profileFromDb(row: ProfileDb): ProfileRow {
   };
 }
 
+interface TargetDb {
+  valid_from: string;
+  kcal: number;
+  protein_g: number;
+  carbs_g: number;
+  fat_g: number;
+  is_custom: boolean;
+  formula_version: number;
+}
+
+const TARGET_COLUMNS = 'valid_from, kcal, protein_g, carbs_g, fat_g, is_custom, formula_version';
+
+function targetFromDb(row: TargetDb): TargetRow {
+  return {
+    validFrom: row.valid_from,
+    kcal: row.kcal,
+    proteinG: row.protein_g,
+    carbsG: row.carbs_g,
+    fatG: row.fat_g,
+    isCustom: row.is_custom,
+    formulaVersion: row.formula_version,
+  };
+}
+
 // ---- The store -----------------------------------------------------------------------------
 
 export function supabaseStore(db: SupabaseClient, userId: string): Store {
   return {
+    ...supabaseFoodStore(db, userId),
+
     async getProfile() {
       const row = check(
         await db.from('profiles').select('*').eq('user_id', userId).maybeSingle(),
@@ -137,32 +159,27 @@ export function supabaseStore(db: SupabaseClient, userId: string): Store {
       const row = check(
         await db
           .from('daily_targets')
-          .select('valid_from, kcal, protein_g, carbs_g, fat_g, is_custom, formula_version')
+          .select(TARGET_COLUMNS)
           .eq('user_id', userId)
           .lte('valid_from', onOrBefore)
           .order('valid_from', { ascending: false })
           .limit(1)
           .maybeSingle(),
-      ) as {
-        valid_from: string;
-        kcal: number;
-        protein_g: number;
-        carbs_g: number;
-        fat_g: number;
-        is_custom: boolean;
-        formula_version: number;
-      } | null;
-      return row
-        ? {
-            validFrom: row.valid_from,
-            kcal: row.kcal,
-            proteinG: row.protein_g,
-            carbsG: row.carbs_g,
-            fatG: row.fat_g,
-            isCustom: row.is_custom,
-            formulaVersion: row.formula_version,
-          }
-        : null;
+      ) as TargetDb | null;
+      return row ? targetFromDb(row) : null;
+    },
+
+    async firstTarget(): Promise<TargetRow | null> {
+      const row = check(
+        await db
+          .from('daily_targets')
+          .select(TARGET_COLUMNS)
+          .eq('user_id', userId)
+          .order('valid_from', { ascending: true })
+          .limit(1)
+          .maybeSingle(),
+      ) as TargetDb | null;
+      return row ? targetFromDb(row) : null;
     },
 
     async saveTarget(target: TargetRow) {
@@ -248,7 +265,11 @@ export function supabaseDeps(config: SupabaseConfig): AppDeps {
       const { data, error } = await publicClient.auth.getUser(token);
       if (error || !data.user) return null;
       const terms: unknown = data.user.user_metadata['terms_accepted_at'];
-      return { id: data.user.id, termsAcceptedAt: typeof terms === 'string' ? terms : null };
+      return {
+        id: data.user.id,
+        termsAcceptedAt: typeof terms === 'string' ? terms : null,
+        isAdmin: data.user.app_metadata['role'] === 'admin',
+      };
     },
 
     storeFor(token, user) {

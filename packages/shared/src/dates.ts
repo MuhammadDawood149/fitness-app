@@ -50,3 +50,12 @@ export function ageOn(dateOfBirth: string, today: string): number {
 export function isOldEnough(dateOfBirth: string, today: string): boolean {
   return ageOn(dateOfBirth, today) >= MIN_AGE_YEARS;
 }
+
+/** The date a number of days later (or earlier, if negative). */
+export function addDays(date: string, days: number): string {
+  const parts = parseIsoDate(date);
+  if (!parts) throw new Error(`Invalid date: ${date}`);
+  return new Date(Date.UTC(parts.year, parts.month - 1, parts.day + days))
+    .toISOString()
+    .slice(0, 10);
+}

@@ -11,12 +11,15 @@ import type {
   Sex,
   UnitSystem,
 } from '@easyfit/shared';
+import type { FoodStore } from './food/food-store.ts';
 
 /** The signed-in user, as Supabase Auth reports them. */
 export interface AuthUser {
   id: string;
   /** Saved in the auth user's metadata when they ticked the terms box (D-1, D-2). */
   termsAcceptedAt: string | null;
+  /** May change system foods (FR-1.6, P1-D-7). */
+  isAdmin: boolean;
 }
 
 // ---- Rows, in camelCase (the stores translate to and from the database's snake_case) -----
@@ -72,7 +75,7 @@ export interface GymRow {
  * Reads and writes the signed-in user's own rows. The real store talks to the database AS the
  * user, so RLS applies: it cannot reach anyone else's rows even if a route had a bug.
  */
-export interface Store {
+export interface Store extends FoodStore {
   getProfile(): Promise<ProfileRow | null>;
   insertProfile(profile: NewProfile): Promise<void>;
   updateProfile(changes: ProfileChanges): Promise<void>;
@@ -84,6 +87,8 @@ export interface Store {
 
   /** The target that applies on `date`: the newest row with valid_from on or before it. */
   currentTarget(onOrBefore: string): Promise<TargetRow | null>;
+  /** The user's very first target, for days before it (P1-D-10). */
+  firstTarget(): Promise<TargetRow | null>;
   /** One target row per day: replaces that day's row if there is one (D-12). */
   saveTarget(target: TargetRow): Promise<void>;
 
