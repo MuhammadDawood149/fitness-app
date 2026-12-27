@@ -10,18 +10,21 @@ import type {
   TargetRow,
   WeightRow,
 } from '../deps.ts';
+import { FakeFoods, fakeFoodStore, type FoodData } from './fake-food-store.ts';
 
 export interface UserData {
   profile: ProfileRow | null;
   weights: WeightRow[];
   targets: TargetRow[];
   gym: GymRow | null;
+  food: FoodData;
 }
 
 const copy = <T>(value: T): T => structuredClone(value);
 
-function fakeStore(data: UserData): Store {
+function fakeStore(data: UserData, user: AuthUser, foods: FakeFoods): Store {
   return {
+    ...fakeFoodStore(data.food, user, foods),
     getProfile: async () => copy(data.profile),
     insertProfile: async (profile) => {
       if (data.profile) throw new Error('duplicate key value violates unique constraint');
@@ -56,6 +59,8 @@ function fakeStore(data: UserData): Store {
           .filter((t) => t.validFrom <= onOrBefore)
           .sort((a, b) => b.validFrom.localeCompare(a.validFrom))[0] ?? null,
       ),
+    firstTarget: async () =>
+      copy([...data.targets].sort((a, b) => a.validFrom.localeCompare(b.validFrom))[0] ?? null),
     saveTarget: async (target) => {
       data.targets = [
         ...data.targets.filter((t) => t.validFrom !== target.validFrom),
@@ -77,11 +82,18 @@ export function createFakeDeps() {
   const tokens = new Map<string, AuthUser>();
   const users = new Map<string, UserData>();
   const deletedUserIds: string[] = [];
+  const foods = new FakeFoods();
 
   const dataFor = (userId: string): UserData => {
     let data = users.get(userId);
     if (!data) {
-      data = { profile: null, weights: [], targets: [], gym: null };
+      data = {
+        profile: null,
+        weights: [],
+        targets: [],
+        gym: null,
+        food: { entries: [], favourites: [] },
+      };
       users.set(userId, data);
     }
     return data;
@@ -89,7 +101,7 @@ export function createFakeDeps() {
 
   const deps: AppDeps = {
     authenticate: async (token) => tokens.get(token) ?? null,
-    storeFor: (_token, user) => fakeStore(dataFor(user.id)),
+    storeFor: (_token, user) => fakeStore(dataFor(user.id), user, foods),
     admin: {
       deleteUser: async (userId) => {
         for (const [token, user] of tokens) if (user.id === userId) tokens.delete(token);
@@ -102,6 +114,8 @@ export function createFakeDeps() {
 
   return {
     deps,
+    /** Every food in the fake database, system and custom. */
+    foods,
     deletedUserIds,
     /** Signs in a user: requests with this token act as them. */
     addUser(token: string, user: Partial<AuthUser> = {}): AuthUser {
@@ -109,6 +123,7 @@ export function createFakeDeps() {
         id: user.id ?? `user-${token}`,
         termsAcceptedAt:
           user.termsAcceptedAt === undefined ? '2026-12-20T08:00:00Z' : user.termsAcceptedAt,
+        isAdmin: user.isAdmin ?? false,
       };
       tokens.set(token, authUser);
       return authUser;

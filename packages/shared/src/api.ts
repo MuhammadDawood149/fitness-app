@@ -15,7 +15,9 @@ export type HealthResponse = z.infer<typeof healthResponseSchema>;
  *   CUSTOM_TARGET_MUST_BE_REPLACED: 409, the request doesn't fit the user's current state.
  * - BELOW_MINIMUM, TOO_FAR_BELOW_TDEE, ABOVE_MAXIMUM: 422, a custom target was refused
  *   (`limitKcal` is the number to show, FR-0.16).
- * - NOT_FOUND: 404. INTERNAL: 500.
+ * - DATE_TOO_FAR: 422, a day after tomorrow can't be logged (FR-1.30).
+ * - FORBIDDEN: 403, only admins may do this (FR-1.6).
+ * - FOOD_NOT_FOUND, ENTRY_NOT_FOUND, NOT_FOUND: 404. INTERNAL: 500.
  */
 export const apiErrorCodes = [
   'VALIDATION',
@@ -31,6 +33,10 @@ export const apiErrorCodes = [
   'BELOW_MINIMUM',
   'TOO_FAR_BELOW_TDEE',
   'ABOVE_MAXIMUM',
+  'DATE_TOO_FAR',
+  'FORBIDDEN',
+  'FOOD_NOT_FOUND',
+  'ENTRY_NOT_FOUND',
   'NOT_FOUND',
   'INTERNAL',
 ] as const;

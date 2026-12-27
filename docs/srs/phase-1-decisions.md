@@ -39,3 +39,8 @@ SRS disagree, this file wins. Phase 0's decisions (`phase-0-decisions.md`) still
 ## Known limitation
 
 - P1-D-22 (T-13, D-29): A technical user could write their own log entries straight to the database with wrong numbers. It only affects their own data.
+
+## Added while building
+
+- P1-D-23 (section 7): The "My foods" tab needs a list of the user's own foods, which no route gave. `GET /foods/mine` was added.
+- P1-D-24 (NFR-1.9): Food entries will fill most of the free 500 MB. At about 12 entries a day, 1,000 daily users write around 4 million rows a year, which may not fit. The size is checked before launch and again each month after it.
