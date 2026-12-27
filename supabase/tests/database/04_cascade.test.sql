@@ -1,7 +1,7 @@
 -- Deleting a user removes every row they own (FR-0.24, T-13 database half).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(9);
+select plan(13);
 
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000d', 'd@test.local');
 insert into public.profiles (user_id, display_name, sex, date_of_birth, terms_accepted_at) values
@@ -12,6 +12,16 @@ insert into public.daily_targets (user_id, valid_from, kcal, protein_g, carbs_g,
   ('00000000-0000-0000-0000-00000000000d', '2026-11-30', 1800, 120, 200, 50, 1);
 insert into public.gym_preferences (user_id, trains) values
   ('00000000-0000-0000-0000-00000000000d', false);
+
+-- Phase 1: their own food, logged and marked as a favourite.
+insert into public.foods (id, owner_id, name, kcal_100g, protein_100g, carbs_100g, fat_100g, source) values
+  ('10000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-00000000000d', 'Zzdua soup', 50, 2, 5, 2, 'user');
+insert into public.food_servings (food_id, name, grams, is_default) values
+  ('10000000-0000-0000-0000-00000000000d', '1 bowl', 250, true);
+insert into public.log_entries (id, user_id, food_id, log_date, meal, grams, food_name, kcal_100g, protein_100g, carbs_100g, fat_100g, kcal, protein_g, carbs_g, fat_g) values
+  (gen_random_uuid(), '00000000-0000-0000-0000-00000000000d', '10000000-0000-0000-0000-00000000000d', '2026-12-28', 'lunch', 250, 'Zzdua soup', 50, 2, 5, 2, 125, 5, 12.5, 5);
+insert into public.favourite_foods (user_id, food_id) values
+  ('00000000-0000-0000-0000-00000000000d', '10000000-0000-0000-0000-00000000000d');
 
 -- Before: one row in each table.
 select results_eq($$ select count(*)::int from public.profiles where user_id = '00000000-0000-0000-0000-00000000000d' $$, array[1], 'D has a profile');
@@ -28,6 +38,11 @@ select is_empty($$ select 1 from public.profiles where user_id = '00000000-0000-
 select is_empty($$ select 1 from public.weight_entries where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s weights are gone');
 select is_empty($$ select 1 from public.daily_targets where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s targets are gone');
 select is_empty($$ select 1 from public.gym_preferences where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s gym preferences are gone');
+
+select is_empty($$ select 1 from public.foods where owner_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s foods are gone');
+select is_empty($$ select 1 from public.food_servings where food_id = '10000000-0000-0000-0000-00000000000d' $$, 'and their servings');
+select is_empty($$ select 1 from public.log_entries where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s log entries are gone');
+select is_empty($$ select 1 from public.favourite_foods where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s favourites are gone');
 
 select * from finish();
 rollback;
