@@ -1,0 +1,268 @@
+key	fdc_id	usda_name	kcal	protein	carbs	fat	fibre	sugar	sodium_mg
+atta	168893	Wheat flour, whole-grain (Includes foods for USDA's Food Distribution Program)	340	13.21	71.97	2.5	10.7	0.41	2
+maida	168936	Wheat flour, white, all-purpose, enriched, unbleached	364	10.33	76.31	0.98	2.7	0.27	2
+sooji	169715	Semolina, enriched	360	12.68	72.83	1.05	3.9		1
+rice	168877	Rice, white, long-grain, regular, raw, enriched	365	7.13	79.95	0.66	1.3	0.12	5
+rice-cooked	168878	Rice, white, long-grain, regular, enriched, cooked	130	2.69	28.17	0.28	0.4	0.05	1
+brown-rice-cooked	169704	Rice, brown, long-grain, cooked (Includes foods for USDA's Food Distribution Program)	123	2.74	25.58	0.97	1.6	0.24	4
+rice-flour	169714	Rice flour, white, unenriched	366	5.95	80.13	1.42	2.4	0.12	0
+besan	174288	Chickpea flour (besan)	387	22.39	57.82	6.69	10.8	10.85	64
+cornmeal	169697	Cornmeal, whole-grain, yellow	362	8.12	76.89	3.59	7.3	0.64	35
+millet	169702	Millet, raw	378	11.02	72.85	4.22	8.5		5
+sorghum-flour	168943	Sorghum flour, whole-grain	359	8.43	76.64	3.34	6.6	1.94	3
+cornstarch	169698	Cornstarch	381	0.26	91.27	0.05	0.9	0	9
+barley	170284	Barley, pearled, raw	352	9.91	77.72	1.16	15.6	0.8	9
+barley-cooked	170285	Barley, pearled, cooked	123	2.26	28.22	0.44	3.8	0.28	3
+bulgur	170688	Bulgur, dry	342	12.29	75.87	1.33	12.5	0.41	17
+bulgur-cooked	170287	Bulgur, cooked	83	3.08	18.58	0.24	4.5	0.1	5
+quinoa-cooked	168917	Quinoa, cooked	120	4.4	21.3	1.92	2.8	0.87	7
+couscous-cooked	169700	Couscous, cooked	112	3.79	23.22	0.16	1.4	0.1	5
+chickpeas	173756	Chickpeas (garbanzo beans, bengal gram), mature seeds, raw	378	20.47	62.95	6.04	12.2	10.7	24
+chickpeas-cooked	173757	Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt	164	8.86	27.42	2.59	7.6	4.8	7
+split-chickpeas	173756	Chickpeas (garbanzo beans, bengal gram), mature seeds, raw	378	20.47	62.95	6.04	12.2	10.7	24
+masoor	174284	Lentils, pink or red, raw	358	23.91	63.1	2.17	10.8		7
+lentils	172420	Lentils, raw	352	24.63	63.35	1.06	10.7	2.03	6
+lentils-cooked	172421	Lentils, mature seeds, cooked, boiled, without salt	116	9.02	20.13	0.38	7.9	1.8	2
+moong	174256	Mung beans, mature seeds, raw	347	23.86	62.62	1.15	16.3	6.6	15
+moong-cooked	174257	Mung beans, mature seeds, cooked, boiled, without salt	105	7.02	19.15	0.38	7.6	2	2
+mash	174259	Mungo beans, mature seeds, raw	341	25.21	58.99	1.64	18.3		38
+toor	172436	Pigeon peas (red gram), mature seeds, raw	343	21.7	62.78	1.49	15		17
+kidney-beans	173744	Beans, kidney, red, mature seeds, raw	337	22.53	61.29	1.06	15.2	2.1	12
+kidney-beans-cooked	175194	Beans, kidney, red, mature seeds, cooked, boiled, without salt	127	8.67	22.8	0.5	7.4	0.32	2
+black-eyed-beans	173758	Cowpeas, common (blackeyes, crowder, southern), mature seeds, raw	336	23.52	60.03	1.26	10.6	6.9	16
+black-eyed-beans-cooked	173759	Cowpeas, common (blackeyes, crowder, southern), mature seeds, cooked, boiled, without salt	116	7.73	20.76	0.53	6.5	3.3	4
+soybeans-cooked	174271	Soybeans, mature cooked, boiled, without salt	172	18.21	8.36	8.97	6	3	1
+baked-beans	175182	Beans, baked, canned, plain or vegetarian	94	4.75	21.14	0.37	4.1	7.96	343
+tofu	172475	Tofu, raw, firm, prepared with calcium sulfate	144	17.27	2.78	8.72	2.3		14
+oil	172370	Oil, vegetable, soybean, refined	884	0	0	100	0	0	0
+olive-oil	171413	Oil, olive, salad or cooking	884	0	0	100	0	0	2
+mustard-oil	172337	Oil, mustard	884	0	0	100	0		0
+ghee	171314	Butter, Clarified butter (ghee)	900	0	0	100	0	0	0
+butter	173410	Butter, salted	717	0.85	0.06	81.11	0	0.06	643
+margarine	171415	Margarine,spread, 35-39% fat, tub	349	0.23	1.52	37.98	0	0	584
+chicken	171052	Chicken, broilers or fryers, meat only, raw	119	21.39	0	3.08	0	0	77
+chicken-breast	171077	Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw	120	22.5	0	2.62	0	0	45
+chicken-breast-cooked	171477	Chicken, broilers or fryers, breast, meat only, cooked, roasted	165	31.02	0	3.57	0	0	74
+chicken-thigh-cooked	172388	Chicken, broilers or fryers, thigh, meat only, cooked, roasted	179	24.76	0	8.15	0	0	106
+chicken-skin-raw	171447	Chicken, broilers or fryers, meat and skin, raw	215	18.6	0	15.06	0	0	70
+chicken-liver	171060	Chicken, liver, all classes, raw	119	16.92	0.73	4.83	0	0	71
+chicken-gizzard	171456	Chicken, gizzard, all classes, raw	94	17.66	0	2.06	0	0	69
+chicken-mince	171116	Chicken, ground, raw	143	17.44	0.04	8.1	0	0	60
+beef	171206	Beef, chuck for stew, separable lean and fat, all grades, raw	128	21.75	0.16	4.48	0	0	80
+beef-mince	171796	Beef, ground, 85% lean meat / 15% fat, raw (Includes foods for USDA's Food Distribution Program)	215	18.59	0	15	0	0	66
+beef-shank	169441	Beef, shank crosscuts, separable lean only, trimmed to 1/4" fat, choice, raw	128	21.75	0	3.85	0		63
+beef-tripe	170599	Beef, variety meats and by-products, tripe, raw	85	12.07	0	3.69	0	0	97
+beef-steak-cooked	168635	Beef, top sirloin, steak, separable lean only, trimmed to 0" fat, choice, cooked, broiled	188	30.29	0	6.55	0	0	63
+goat	175303	Game meat, goat, raw	109	20.6	0	2.31	0		82
+goat-cooked	175304	Game meat, goat, cooked, roasted	143	27.1	0	3.03	0	0	86
+goat-liver	172531	Lamb, variety meats and by-products, liver, raw	139	20.38	1.78	5.02	0		70
+goat-kidney	174354	Lamb, variety meats and by-products, kidneys, raw	97	15.74	0.82	2.95	0		156
+goat-brain	172525	Lamb, variety meats and by-products, brain, raw	122	10.4	0	8.58	0		112
+lamb-leg-cooked	174314	Lamb, leg, whole (shank and sirloin), separable lean only, trimmed to 1/4" fat, choice, cooked, roasted	191	28.3	0	7.74	0	0	68
+turkey-breast-cooked	171496	Turkey, whole, breast, meat only, cooked, roasted	147	30.13	0	2.08	0	0	99
+hot-dog	171624	Frankfurter, chicken	223	15.51	2.74	16.19	0	2.98	1027
+nuggets	172112	Chicken, nuggets, white meat, precooked, frozen, not reheated	261	14.36	16.24	15.42	0.7	1.27	538
+carp	171952	Fish, carp, raw	127	17.83	0	5.6	0	0	49
+tilapia-cooked	175177	Fish, tilapia, cooked, dry heat	128	26.15	0	2.65	0	0	56
+salmon-cooked	175168	Fish, salmon, Atlantic, farmed, cooked, dry heat	206	22.1	0	12.35	0	0	61
+tuna-water	173709	Fish, tuna, light, canned in water, drained solids (Includes foods for USDA's Food Distribution Program)	86	19.44	0	0.96	0	0	247
+tuna-oil	173708	Fish, tuna, light, canned in oil, drained solids	198	29.13	0	8.21	0	0	416
+shrimp	175179	Crustaceans, shrimp, raw	85	20.1	0	0.51			119
+shrimp-cooked	175180	Crustaceans, shrimp, cooked	99	23.98	0.2	0.28			111
+egg	171287	Egg, whole, raw, fresh	143	12.56	0.72	9.51	0	0.37	142
+egg-boiled	173424	Egg, whole, cooked, hard-boiled	155	12.58	1.12	10.61	0	1.12	124
+egg-fried	173423	Egg, whole, cooked, fried	196	13.61	0.83	14.84	0	0.4	207
+egg-omelette	172185	Egg, whole, cooked, omelet	154	10.57	0.64	11.66	0	0.31	155
+egg-scrambled	172187	Egg, whole, cooked, scrambled	149	9.99	1.61	10.98	0	1.39	145
+egg-white	172183	Egg, white, raw, fresh	52	10.9	0.73	0.17	0	0.71	166
+egg-yolk	172184	Egg, yolk, raw, fresh	322	15.86	3.59	26.54	0	0.56	48
+milk	171265	Milk, whole, 3.25% milkfat, with added vitamin D	61	3.15	4.8	3.25	0	5.05	43
+buffalo-milk	171280	Milk, indian buffalo, fluid	97	3.75	5.18	6.89	0		52
+goat-milk	171278	Milk, goat, fluid, with added vitamin D	69	3.56	4.45	4.14	0	4.45	50
+low-fat-milk	170872	Milk, lowfat, fluid, 1% milkfat, with added vitamin A and vitamin D	42	3.37	4.99	0.97	0	5.2	44
+skim-milk	171269	Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim)	34	3.37	4.96	0.08	0	5.09	42
+milk-powder	170876	Milk, dry, whole, with added vitamin D	496	26.32	38.42	26.71	0	38.42	371
+condensed-milk	171275	Milk, canned, condensed, sweetened	321	7.91	54.4	8.7	0	54.4	127
+chocolate-milk	170879	Milk, chocolate, fluid, commercial, whole, with added vitamin A and vitamin D	83	3.17	10.34	3.39	0.8	9.54	60
+soy-milk	172446	Soymilk, original and vanilla, unfortified	54	3.27	6.28	1.75	0.6	3.99	51
+yogurt	171284	Yogurt, plain, whole milk	61	3.47	4.66	3.25	0	4.66	46
+low-fat-yogurt	170886	Yogurt, plain, low fat	63	5.25	7.04	1.55	0	7.04	70
+greek-yogurt	171304	Yogurt, Greek, plain, whole milk	97	9	3.98	5	0	4	35
+greek-yogurt-nonfat	170894	Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)	59	10.19	3.6	0.39	0	3.24	36
+fruit-yogurt	170889	Yogurt, fruit, low fat,9 g protein/8 oz	99	3.98	18.64	1.15	0	18.64	53
+cream	170859	Cream, fluid, heavy whipping	340	2.84	2.84	36.08	0	2.92	27
+white-cheese	172224	Cheese, white, queso blanco	310	20.38	2.53	24.31		1.76	704
+cheddar	173414	Cheese, cheddar (Includes foods for USDA's Food Distribution Program)	403	22.87	3.37	33.31	0	0.48	653
+mozzarella	170845	Cheese, mozzarella, whole milk	299	22.17	2.4	22.14	0	0	486
+cream-cheese	173418	Cheese, cream	350	6.15	5.52	34.44	0	3.76	314
+feta	173420	Cheese, feta	265	14.21	3.88	21.49	0	0	1139
+cottage-cheese	172179	Cheese, cottage, creamed, large or small curd	98	11.12	3.38	4.3	0	2.67	315
+onion	170000	Onions, raw	40	1.1	9.34	0.1	1.7	4.24	4
+tomato	170457	Tomatoes, red, ripe, raw, year round average	18	0.88	3.89	0.2	1.2	2.63	5
+garlic	169230	Garlic, raw	149	6.36	33.06	0.5	2.1	1	17
+ginger	169231	Ginger root, raw	80	1.82	17.77	0.75	2	1.7	13
+green-chilli	170497	Peppers, hot chili, green, raw	40	2	9.46	0.2	1.5	5.1	7
+capsicum	170427	Peppers, sweet, green, raw	20	0.86	4.64	0.17	1.7	2.4	3
+potato	170026	Potatoes, flesh and skin, raw	77	2.05	17.49	0.09	2.1	0.82	6
+potato-boiled	170438	Potatoes, boiled, cooked in skin, flesh, without salt	87	1.87	20.13	0.1	1.8	0.91	4
+potato-baked	170093	Potatoes, baked, flesh and skin, without salt	93	2.5	21.15	0.13	2.2	1.18	10
+potato-mashed	170493	Potatoes, mashed, home-prepared, whole milk added	83	1.91	17.57	0.57	1.5	1.48	302
+sweet-potato-boiled	168484	Sweet potato, cooked, boiled, without skin	76	1.37	17.72	0.14	2.5	5.74	27
+spinach	168462	Spinach, raw	23	2.86	3.63	0.39	2.2	0.42	79
+spinach-cooked	168463	Spinach, cooked, boiled, drained, without salt	23	2.97	3.75	0.26	2.4	0.43	70
+mustard-greens	169256	Mustard greens, raw	27	2.86	4.67	0.42	3.2	1.32	20
+okra	169260	Okra, raw	33	1.93	7.45	0.19	3.2	1.48	7
+eggplant	169228	Eggplant, raw	25	0.98	5.88	0.18	3	3.53	2
+cauliflower	169986	Cauliflower, raw	25	1.92	4.97	0.28	2	1.91	30
+cabbage	169975	Cabbage, raw	25	1.28	5.8	0.1	2.5	3.2	18
+carrot	170393	Carrots, raw	41	0.93	9.58	0.24	2.8	4.74	69
+peas	170419	Peas, green, raw	81	5.42	14.45	0.4	5.7	5.67	5
+peas-cooked	170420	Peas, green, cooked, boiled, drained, without salt	84	5.36	15.63	0.22	5.5	5.93	3
+green-beans	169961	Beans, snap, green, raw	31	1.83	6.97	0.22	2.7	3.26	6
+zucchini	169291	Squash, summer, zucchini, includes skin, raw	17	1.21	3.11	0.32	1	2.5	8
+pumpkin	168448	Pumpkin, raw	26	1	6.5	0.1	0.5	2.76	1
+bitter-gourd	168393	Balsam-pear (bitter gourd), pods, raw	17	1	3.7	0.17	2.8		5
+ridge-gourd	168414	Gourd, dishcloth (towelgourd), raw	20	1.2	4.35	0.2	1.1	2.02	3
+bottle-gourd	169232	Gourd, white-flowered (calabash), raw	14	0.62	3.39	0.02	0.5		2
+turnip	170465	Turnips, raw	28	0.9	6.43	0.1	1.8	3.8	67
+radish	169276	Radishes, raw	16	0.68	3.4	0.1	1.6	1.86	39
+beetroot	169145	Beets, raw	43	1.61	9.56	0.17	2.8	6.76	78
+cucumber	168409	Cucumber, with peel, raw	15	0.65	3.63	0.11	0.5	1.67	2
+lettuce	169248	Lettuce, iceberg (includes crisphead types), raw	14	0.9	2.97	0.14	1.2	1.97	10
+broccoli-cooked	169967	Broccoli, cooked, boiled, drained, without salt	35	2.38	7.18	0.41	3.3	1.39	41
+mushroom	169251	Mushrooms, white, raw	22	3.09	3.26	0.34	1	1.98	5
+corn-cooked	169999	Corn, sweet, yellow, cooked, boiled, drained, without salt	96	3.41	20.98	1.5	2.4	4.54	1
+taro	169308	Taro, raw	112	1.5	26.46	0.2	4.1	0.4	11
+coriander	169997	Coriander (cilantro) leaves, raw	23	2.13	3.67	0.52	2.8	0.87	46
+mint	173475	Spearmint, fresh	44	3.29	8.41	0.73	6.8		30
+lemon-juice	167747	Lemon juice, raw	22	0.35	6.9	0.24	0.3	2.52	1
+tamarind	167763	Tamarinds, raw	239	2.8	62.5	0.6	5.1	38.8	28
+spring-onion	170005	Onions, spring or scallions (includes tops and bulb), raw	32	1.83	7.34	0.19	2.6	2.33	16
+celery	169988	Celery, raw	14	0.69	2.97	0.17	1.6	1.34	80
+kale	168421	Kale, raw	35	2.92	4.42	1.49	4.1	0.99	53
+mango	169910	Mangos, raw	60	0.82	14.98	0.38	1.6	13.66	1
+banana	173944	Bananas, raw	89	1.09	22.84	0.33	2.6	12.23	1
+apple	171688	Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)	52	0.26	13.81	0.17	2.4	10.39	1
+orange	169097	Oranges, raw, all commercial varieties	47	0.94	11.75	0.12	2.4	9.35	0
+mandarin	169105	Tangerines, (mandarin oranges), raw	53	0.81	13.34	0.31	1.8	10.58	2
+guava	173044	Guavas, common, raw	68	2.55	14.32	0.95	5.4	8.92	2
+grapes	174683	Grapes, red or green (European type, such as Thompson seedless), raw	69	0.72	18.1	0.16	0.9	15.48	2
+watermelon	167765	Watermelon, raw	30	0.61	7.55	0.15	0.4	6.2	1
+melon	169092	Melons, cantaloupe, raw	34	0.84	8.16	0.19	0.9	7.86	16
+pomegranate	169134	Pomegranates, raw	83	1.67	18.7	1.17	4	13.67	3
+papaya	169926	Papayas, raw	43	0.47	10.82	0.26	1.7	7.82	8
+pear	169118	Pears, raw	57	0.36	15.23	0.14	3.1	9.75	1
+peach	169928	Peaches, yellow, raw	39	0.91	9.54	0.25	1.5	8.39	0
+plum	169949	Plums, raw	46	0.7	11.42	0.28	1.4	9.92	0
+apricot	171697	Apricots, raw	48	1.4	11.12	0.39	2	9.24	1
+strawberry	167762	Strawberries, raw	32	0.67	7.68	0.3	2	4.89	1
+pineapple	169124	Pineapple, raw, all varieties	50	0.54	13.12	0.12	1.4	9.85	1
+dates	171726	Dates, deglet noor	282	2.45	75.03	0.39	8	63.35	2
+medjool-dates	168191	Dates, medjool	277	1.81	74.97	0.15	6.7	66.47	1
+dried-figs	174665	Figs, dried, uncooked	249	3.3	63.87	0.93	9.8	47.92	10
+raisins	168165	Raisins, dark, seedless (Includes foods for USDA's Food Distribution Program)	299	3.3	79.32	0.25	4.5	65.18	26
+dried-apricots	173941	Apricots, dried, sulfured, uncooked	241	3.39	62.64	0.51	7.3	53.44	10
+avocado	171705	Avocados, raw, all commercial varieties	160	2	8.53	14.66	6.7	0.66	7
+kiwi	168153	Kiwifruit, green, raw	61	1.14	14.66	0.52	3	8.99	3
+cherries	171719	Cherries, sweet, raw	63	1.06	16.01	0.2	2.1	12.82	0
+lychee	169086	Litchis, raw	66	0.83	16.53	0.44	1.3	15.23	1
+persimmon	169941	Persimmons, japanese, raw	70	0.58	18.59	0.19	3.6	12.53	1
+loquat	169908	Loquats, raw	47	0.43	12.14	0.2	1.7		1
+jujube	168151	Jujube, raw	79	1.2	20.23	0.2			3
+coconut	170169	Nuts, coconut meat, raw	354	3.33	15.23	33.49	9	6.23	20
+coconut-dried	170579	Nuts, coconut meat, dried (desiccated), toasted	592	5.3	44.4	47			37
+coconut-water	170174	Nuts, coconut water (liquid from coconuts)	19	0.72	3.71	0.2	1.1	2.61	105
+almonds	170567	Nuts, almonds	579	21.15	21.55	49.93	12.5	4.35	1
+cashews	170162	Nuts, cashew nuts, raw	553	18.22	30.19	43.85	3.3	5.91	12
+walnuts	170187	Nuts, walnuts, english	654	15.23	13.71	65.21	6.7	2.61	2
+pistachios	170184	Nuts, pistachio nuts, raw	560	20.16	27.17	45.32	10.6	7.66	1
+hazelnuts	170581	Nuts, hazelnuts or filberts	628	14.95	16.7	60.75	9.7	4.34	0
+pine-nuts	170591	Nuts, pine nuts, dried	673	13.69	13.08	68.37	3.7	3.59	2
+peanuts-roasted	173806	Peanuts, all types, dry-roasted, without salt	587	24.35	21.26	49.66	8.4	4.9	6
+peanut-butter	174266	Peanut butter, smooth style, with salt (Includes foods for USDA's Food Distribution Program)	598	22.21	22.31	51.36	5	10.49	426
+mixed-nuts	168599	Nuts, mixed nuts, dry roasted, with peanuts, with salt added	594	17.3	25.35	51.45	9	4.8	345
+sesame	170150	Seeds, sesame seeds, whole, dried	573	17.73	23.45	49.67	11.8	0.3	11
+sunflower-seeds	170562	Seeds, sunflower seed kernels, dried	584	20.78	20	51.46	8.6	2.62	9
+chia	170554	Seeds, chia seeds, dried	486	16.54	42.12	30.74	34.4		16
+flaxseed	169414	Seeds, flaxseed	534	18.29	28.88	42.16	27.3	1.55	30
+pumpkin-seeds	170556	Seeds, pumpkin and squash seed kernels, dried	559	30.23	10.71	49.05	6	1.4	7
+sugar	169655	Sugars, granulated	387	0	99.98	0	0	99.8	1
+brown-sugar	168833	Sugars, brown	380	0.12	98.09	0	0	97.02	28
+honey	169640	Honey	304	0.3	82.4	0	0.2	82.12	4
+jam	169641	Jams and preserves	278	0.37	68.86	0.07	1.1	48.5	32
+salt	173468	Salt, table	0	0	0	0	0	0	38758
+curry-powder	170924	Spices, curry powder	325	14.29	55.83	14.01	53.2	2.76	52
+poppy-seeds	171330	Spices, poppy seed	525	17.99	28.13	41.56	19.5	2.99	26
+yeast	175043	Leavening agents, yeast, baker's, active dry	325	40.44	41.22	7.61	26.9	0	51
+vinegar	172237	Vinegar, distilled	18	0	0.04	0	0	0.04	2
+gelatin-dessert	169596	Gelatin desserts, dry mix, prepared with water	60	1.22	14.19	0	0	13.49	75
+pasta	169736	Pasta, dry, enriched	371	13.04	74.67	1.51	3.2	2.67	6
+pasta-cooked	169737	Pasta, cooked, enriched, without added salt	158	5.8	30.86	0.93	1.8	0.56	1
+egg-noodles-cooked	169732	Noodles, egg, enriched, cooked	138	4.54	25.16	2.07	1.2	0.4	5
+white-bread	174924	Bread, white, commercially prepared (includes soft bread crumbs)	266	8.85	49.42	3.33	2.7	5.67	490
+wheat-bread	172688	Bread, whole-wheat, commercially prepared	252	12.45	42.71	3.5	6	4.34	455
+pita	174915	Bread, pita, white, enriched	275	9.1	55.7	1.2	2.2	1.3	536
+burger-bun	172796	Rolls, hamburger or hotdog, plain	279	9.77	50.12	3.91	1.8	7.28	494
+saltines	172746	Crackers, saltines (includes oyster, soda, soup)	418	9.46	74.05	8.64	2.8	1.29	941
+rusk	174981	Crackers, rusk toast	407	13.5	72.3	7.2			253
+butter-cookies	174950	Cookies, butter, commercially prepared, enriched	467	6.1	68.9	18.8	0.8	20.24	282
+chocolate-chip-cookies	172717	Cookies, chocolate chip, commercially prepared, soft-type	444	3.63	65.75	19.77	1.8	37.1	276
+oatmeal-cookies	172725	Cookies, oatmeal, commercially prepared, regular	450	6.2	68.7	18.1	2.8	24.66	520
+sponge-cake	172706	Cake, sponge, commercially prepared	290	5.4	61	2.7	0.5	36.66	623
+pound-cake	174940	Cake, pound, commercially prepared, other than all butter, enriched	389	5.2	52.5	17.9	1		400
+croissant	174987	Croissants, butter	406	8.2	45.8	21	2.6	11.26	384
+doughnut	174992	Doughnuts, cake-type, plain, sugared or glazed	426	5.2	50.8	22.9	1.5		402
+muffin	172765	Muffins, blueberry, commercially prepared (Includes mini-muffins)	375	4.49	53	16.07	1.1	31.47	336
+pancake	175009	Pancakes, plain, prepared from recipe	227	6.4	28.3	9.7			439
+waffle	175039	Waffles, plain, prepared from recipe	291	7.9	32.9	14.1			511
+cheesecake	172711	Cake, cheesecake, commercially prepared	321	5.5	25.5	22.5	0.4	21.8	438
+oats	173904	Cereals, oats, regular and quick, not fortified, dry	379	13.15	67.7	6.52	10.1	0.99	6
+oats-cooked	173905	Cereals, oats, regular and quick, unenriched, cooked with water (includes boiling and microwaving), without salt	71	2.54	12	1.52	1.7	0.27	4
+corn-flakes	174648	Cereals ready-to-eat, RALSTON Corn Flakes	384	5.9	88.01	0.91	2.7	7.84	571
+puffed-rice	173912	Cereals ready-to-eat, rice, puffed, fortified	402	6.3	89.8	0.5	1.7		3
+bran-flakes	173002	Cereals ready-to-eat, RALSTON Enriched Wheat Bran flakes	390	10.21	79.77	3.36	16.9	17.17	586
+granola	171646	Cereals ready-to-eat, granola, homemade	489	13.67	53.88	24.31	8.9	19.8	26
+popcorn	167959	Snacks, popcorn, air-popped	387	12.94	77.78	4.54	14.5	0.87	8
+mayonnaise	171009	Salad dressing, mayonnaise, regular	680	0.96	0.57	74.85	0	0.57	635
+ketchup	168556	Catsup	101	1.04	27.4	0.1	0.3	21.27	907
+soy-sauce	174277	Soy sauce made from soy and wheat (shoyu)	53	8.14	4.93	0.57	0.8	0.4	5493
+chilli-sauce	171186	Sauce, hot chile, sriracha	93	1.93	19.16	0.93	2.2	15.11	2124
+bbq-sauce	174523	Sauce, barbecue	172	0.82	40.77	0.63	0.9	33.24	1027
+olives	169094	Olives, ripe, canned (small-extra large)	116	0.84	6.04	10.9	1.6	0	735
+hummus	174289	Hummus, commercial	237	7.78	15	17.82	5.5	0.62	426
+falafel	172455	Falafel, home-prepared	333	13.31	31.84	17.8			294
+black-tea	173227	Beverages, tea, black, brewed, prepared with tap water	1	0	0.3	0	0	0	3
+green-tea	171917	Beverages, tea, green, brewed, regular	1	0.22	0	0	0	0	1
+coffee	171890	Beverages, coffee, brewed, prepared with tap water	1	0.12	0	0.02	0	0	2
+cola	174852	Beverages, carbonated, cola, regular	42	0	10.36	0.25	0	9.94	3
+lemon-soda	173205	Beverages, carbonated, lemon-lime soda, no caffeine	41	0.09	10.42	0	0	10.38	10
+orange-soda	174854	Beverages, carbonated, orange	48	0	12.3	0	0		12
+energy-drink	171937	Beverages, Energy drink, ROCKSTAR	58	0.34	12.7	0.22	0	12.26	16
+diet-cola	175099	Beverages, carbonated, low calorie, cola or pepper-type, with aspartame, contains caffeine	2	0.11	0.29	0.03	0	0	8
+orange-juice	169098	Orange juice, raw (Includes foods for USDA's Food Distribution Program)	45	0.7	10.4	0.2	0.2	8.4	1
+apple-juice	167771	Apple juice, canned or bottled, unsweetened, with added ascorbic acid	46	0.1	11.3	0.13	0.2	9.62	4
+mango-juice	167785	Mango nectar, canned	51	0.11	13.12	0.06	0.3	12.45	5
+milkshake	170883	Milk shakes, thick chocolate	119	3.05	21.15	2.7	0.3	20.85	111
+whey	173180	Beverages, Protein powder whey based	352	78.13	6.25	1.56	3.1	0	156
+chocolate-syrup	174117	Beverages, chocolate syrup	279	2.1	65.1	1.13	2.6	49.65	72
+crisps	169677	Snacks, potato chips, plain, salted	532	6.39	53.83	33.98	3.1	0.33	527
+tortilla-chips	167558	Snacks, tortilla chips, plain, white corn, salted	472	7.1	67.78	20.68	5.4	0.78	328
+milk-chocolate	167587	Candies, milk chocolate	535	7.65	59.4	29.66	3.4	51.5	79
+dark-chocolate	170273	Chocolate, dark, 70-85% cacao solids	598	7.79	45.9	42.63	10.9	23.99	20
+wafer-bar	167992	Candies, KIT KAT Wafer Bar	518	6.51	64.59	25.99	1	48.68	54
+hard-candy	167990	Candies, hard	394	0	98	0.2	0	62.9	38
+caramels	167974	Candies, caramels	382	4.6	77	8.1	0	65.5	245
+vanilla-ice-cream	167575	Ice creams, vanilla	207	3.5	23.6	11	0.7	21.22	80
+chocolate-ice-cream	168809	Ice creams, chocolate	216	3.8	28.2	11	1.2	25.36	76
+custard	168773	Egg custards, dry mix, prepared with whole milk	122	3.99	17.6	4	0	4.82	84
+chocolate-pudding	168778	Puddings, chocolate, ready-to-eat	142	2.09	23.01	4.6	0	17.17	152
+granola-bar	167542	Snacks, granola bars, hard, plain	471	10.1	64.4	19.8	5.3	28.57	294
+pizza	170317	Pizza, cheese topping, regular crust, frozen, cooked	268	10.36	29.02	12.28	2.2	3.57	447
+hamburger	170693	Fast foods, hamburger; single, regular patty; plain	297	16.52	31.5	12.01	1.7	4.88	331
+cheeseburger	170690	Fast foods, cheeseburger; single, regular patty; plain	308	16.51	28.03	14.72	2	4.88	515
+fries	170698	Fast foods, potato, french fried in vegetable oil	312	3.43	41.44	14.73	3.8	0.3	210
+chicken-sandwich	170295	Fast foods, chicken fillet sandwich, plain with pickles	250	16.28	20.89	11.19	1.4	3.64	753
+chicken-tenders	173321	Fast foods, chicken tenders	271	19.22	17.25	13.95	1.2	0.4	769
+fish-sandwich	170296	Fast foods, fish sandwich, with tartar sauce	257	10.29	26.69	12.45	1	3.53	602
+macaroni-cheese	173342	Macaroni and cheese, frozen entree	149	5.6	17.28	6.41	1.1	1.53	290
+cheese-slice	170853	Cheese, pasteurized process, American, fortified with vitamin D	366	18.13	4.78	30.71	0	2.26	1671
