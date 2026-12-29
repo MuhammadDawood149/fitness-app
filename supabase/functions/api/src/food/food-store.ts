@@ -1,5 +1,11 @@
 // What the food routes need from the database (Phase 1). Part of `Store` in deps.ts.
-import type { Entry, Food, RecentFoodsResponse, SystemFoodRequest } from '@easyfit/shared';
+import type {
+  Entry,
+  Food,
+  RecentFoodsResponse,
+  SystemFood,
+  SystemFoodRequest,
+} from '@easyfit/shared';
 
 export interface SavedEntry {
   entry: Entry;
@@ -10,6 +16,10 @@ export interface SavedEntry {
 export interface FoodStore {
   /** Matching foods, the user's own first, then best match first (FR-1.7 to FR-1.9). */
   searchFoods(query: string, limit: number): Promise<Food[]>;
+  /** Changes whenever the list of system foods changes. */
+  systemFoodsVersion(): Promise<string>;
+  /** Every system food that isn't hidden. */
+  systemFoods(): Promise<SystemFood[]>;
   /** The foods logged most recently, with the amount used last time (FR-1.20). */
   recentFoods(limit: number): Promise<RecentFoodsResponse['recent']>;
   /** The user's own foods, by name. */

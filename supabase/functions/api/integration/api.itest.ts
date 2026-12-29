@@ -6,6 +6,7 @@ import postgres from 'postgres';
 import { afterAll, describe, expect, it } from 'vitest';
 import { ageOn } from '@easyfit/shared';
 import { calculateTargets } from '../src/targets/targets.ts';
+import { makeIndex, searchIndex } from '../../../../apps/mobile/src/food/search.ts';
 
 declare const process: { env: Record<string, string | undefined> };
 
@@ -278,6 +279,43 @@ describe('API tests on a real Supabase stack', () => {
     }
     const none = await api('GET', '/foods/search?q=xyzfood', { token: a.token });
     expect(none.body).toEqual({ foods: [] });
+  });
+
+  it('sends the whole food list, and only again after a change (P1-D-38)', async () => {
+    const first = await api('GET', '/foods/system', { token: a.token });
+    expect(first.status, JSON.stringify(first.body)).toBe(200);
+    expect(first.body.foods.length).toBeGreaterThanOrEqual(300);
+    expect(first.body.foods).toContainEqual(
+      expect.objectContaining({ id: systemFoodId, aliases: ['zzroti'], isCustom: false }),
+    );
+
+    const known = `/foods/system?version=${encodeURIComponent(first.body.version)}`;
+    const same = await api('GET', known, { token: a.token });
+    expect(same.body).toEqual({ version: first.body.version, foods: null });
+
+    await sql`update public.foods set is_hidden = true where id = ${systemFoodId}`;
+    const hidden = await api('GET', known, { token: a.token });
+    expect(hidden.body.foods).toHaveLength(first.body.foods.length - 1);
+    await sql`update public.foods set is_hidden = false where id = ${systemFoodId}`;
+    expect((await api('GET', known, { token: a.token })).body.foods).not.toBeNull();
+  });
+
+  it('searches on the phone like the database does (P1-D-38)', async () => {
+    const list = await api('GET', '/foods/system', { token: a.token });
+    const index = makeIndex([], list.body.foods);
+    const names = (foods: { name: string }[]) => foods.map((food) => food.name).sort();
+    const texts =
+      'roti,biriyani,bryani,nihari,halem,karhai,lassi,anda,kela,samosa,xyzfood,chiken biryani,daal,' +
+      'alu gosht,parata,chapati,doodh,banan,aple,zinger,piza,paneer,palak,kebab,gulab jamun,jalebi,' +
+      'mango,qeema,choclate,almond,badam,whey,oats';
+    for (const text of texts.split(',')) {
+      const path = `/foods/search?limit=50&q=${encodeURIComponent(text)}`;
+      const database = names((await api('GET', path, { token: a.token })).body.foods);
+      const phone = names(searchIndex(index, text));
+      // The phone shows at most 20. Which of equally good foods come first may differ.
+      if (database.length <= 20) expect(phone, text).toEqual(database);
+      else expect(database, text).toEqual(expect.arrayContaining(phone));
+    }
   });
 
   it('Phase 1 T-4, T-13: logging stores the calculated numbers, once, whatever the app sends', async () => {

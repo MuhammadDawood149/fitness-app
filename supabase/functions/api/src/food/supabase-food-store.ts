@@ -1,7 +1,7 @@
 // The real FoodStore. Like supabase-store.ts, it always acts as the signed-in user, so RLS
 // decides which rows are reachable (NFR-1.6).
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Entry, Food, Meal } from '@easyfit/shared';
+import type { Entry, Food, Meal, SystemFood } from '@easyfit/shared';
 import { check } from '../check.ts';
 import type { FoodStore } from './food-store.ts';
 
@@ -136,6 +136,33 @@ export function supabaseFoodStore(db: SupabaseClient, userId: string): FoodStore
         food_id: string;
       }[];
       return foodsByIds(matches.map((match) => match.food_id));
+    },
+
+    async systemFoodsVersion() {
+      // The newest change finds edits; the number of foods finds hidden and removed ones.
+      const result = await db
+        .from('foods')
+        .select('updated_at', { count: 'exact' })
+        .is('owner_id', null)
+        .eq('is_hidden', false)
+        .order('updated_at', { ascending: false })
+        .limit(1);
+      const [newest] = check(result) as { updated_at: string }[];
+      return `${result.count ?? 0}-${newest?.updated_at ?? ''}`;
+    },
+
+    async systemFoods() {
+      const result = await db
+        .from('foods')
+        .select(`${FOOD_COLUMNS}, aliases`, { count: 'exact' })
+        .is('owner_id', null)
+        .eq('is_hidden', false)
+        .order('name');
+      const rows = check(result) as unknown as (FoodDb & { aliases: string[] })[];
+      // Supabase sends at most 1,000 rows at once. Better an error than a list with holes.
+      if (rows.length !== result.count)
+        throw new Error('The food list is too long to send at once');
+      return rows.map((row): SystemFood => ({ ...foodFromDb(row), aliases: row.aliases }));
     },
 
     async recentFoods(limit) {

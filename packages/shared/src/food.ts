@@ -33,6 +33,9 @@ export const foodSearchQuerySchema = z.object({
 /** GET /foods/recent?limit= */
 export const recentFoodsQuerySchema = z.object({ limit: limitSchema });
 
+/** GET /foods/system?version= : the version of the list the phone already has, if any. */
+export const systemFoodsQuerySchema = z.object({ version: z.string().max(100).optional() });
+
 const per100gSchema = z.object({
   kcal: z.number().min(0).max(900),
   proteinG: z.number().min(0).max(100),
@@ -141,6 +144,16 @@ export type Food = z.infer<typeof foodSchema>;
 /** GET /foods/search and GET /favourites */
 export const foodsResponseSchema = z.object({ foods: z.array(foodSchema) });
 export type FoodsResponse = z.infer<typeof foodsResponseSchema>;
+
+/** GET /foods/system: every system food, for searching on the phone (P1-D-38). */
+export const systemFoodsResponseSchema = z.object({
+  /** Changes whenever a system food is added, changed, hidden or removed. */
+  version: z.string(),
+  /** Empty (null) when the phone already has this version. */
+  foods: z.array(foodSchema.extend({ aliases: z.array(z.string()) })).nullable(),
+});
+export type SystemFoodsResponse = z.infer<typeof systemFoodsResponseSchema>;
+export type SystemFood = NonNullable<SystemFoodsResponse['foods']>[number];
 
 /** GET /foods/:id, POST /foods, PATCH /foods/:id */
 export const foodResponseSchema = z.object({ food: foodSchema });

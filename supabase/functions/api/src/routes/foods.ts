@@ -5,6 +5,7 @@ import {
   customFoodRequestSchema,
   foodSearchQuerySchema,
   recentFoodsQuerySchema,
+  systemFoodsQuerySchema,
   systemFoodRequestSchema,
   type CustomFoodRequest,
   type DoneResponse,
@@ -13,6 +14,7 @@ import {
   type FoodsResponse,
   type RecentFoodsResponse,
   type SystemFoodRequest,
+  type SystemFoodsResponse,
 } from '@easyfit/shared';
 import type { Store } from '../deps.ts';
 import type { App, Env } from '../env.ts';
@@ -56,6 +58,15 @@ export function foodRoutes(app: App) {
   app.get('/foods/search', async (c) => {
     const { q, limit } = readQuery(c, foodSearchQuerySchema);
     return c.json<FoodsResponse>({ foods: await c.var.store.searchFoods(q, limit) });
+  });
+
+  // The whole food list, so the phone can search by itself (NFR-1.1, P1-D-38). A phone that already
+  // has the newest list only gets a short answer.
+  app.get('/foods/system', async (c) => {
+    const known = readQuery(c, systemFoodsQuerySchema).version;
+    const version = await c.var.store.systemFoodsVersion();
+    const foods = version === known ? null : await c.var.store.systemFoods();
+    return c.json<SystemFoodsResponse>({ version, foods });
   });
 
   app.get('/foods/recent', async (c) => {
