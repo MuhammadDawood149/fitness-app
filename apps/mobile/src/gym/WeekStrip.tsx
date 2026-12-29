@@ -13,14 +13,16 @@ type Props = {
   stateOf: (day: Plan['days'][number]) => DayState;
 };
 
+const shortName = (weekday: number) => weekdayName(weekday, 'short');
+
 export function WeekStrip({ days, today, stateOf }: Props) {
   const { t } = useTranslation();
   return (
     <View style={styles.week}>
       {[1, 2, 3, 4, 5, 6, 7].map((weekday) => {
         const day = days.find((d) => d.weekday === weekday);
-        const state = day ? stateOf(day) : 'open';
-        const status = state === 'open' ? null : t(`gym.status.${state}`);
+        const state = day && stateOf(day);
+        const status = !state || state === 'open' ? null : t(`gym.status.${state}`);
         const workout = day && state !== 'missed';
         const planned = t('day.named', {
           name: weekdayName(weekday),
@@ -33,9 +35,7 @@ export function WeekStrip({ days, today, stateOf }: Props) {
             accessibilityLabel={status ? t('day.named', { name: planned, date: status }) : planned}
             style={[styles.cell, workout && styles.workout, weekday === today && styles.today]}
           >
-            <Text style={[styles.label, workout && styles.labelWorkout]}>
-              {weekdayName(weekday, 'short')}
-            </Text>
+            <Text style={[styles.label, workout && styles.labelWorkout]}>{shortName(weekday)}</Text>
             <Text
               style={[styles.status, workout && styles.labelWorkout]}
               numberOfLines={1}

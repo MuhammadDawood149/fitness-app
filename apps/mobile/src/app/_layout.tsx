@@ -37,6 +37,9 @@ const FINISHED_SCREENS = [
   'custom-exercise',
   'workout',
   'workout-summary',
+  'workout-history',
+  'past-workout',
+  'edit-workout',
   'profile',
   'profile/about',
   'profile/body',
@@ -144,6 +147,9 @@ function RootNavigator() {
         <Stack.Screen name="custom-exercise" />
         <Stack.Screen name="workout" />
         <Stack.Screen name="workout-summary" />
+        <Stack.Screen name="workout-history" />
+        <Stack.Screen name="past-workout" />
+        <Stack.Screen name="edit-workout" />
         <Stack.Screen name="profile" />
       </Stack.Protected>
     </Stack>

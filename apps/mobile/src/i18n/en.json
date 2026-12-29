@@ -605,6 +605,29 @@
       },
       "note": "Note (optional)",
       "done": "Done"
+    },
+    "past": {
+      "title": "Workout history",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "none": "No workouts in this month.",
+      "row": "{{sets}} · {{day}}",
+      "sets_one": "{{count}} set",
+      "sets_other": "{{count}} sets",
+      "waiting": "Not sent yet",
+      "edit": "Edit workout",
+      "deleteQuestion": "Delete this workout? This can't be undone.",
+      "exerciseTitle": "Your history",
+      "never": "You haven't done this exercise yet.",
+      "more": "Show more",
+      "chart": "Estimated one-rep max",
+      "chartSpoken": "Estimated one-rep max: {{first}} on {{from}}, {{last}} on {{to}}. Highest: {{highest}}.",
+      "incomplete": "Fill in every set, or remove it.",
+      "feel": "It felt: {{feel}}",
+      "save": "Save changes",
+      "keep": "Keep it",
+      "addSetTo": "Add a set to {{name}}",
+      "removeSetOf": "Remove last set of {{name}}"
     }
   }
 }

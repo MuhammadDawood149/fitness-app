@@ -55,6 +55,13 @@ export default function Gym() {
         <Text style={styles.muted}>{t('offline.note')}</Text>
       ) : null}
       {trains && plan ? <PlanOverview plan={plan} /> : null}
+      {trains ? (
+        <Button
+          label={t('gym.past.title')}
+          variant="link"
+          onPress={() => router.push('/workout-history')}
+        />
+      ) : null}
       <Button label={t('gym.library')} variant="link" onPress={() => router.push('/exercises')} />
     </Screen>
   );

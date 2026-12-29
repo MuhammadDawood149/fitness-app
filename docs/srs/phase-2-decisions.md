@@ -72,3 +72,12 @@ file wins. P2-D-1 to P2-D-11 were made earlier and are in
 - P2-D-50 (FR-2.17): While the app is open, the phone vibrates at the end of the rest. Otherwise the phone shows a notification. From Android 14 a new app may not set exact alarms unless the user allows it in the phone's settings, so the notification can then be late. This must be tried on a real phone.
 - P2-D-51 (FR-2.10, NFR-2.9): A day counts as done if it was done on any day of this week, from Monday. "Missed" is a grey word, and is never used for days from before the plan was made. `GET /plans/active` therefore also sends when the plan was made.
 - P2-D-52 (FR-2.20): Editing and deleting past workouts comes with milestone 7, together with the history.
+
+## History
+
+- P2-D-53 (FR-2.20): Past workouts are shown one month at a time. Three screens were added: the list, one workout, and editing it.
+- P2-D-54 (FR-2.20): Changing or deleting a past workout needs internet, like changing the plan (P2-D-39). Afterwards the app asks for the hints and records again, because an old workout can change them.
+- P2-D-55 (FR-2.20): The date, sets, rating and note can be changed. An exercise goes away with its last set, but a new exercise can't be added afterwards. A workout can't be moved to the future, and always keeps at least one set.
+- P2-D-56 (FR-2.24): The chart shows the best estimated one-rep max of each workout, from the second workout with an estimate on. The history holds the last 100 workouts with the exercise. A workout that isn't sent yet is in the list of workouts, but not in the exercise's history.
+- P2-D-57 (FR-2.24): The chart is drawn with plain views, without a chart package. Screen readers hear the first, last and highest value.
+- P2-D-58 (NFR-2.8): All texts of the app itself go through translation keys. Exercise names and steps come from the database in English; how to store the Urdu ones is decided in Phase 7.

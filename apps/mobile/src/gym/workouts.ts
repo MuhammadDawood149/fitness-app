@@ -10,7 +10,7 @@ import { isRefusal, oneAtATime, useKeepSending } from '@/food/offline';
 import { putWorkout, readWorkouts, removeWorkout } from '@/food/phone-copy';
 import type { SavedProgress, SavedWeek } from '@/food/phone-copy';
 import { api } from '@/lib/api';
-import { PROGRESS, WEEK } from './keys';
+import { PAST, PROGRESS, WEEK } from './keys';
 import { progressWith, recordsOf } from './progress';
 import type { ExerciseRecord } from './progress';
 import { finishedWorkout } from './workout';
@@ -113,6 +113,7 @@ function sendWorkouts(client: QueryClient, stillHere: () => boolean) {
         // An answer that is on its way may be from before this workout was saved.
         for (const queryKey of [PROGRESS, WEEK])
           if (client.isFetching({ queryKey }) > 0) void client.invalidateQueries({ queryKey });
+        void client.invalidateQueries({ queryKey: PAST });
         // It may have been changed in the meantime; then it is sent again.
         if (state.finished.includes(item)) dropFinished(workout.id);
       } catch (error) {

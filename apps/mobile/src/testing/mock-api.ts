@@ -54,6 +54,9 @@ export const api = {
   exerciseProgress: jest.fn(),
   saveWorkout: jest.fn(),
   workouts: jest.fn(),
+  workout: jest.fn(),
+  deleteWorkout: jest.fn(),
+  exerciseHistory: jest.fn(),
 };
 
 export const fullProfile: Profile = {
@@ -212,4 +215,6 @@ export function resetMockApi() {
   api.exerciseProgress.mockResolvedValue({ progress: [] });
   api.saveWorkout.mockImplementation((workout) => Promise.resolve({ workout }));
   api.workouts.mockResolvedValue({ workouts: [] });
+  api.deleteWorkout.mockResolvedValue({ done: true });
+  api.exerciseHistory.mockResolvedValue({ workouts: [] });
 }

@@ -18,12 +18,13 @@ type Props = {
   row: SetRow;
   units: UnitSystem;
   onChange: (change: Partial<SetNumbers>) => void;
-  onToggle: () => void;
+  /** Left out when an earlier workout is changed: then there is nothing to confirm. */
+  onToggle?: () => void;
 };
 
 export function SetLine({ number, type, row, units, onChange, onToggle }: Props) {
   const { t } = useTranslation();
-  const done = row.completedAt !== null;
+  const done = onToggle !== undefined && row.completedAt !== null;
   const ready = done || isComplete(type, row);
   const { weight, amount } = columnTitles(t, type, units);
   const field = (what: string) => t('gym.workout.field', { number, what });
@@ -58,21 +59,23 @@ export function SetLine({ number, type, row, units, onChange, onToggle }: Props)
         locked={done}
         onChange={(text) => changeAmount(type === 'timed' ? 'seconds' : 'reps', text)}
       />
-      <Pressable
-        accessibilityRole="checkbox"
-        accessibilityLabel={t('gym.workout.setSpoken', { number })}
-        accessibilityState={{ checked: done, disabled: !ready }}
-        disabled={!ready}
-        onPress={onToggle}
-        style={({ pressed }) => [
-          styles.check,
-          done && styles.checkDone,
-          !ready && styles.inactive,
-          pressed && styles.pressed,
-        ]}
-      >
-        <View style={[styles.tick, done && styles.tickDone]} />
-      </Pressable>
+      {onToggle ? (
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityLabel={t('gym.workout.setSpoken', { number })}
+          accessibilityState={{ checked: done, disabled: !ready }}
+          disabled={!ready}
+          onPress={onToggle}
+          style={({ pressed }) => [
+            styles.check,
+            done && styles.checkDone,
+            !ready && styles.inactive,
+            pressed && styles.pressed,
+          ]}
+        >
+          <View style={[styles.tick, done && styles.tickDone]} />
+        </Pressable>
+      ) : null}
     </View>
   );
 }
