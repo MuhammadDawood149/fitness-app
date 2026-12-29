@@ -195,6 +195,8 @@ export type PlanRequest = z.infer<typeof planRequestSchema>;
 export const planSchema = z.object({
   id: z.string(),
   name: z.string(),
+  /** Days from before this don't count as missed. */
+  createdAt: momentSchema,
   days: z.array(
     z.object({
       id: z.string(),

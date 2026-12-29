@@ -3,7 +3,7 @@
 // Foods logged without internet go on a waiting list on the phone. They are shown in their day
 // right away and sent later, oldest first. The phone made their ids, so sending one twice saves
 // it once (P1-D-12).
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
@@ -36,9 +36,10 @@ const RETRY_LIST_MS = 5 * 60 * 1000;
 
 export const isOffline = (error: unknown) => error instanceof ApiError && error.code === 'NETWORK';
 
-/** Answers that won't change by sending the same food again. */
-const REFUSALS = ['VALIDATION', 'DATE_TOO_FAR', 'FOOD_NOT_FOUND'];
-const isRefusal = (error: unknown) => error instanceof ApiError && REFUSALS.includes(error.code);
+/** Answers that won't change by sending the same thing again. */
+const REFUSALS = ['VALIDATION', 'DATE_TOO_FAR', 'FOOD_NOT_FOUND', 'EXERCISE_NOT_FOUND'];
+export const isRefusal = (error: unknown) =>
+  error instanceof ApiError && REFUSALS.includes(error.code);
 
 /** The entry as the backend will save it. */
 export function entryOfWaiting({ body, food }: WaitingEntry): Entry {
@@ -134,6 +135,25 @@ export function sendWaiting(client: QueryClient, userId: string, stillHere = () 
   });
 }
 
+/** While something is waiting: tries now, every so often, and when the app is opened again. */
+export function useKeepSending(send: (stillHere: () => boolean) => unknown, waiting: boolean) {
+  useEffect(() => {
+    if (!waiting) return;
+    let here = true;
+    const trySending = () => void send(() => here);
+    trySending();
+    const timer = setInterval(trySending, RETRY_MS);
+    const listener = AppState.addEventListener('change', (state) => {
+      if (state === 'active') trySending();
+    });
+    return () => {
+      here = false;
+      clearInterval(timer);
+      listener.remove();
+    };
+  }, [waiting, send]);
+}
+
 /**
  * Keeps the phone's copy of the food diary up to date. Used once, in the root layout, for users
  * who finished onboarding. True once the saved copies were read.
@@ -216,22 +236,13 @@ export function useOffline(ready: boolean): boolean {
     };
   }, [active, client]);
 
-  // While something is waiting: try now, every so often, and when the app is opened again.
-  useEffect(() => {
-    if (!active || !toSend) return;
-    let here = true;
-    const send = () => void sendWaiting(client, active, () => here);
-    send();
-    const timer = setInterval(send, RETRY_MS);
-    const listener = AppState.addEventListener('change', (state) => {
-      if (state === 'active') send();
-    });
-    return () => {
-      here = false;
-      clearInterval(timer);
-      listener.remove();
-    };
-  }, [active, toSend, client]);
+  useKeepSending(
+    useCallback(
+      (stillHere) => (active ? sendWaiting(client, active, stillHere) : undefined),
+      [active, client],
+    ),
+    active !== undefined && toSend,
+  );
 
   return active !== undefined && loadedFor === active;
 }

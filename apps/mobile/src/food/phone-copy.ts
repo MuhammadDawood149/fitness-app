@@ -1,6 +1,8 @@
 // What the food diary and the gym keep in the phone's encrypted database (NFR-1.4, NFR-1.5):
 // - saved: copies of answers from the backend (days, food lists, the plan and the exercises). Losing them is harmless.
 // - waiting: foods logged without internet that still have to be sent. These must not get lost.
+// - workouts: the workout that is going on, and finished ones that still have to be sent. Neither
+//   must these (NFR-2.3).
 import { z } from 'zod';
 import {
   addDays,
@@ -10,10 +12,13 @@ import {
   foodsResponseSchema,
   newEntryRequestSchema,
   planResponseSchema,
+  progressResponseSchema,
   recentFoodsResponseSchema,
   systemFoodsResponseSchema,
+  workoutsResponseSchema,
 } from '@easyfit/shared';
-import { EXERCISES, PLAN } from '@/gym/keys';
+import { EXERCISES, PLAN, PROGRESS, WEEK } from '@/gym/keys';
+import { keptWorkoutSchema, type KeptWorkout } from '@/gym/workout';
 import { phoneDb } from '@/lib/phone-db';
 import { FAVOURITES, MINE, RECENT, SYSTEM, dayKey } from './keys';
 
@@ -42,6 +47,14 @@ const savedPlanSchema = planResponseSchema.extend({ checkedAt: z.number() });
 export type SavedPlan = z.infer<typeof savedPlanSchema>;
 const exerciseListSchema = exercisesResponseSchema.extend({ checkedAt: z.number() });
 export type ExerciseList = z.infer<typeof exerciseListSchema>;
+/** The numbers from earlier workouts, and the workouts of this week. */
+const savedProgressSchema = progressResponseSchema.extend({ checkedAt: z.number() });
+export type SavedProgress = z.infer<typeof savedProgressSchema>;
+const savedWeekSchema = workoutsResponseSchema.extend({
+  monday: z.string(),
+  checkedAt: z.number(),
+});
+export type SavedWeek = z.infer<typeof savedWeekSchema>;
 
 const LISTS = [
   { name: 'recent', key: RECENT, schema: recentFoodsResponseSchema },
@@ -50,6 +63,8 @@ const LISTS = [
   { name: 'system', key: SYSTEM, schema: systemListSchema },
   { name: 'plan', key: PLAN, schema: savedPlanSchema },
   { name: 'exercises', key: EXERCISES, schema: exerciseListSchema },
+  { name: 'progress', key: PROGRESS, schema: savedProgressSchema },
+  { name: 'week', key: WEEK, schema: savedWeekSchema },
 ];
 
 /** The name an answer is saved under, or null if it isn't kept on the phone. */
@@ -124,6 +139,7 @@ export function forgetUser(userId: string): Promise<void> {
     const db = await phoneDb();
     await db?.runAsync('DELETE FROM saved WHERE user_id = ?', userId);
     await db?.runAsync('DELETE FROM waiting WHERE user_id = ?', userId);
+    await db?.runAsync('DELETE FROM workouts WHERE user_id = ?', userId);
   }).catch(() => undefined);
 }
 
@@ -159,5 +175,38 @@ export function removeWaiting(id: string): Promise<void> {
   return inOrder(async () => {
     const db = await phoneDb();
     await db?.runAsync('DELETE FROM waiting WHERE id = ?', id);
+  });
+}
+
+/** The workout that is going on and the ones that still have to be sent. */
+export function readWorkouts(userId: string): Promise<KeptWorkout[]> {
+  return inOrder(async () => {
+    const db = await phoneDb();
+    const rows = await db?.getAllAsync<{ value: string }>(
+      'SELECT value FROM workouts WHERE user_id = ?',
+      userId,
+    );
+    return (rows ?? []).flatMap(({ value }) => parse(keptWorkoutSchema, value) ?? []);
+  }).catch(() => []);
+}
+
+/** Adds a workout, or changes the one with the same id. Throws if it can't. */
+export function putWorkout(userId: string, id: string, item: KeptWorkout): Promise<void> {
+  return inOrder(async () => {
+    const db = await phoneDb();
+    if (!db) throw new Error('There is no encrypted database on this phone.');
+    await db.runAsync(
+      'INSERT OR REPLACE INTO workouts (id, user_id, value) VALUES (?, ?, ?)',
+      id,
+      userId,
+      JSON.stringify(item),
+    );
+  });
+}
+
+export function removeWorkout(id: string): Promise<void> {
+  return inOrder(async () => {
+    const db = await phoneDb();
+    await db?.runAsync('DELETE FROM workouts WHERE id = ?', id);
   });
 }

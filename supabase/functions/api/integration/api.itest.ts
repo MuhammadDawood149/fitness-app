@@ -518,7 +518,9 @@ describe('API tests on a real Supabase stack', () => {
       body: { name: 'My plan', days },
     });
     expect(changed.status, JSON.stringify(changed.body)).toBe(200);
-    expect(changed.body.plan).toEqual({ id: plan.id, name: 'My plan', days });
+    const { createdAt } = plan;
+    expect(createdAt).toEqual(expect.any(String));
+    expect(changed.body.plan).toEqual({ id: plan.id, name: 'My plan', createdAt, days });
     expect((await api('GET', '/plans/active', { token: a.token })).body).toEqual(changed.body);
     planDay = changed.body.plan.days[1];
   });

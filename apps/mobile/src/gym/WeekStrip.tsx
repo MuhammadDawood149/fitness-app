@@ -1,17 +1,28 @@
-// The week at a glance: which weekdays have a workout, with today marked (FR-2.10).
+// The week at a glance: which weekdays have a workout, with today marked, and which
+// were done or missed (FR-2.10). A missed day is only grey: no warning colours (NFR-2.9).
 import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { Plan } from '@easyfit/shared';
 import { weekdayName } from '@/lib/format';
+import type { DayState } from './progress';
 import { colors, fontSize, radius, spacing } from '@/theme';
 
-export function WeekStrip({ days, today }: { days: Plan['days']; today: number }) {
+type Props = {
+  days: Plan['days'];
+  today: number;
+  stateOf: (day: Plan['days'][number]) => DayState;
+};
+
+export function WeekStrip({ days, today, stateOf }: Props) {
   const { t } = useTranslation();
   return (
     <View style={styles.week}>
       {[1, 2, 3, 4, 5, 6, 7].map((weekday) => {
         const day = days.find((d) => d.weekday === weekday);
-        const spoken = t('day.named', {
+        const state = day ? stateOf(day) : 'open';
+        const status = state === 'open' ? null : t(`gym.status.${state}`);
+        const workout = day && state !== 'missed';
+        const planned = t('day.named', {
           name: weekdayName(weekday),
           date: day?.name ?? t('gym.restDay'),
         });
@@ -19,11 +30,18 @@ export function WeekStrip({ days, today }: { days: Plan['days']; today: number }
           <View
             key={weekday}
             accessible
-            accessibilityLabel={spoken}
-            style={[styles.cell, day && styles.workout, weekday === today && styles.today]}
+            accessibilityLabel={status ? t('day.named', { name: planned, date: status }) : planned}
+            style={[styles.cell, workout && styles.workout, weekday === today && styles.today]}
           >
-            <Text style={[styles.label, day && styles.labelWorkout]}>
+            <Text style={[styles.label, workout && styles.labelWorkout]}>
               {weekdayName(weekday, 'short')}
+            </Text>
+            <Text
+              style={[styles.status, workout && styles.labelWorkout]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+            >
+              {status ?? ' '}
             </Text>
           </View>
         );
@@ -37,7 +55,7 @@ const styles = StyleSheet.create({
   cell: {
     flex: 1,
     alignItems: 'center',
-    paddingVertical: spacing.sm + 2,
+    paddingVertical: spacing.xs + 2,
     borderRadius: radius.md,
     borderWidth: 2,
     borderColor: colors.surface,
@@ -46,5 +64,6 @@ const styles = StyleSheet.create({
   workout: { backgroundColor: colors.successSurface, borderColor: colors.successSurface },
   today: { borderColor: colors.primary },
   label: { fontSize: fontSize.small, color: colors.textMuted },
+  status: { fontSize: 11, color: colors.textMuted },
   labelWorkout: { color: colors.success, fontWeight: '700' },
 });
