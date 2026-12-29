@@ -10,6 +10,7 @@ import { Stack, router, useRootNavigationState, useSegments } from 'expo-router'
 import { StatusBar } from 'expo-status-bar';
 import { QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
+import { useOffline } from '@/food/offline';
 import { createQueryClient, useMe, useSavedMe } from '@/lib/queries';
 import { allowedOnboardingScreens, stepPath } from '@/onboarding/steps';
 
@@ -73,6 +74,7 @@ function RootNavigator() {
   const client = useQueryClient();
   useRedirect();
   useSavedMe();
+  useOffline(me.data?.onboarding.completed === true);
 
   // Forget the previous user's data on sign-out.
   useEffect(() => {

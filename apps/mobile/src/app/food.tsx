@@ -23,7 +23,7 @@ export default function FoodDetail() {
 
   return (
     <TitledScreen title={food.data?.name ?? ''}>
-      {food.isError ? <LoadProblem query={food} /> : null}
+      {food.isError && !food.data ? <LoadProblem query={food} /> : null}
       {food.isPending ? (
         <ActivityIndicator color={colors.primary} accessibilityLabel={t('app.loading')} />
       ) : null}

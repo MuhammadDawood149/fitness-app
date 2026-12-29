@@ -9,12 +9,20 @@ import { amountText } from './amount';
 
 type Props = {
   meal: DayResponse['meals'][number];
+  /** Ids of entries that are not sent yet. */
+  waiting: Set<string>;
   onAdd: () => void;
   onCopy: () => void;
   onOpen: (entry: Entry) => void;
 };
 
-export function MealCard({ meal: { meal, totals, entries }, onAdd, onCopy, onOpen }: Props) {
+export function MealCard({
+  meal: { meal, totals, entries },
+  waiting,
+  onAdd,
+  onCopy,
+  onOpen,
+}: Props) {
   const { t } = useTranslation();
   const name = t(`meals.${meal}`);
   return (
@@ -50,6 +58,9 @@ export function MealCard({ meal: { meal, totals, entries }, onAdd, onCopy, onOpe
             <View style={styles.titles}>
               <Text style={styles.food}>{entry.foodName}</Text>
               <Text style={styles.muted}>{amount}</Text>
+              {waiting.has(entry.id) ? (
+                <Text style={styles.muted}>{t('offline.waiting')}</Text>
+              ) : null}
             </View>
             <Text style={styles.kcal}>{kcal}</Text>
           </Pressable>

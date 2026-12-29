@@ -126,7 +126,7 @@ export default function AddFood() {
       )}
 
       {add.isError ? <Notice kind="error" message={t(apiErrorKey(add.error))} /> : null}
-      {query.isError ? <LoadProblem query={query} /> : null}
+      {query.isError && !items ? <LoadProblem query={query} /> : null}
       {!items && !query.isError ? (
         <ActivityIndicator color={colors.primary} accessibilityLabel={t('app.loading')} />
       ) : null}

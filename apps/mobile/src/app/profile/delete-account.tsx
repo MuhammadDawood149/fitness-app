@@ -3,10 +3,12 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '@/auth/AuthProvider';
 import { Button } from '@/components/Button';
 import { Notice } from '@/components/Notice';
 import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
+import { forgetUser } from '@/food/phone-copy';
 import { api } from '@/lib/api';
 import { apiErrorKey } from '@/lib/api-errors';
 import { supabase } from '@/lib/supabase';
@@ -18,6 +20,7 @@ const CONFIRM_WORD = 'DELETE'; // what the backend requires (deleteAccountReques
 
 export default function DeleteAccount() {
   const { t } = useTranslation();
+  const { session } = useAuth();
   const [typed, setTyped] = useState('');
   const [busy, setBusy] = useState(false);
   const [errorKey, setErrorKey] = useState<TranslationKey | null>(null);
@@ -27,6 +30,7 @@ export default function DeleteAccount() {
     setBusy(true);
     try {
       await api.deleteAccount();
+      if (session) await forgetUser(session.user.id);
       // The account is gone on the server; forget the session on this phone only.
       await supabase.auth.signOut({ scope: 'local' });
     } catch (error) {

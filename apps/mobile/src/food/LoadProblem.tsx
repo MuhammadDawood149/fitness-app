@@ -5,7 +5,9 @@ import { Button } from '@/components/Button';
 import { Notice } from '@/components/Notice';
 import { apiErrorKey } from '@/lib/api-errors';
 
-export function LoadProblem({ query }: { query: UseQueryResult<unknown> }) {
+type Problem = Pick<UseQueryResult, 'error' | 'isFetching'> & { refetch: () => unknown };
+
+export function LoadProblem({ query }: { query: Problem }) {
   const { t } = useTranslation();
   return (
     <>
