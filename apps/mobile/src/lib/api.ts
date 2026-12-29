@@ -15,6 +15,7 @@ import {
   meResponseSchema,
   onboardingStepResponseSchema,
   recentFoodsResponseSchema,
+  systemFoodsResponseSchema,
   targetResponseSchema,
   targetsPreviewResponseSchema,
 } from '@easyfit/shared';
@@ -178,6 +179,13 @@ export const api = {
 
   searchFoods: (text: string) =>
     request('GET', `/foods/search?q=${encodeURIComponent(text)}`, foodsResponseSchema),
+  /** The whole food list; `foods` is null if `version` is still the newest. */
+  systemFoods: (version = '') =>
+    request(
+      'GET',
+      `/foods/system?version=${encodeURIComponent(version)}`,
+      systemFoodsResponseSchema,
+    ),
   recentFoods: () => request('GET', '/foods/recent', recentFoodsResponseSchema),
   favourites: () => request('GET', '/favourites', foodsResponseSchema),
   myFoods: () => request('GET', '/foods/mine', foodsResponseSchema),

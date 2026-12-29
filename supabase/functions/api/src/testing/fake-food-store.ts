@@ -14,6 +14,7 @@ interface FakeFood {
   food: Food;
   ownerId: string | null;
   isHidden: boolean;
+  aliases: string[];
 }
 
 const copy = <T>(value: T): T => structuredClone(value);
@@ -21,13 +22,17 @@ const copy = <T>(value: T): T => structuredClone(value);
 /** All users share one list of foods, like the real table; the store checks who may see what. */
 export class FakeFoods {
   readonly all = new Map<string, FakeFood>();
+  /** Goes up with every change. */
+  version = 0;
 
   save(id: string, ownerId: string | null, request: SystemFoodRequest): void {
-    const { name, per100g, servings, isHidden, isEstimate, source } = copy(request);
+    this.version += 1;
+    const { name, aliases, per100g, servings, isHidden, isEstimate, source } = copy(request);
     const { fibreG, sugarG, sodiumMg } = request;
     this.all.set(id, {
       ownerId,
       isHidden,
+      aliases,
       food: {
         id,
         name,
@@ -65,6 +70,11 @@ export function fakeFoodStore(data: FoodData, user: AuthUser, foods: FakeFoods):
         .filter((food) => food.name.toLowerCase().includes(query.toLowerCase()))
         .sort((a, b) => Number(b.isCustom) - Number(a.isCustom))
         .slice(0, limit),
+    systemFoodsVersion: async () => `v${foods.version}`,
+    systemFoods: async () =>
+      [...foods.all.values()]
+        .filter((row) => row.ownerId === null && !row.isHidden)
+        .map((row) => copy({ ...row.food, aliases: row.aliases })),
     recentFoods: async (limit) => {
       const latest = new Map<string, Entry>();
       for (const { entry, deletedAt } of [...data.entries].reverse()) {

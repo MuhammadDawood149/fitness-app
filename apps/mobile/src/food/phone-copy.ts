@@ -9,9 +9,10 @@ import {
   foodsResponseSchema,
   newEntryRequestSchema,
   recentFoodsResponseSchema,
+  systemFoodsResponseSchema,
 } from '@easyfit/shared';
 import { phoneDb } from '@/lib/phone-db';
-import { FAVOURITES, MINE, RECENT, dayKey } from './keys';
+import { FAVOURITES, MINE, RECENT, SYSTEM, dayKey } from './keys';
 
 /** Today and the 7 days before it stay readable without internet (NFR-1.4). */
 export const DAYS_BACK = 7;
@@ -25,10 +26,19 @@ const waitingSchema = z.object({
 });
 export type WaitingEntry = z.infer<typeof waitingSchema>;
 
+/** The list of system foods, and when the backend last said that it is the newest one. */
+const systemListSchema = z.object({
+  version: z.string(),
+  foods: systemFoodsResponseSchema.shape.foods.unwrap(),
+  checkedAt: z.number(),
+});
+export type SystemList = z.infer<typeof systemListSchema>;
+
 const LISTS = [
   { name: 'recent', key: RECENT, schema: recentFoodsResponseSchema },
   { name: 'favourites', key: FAVOURITES, schema: foodsResponseSchema },
   { name: 'mine', key: MINE, schema: foodsResponseSchema },
+  { name: 'system', key: SYSTEM, schema: systemListSchema },
 ];
 
 /** The name an answer is saved under, or null if it isn't kept on the phone. */

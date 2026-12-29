@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { MeResponse } from '@easyfit/shared';
 import { useAuth } from '@/auth/AuthProvider';
-import { FAVOURITES, MINE, RECENT, WAITING } from '@/food/keys';
+import { FAVOURITES, MINE, RECENT, SYSTEM, WAITING } from '@/food/keys';
 import { api } from './api';
 import { forgetSavedMe, readSavedMe, saveMe } from './saved-me';
 
@@ -14,7 +14,7 @@ export function createQueryClient() {
   });
   // The food diary stays in memory while the app is open: without internet it can't be loaded
   // again (NFR-1.4). Search results are still forgotten after a while.
-  for (const queryKey of [['day'], RECENT, FAVOURITES, MINE, WAITING])
+  for (const queryKey of [['day'], RECENT, FAVOURITES, MINE, SYSTEM, WAITING])
     client.setQueryDefaults(queryKey, { gcTime: Infinity });
   return client;
 }

@@ -186,6 +186,73 @@ describe('adding', () => {
   });
 });
 
+describe('searching on the phone (NFR-1.1, P1-D-38)', () => {
+  const list = { version: 'v1', foods: [{ ...food, aliases: ['biryani'] }] };
+  const search = async (text: string) => {
+    await press('Add food to Lunch');
+    await fireEvent.changeText(await screen.findByLabelText('Search foods'), text);
+  };
+
+  it('finds foods at once, without asking the backend', async () => {
+    api.systemFoods.mockResolvedValue(list);
+    await renderApp();
+    await seen('Breakfast');
+    await wait(50);
+    await search('bryani');
+    // No waiting here: the result is there with the last letter.
+    expect(screen.getByText('1 cup · 288 kcal')).toBeOnTheScreen();
+    await wait(1000);
+    expect(api.searchFoods).not.toHaveBeenCalled();
+  });
+
+  it("puts the user's own foods first, and says when there is nothing (FR-1.9, FR-1.10)", async () => {
+    api.systemFoods.mockResolvedValue(list);
+    const own = { ...food, id: CUP_ID, name: "Nani's biryani", isCustom: true };
+    api.myFoods.mockResolvedValue({ foods: [own] });
+    await renderApp();
+    await seen('Breakfast');
+    await wait(50);
+    await search('biryani');
+    await seen("Nani's biryani");
+    const names = screen.getAllByText(/biryani$/).map((node) => node.props.children);
+    expect(names).toEqual(["Nani's biryani", 'Chicken biryani']);
+    await fireEvent.changeText(screen.getByLabelText('Search foods'), 'xyzfood');
+    await seen('No food found for "xyzfood".');
+  });
+
+  it('works without internet after the app was closed', async () => {
+    await save(USER, 'system', { ...list, checkedAt: Date.now() });
+    goOffline();
+    api.systemFoods.mockImplementation(offline);
+    api.myFoods.mockImplementation(offline);
+    await renderApp();
+    await seen(/You're offline/);
+    await search('biryani');
+    await seen('1 cup · 288 kcal');
+    await press('Add Chicken biryani, 1 cup');
+    await seen('Added: Chicken biryani');
+    expect(await readWaiting(USER)).toHaveLength(1);
+  });
+
+  it('asks for the list again only after a day, and keeps the old one if nothing changed', async () => {
+    await save(USER, 'system', { ...list, checkedAt: Date.now() });
+    const first = await renderApp();
+    await seen('Breakfast');
+    await wait(50);
+    expect(api.systemFoods).not.toHaveBeenCalled();
+    await first.unmount();
+
+    await save(USER, 'system', { ...list, checkedAt: Date.now() - 25 * 60 * 60 * 1000 });
+    api.systemFoods.mockResolvedValue({ version: 'v1', foods: null });
+    await renderApp();
+    await seen('Breakfast');
+    await wait(50);
+    expect(api.systemFoods.mock.calls).toEqual([['v1']]);
+    await search('biryani');
+    await seen('1 cup · 288 kcal');
+  });
+});
+
 describe('changing a food that is not sent yet', () => {
   beforeEach(async () => {
     await putWaiting(USER, waitingItem());

@@ -1,6 +1,10 @@
 // Food routes: custom foods, favourites, recent foods and admin rights (FR-1.6 to FR-1.21).
 import { beforeEach, describe, expect, it } from 'vitest';
-import { foodResponseSchema, foodsResponseSchema } from '@easyfit/shared';
+import {
+  foodResponseSchema,
+  foodsResponseSchema,
+  systemFoodsResponseSchema,
+} from '@easyfit/shared';
 import { createApp } from '../app.ts';
 import { call } from '../testing/call.ts';
 import { createFakeDeps } from '../testing/fake-deps.ts';
@@ -124,6 +128,21 @@ describe('system foods (FR-1.6)', () => {
     expect((await a('GET', '/foods/search?q=daal')).body.foods).toHaveLength(1);
     await boss('PATCH', `/admin/foods/${id}`, { ...system, isHidden: true });
     expect((await a('GET', '/foods/search?q=daal')).body.foods).toEqual([]);
+  });
+
+  it('are sent as one list, and only again after a change (P1-D-38)', async () => {
+    await a('POST', '/foods', shake); // nobody's custom food is in it
+    await boss('POST', '/admin/foods', { ...system, name: 'Hidden', isHidden: true });
+    const first = systemFoodsResponseSchema.parse((await a('GET', '/foods/system')).body);
+    expect(first.foods).toMatchObject([{ name: 'Chicken biryani', aliases: [] }]);
+
+    const known = `/foods/system?version=${encodeURIComponent(first.version)}`;
+    expect((await a('GET', known)).body).toEqual({ version: first.version, foods: null });
+    await boss('POST', '/admin/foods', { ...system, aliases: ['dal'] });
+    const second = (await a('GET', known)).body;
+    expect(second.version).not.toBe(first.version);
+    expect(second.foods).toHaveLength(2);
+    expect(second.foods[1]).toMatchObject({ name: 'Daal', aliases: ['dal'] });
   });
 
   it("do not include another user's custom food, even for an admin", async () => {

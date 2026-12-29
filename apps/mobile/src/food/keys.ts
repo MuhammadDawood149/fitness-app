@@ -5,5 +5,6 @@ export const foodKey = (id: string) => ['food', id];
 export const RECENT = ['foods', 'recent'];
 export const FAVOURITES = ['foods', 'favourites'];
 export const MINE = ['foods', 'mine'];
+export const SYSTEM = ['foods', 'system'];
 export const SEARCH = ['foods', 'search'];
 export const WAITING = ['waiting'];
