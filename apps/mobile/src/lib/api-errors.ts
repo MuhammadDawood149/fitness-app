@@ -15,6 +15,11 @@ const keyByCode: Partial<Record<ApiError['code'], TranslationKey>> = {
   DATE_TOO_FAR: 'errors.dateTooFar',
   FOOD_NOT_FOUND: 'errors.foodNotFound',
   ENTRY_NOT_FOUND: 'errors.entryNotFound',
+  GYM_ANSWERS_MISSING: 'errors.gymAnswersMissing',
+  EXERCISE_NOT_FOUND: 'errors.exerciseNotFound',
+  TEMPLATE_NOT_FOUND: 'errors.templateNotFound',
+  PLAN_NOT_FOUND: 'errors.planNotFound',
+  WORKOUT_NOT_FOUND: 'errors.workoutNotFound',
 };
 
 export function apiErrorKey(error: unknown): TranslationKey {

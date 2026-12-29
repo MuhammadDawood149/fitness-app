@@ -45,3 +45,11 @@ export function formatWeekday(isoDate: string): string {
     new Date(`${isoDate}T00:00:00Z`),
   );
 }
+
+/** 1 -> "Monday" or "Mon", 7 -> "Sunday" or "Sun", in the app's language. */
+export function weekdayName(weekday: number, length: 'long' | 'short' = 'long'): string {
+  // 1 January 2024 was a Monday.
+  return new Intl.DateTimeFormat(i18n.language, { weekday: length, timeZone: 'UTC' }).format(
+    Date.UTC(2024, 0, weekday),
+  );
+}

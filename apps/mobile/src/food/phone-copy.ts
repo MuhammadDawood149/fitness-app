@@ -1,16 +1,19 @@
-// What the food diary keeps in the phone's encrypted database (NFR-1.4, NFR-1.5):
-// - saved: copies of answers from the backend (days and food lists). Losing them is harmless.
+// What the food diary and the gym keep in the phone's encrypted database (NFR-1.4, NFR-1.5):
+// - saved: copies of answers from the backend (days, food lists, the plan and the exercises). Losing them is harmless.
 // - waiting: foods logged without internet that still have to be sent. These must not get lost.
 import { z } from 'zod';
 import {
   addDays,
   dayResponseSchema,
+  exercisesResponseSchema,
   foodSchema,
   foodsResponseSchema,
   newEntryRequestSchema,
+  planResponseSchema,
   recentFoodsResponseSchema,
   systemFoodsResponseSchema,
 } from '@easyfit/shared';
+import { EXERCISES, PLAN } from '@/gym/keys';
 import { phoneDb } from '@/lib/phone-db';
 import { FAVOURITES, MINE, RECENT, SYSTEM, dayKey } from './keys';
 
@@ -34,11 +37,19 @@ const systemListSchema = z.object({
 });
 export type SystemList = z.infer<typeof systemListSchema>;
 
+/** The active plan (null: none) and the exercise library, and when the backend sent them. */
+const savedPlanSchema = planResponseSchema.extend({ checkedAt: z.number() });
+export type SavedPlan = z.infer<typeof savedPlanSchema>;
+const exerciseListSchema = exercisesResponseSchema.extend({ checkedAt: z.number() });
+export type ExerciseList = z.infer<typeof exerciseListSchema>;
+
 const LISTS = [
   { name: 'recent', key: RECENT, schema: recentFoodsResponseSchema },
   { name: 'favourites', key: FAVOURITES, schema: foodsResponseSchema },
   { name: 'mine', key: MINE, schema: foodsResponseSchema },
   { name: 'system', key: SYSTEM, schema: systemListSchema },
+  { name: 'plan', key: PLAN, schema: savedPlanSchema },
+  { name: 'exercises', key: EXERCISES, schema: exerciseListSchema },
 ];
 
 /** The name an answer is saved under, or null if it isn't kept on the phone. */

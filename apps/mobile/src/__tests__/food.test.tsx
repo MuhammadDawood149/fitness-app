@@ -86,7 +86,7 @@ describe('Home', () => {
 
   it('jumps to any date with the calendar', async () => {
     await openHome();
-    await press(/^Today/);
+    await press(/^Today,/);
     await press('Previous month');
     const firstOfLastMonth = `${addDays(`${today.slice(0, 7)}-01`, -1).slice(0, 7)}-01`;
     await press(formatDate(firstOfLastMonth));

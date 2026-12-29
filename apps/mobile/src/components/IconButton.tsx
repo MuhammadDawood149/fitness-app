@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { colors, radius, touchSize } from '@/theme';
 
 type Props = {
-  icon: 'left' | 'right' | 'plus' | 'minus';
+  icon: 'left' | 'right' | 'up' | 'down' | 'plus' | 'minus';
   label: string;
   onPress: () => void;
   disabled?: boolean;
@@ -26,8 +26,8 @@ export function IconButton({ icon, label, onPress, disabled = false, loading = f
       ]}
     >
       {loading ? <ActivityIndicator color={colors.primary} /> : null}
-      {!loading && (icon === 'left' || icon === 'right') ? (
-        <View style={[styles.chevron, icon === 'left' ? styles.left : styles.right]} />
+      {!loading && icon !== 'plus' && icon !== 'minus' ? (
+        <View style={[styles.chevron, styles[icon]]} />
       ) : null}
       {!loading && (icon === 'plus' || icon === 'minus') ? (
         <View style={styles.cross}>
@@ -62,6 +62,18 @@ const styles = StyleSheet.create({
     borderRightWidth: 2.5,
     borderTopWidth: 2.5,
     marginRight: 4,
+    transform: [{ rotate: '45deg' }],
+  },
+  up: {
+    borderLeftWidth: 2.5,
+    borderTopWidth: 2.5,
+    marginTop: 4,
+    transform: [{ rotate: '45deg' }],
+  },
+  down: {
+    borderRightWidth: 2.5,
+    borderBottomWidth: 2.5,
+    marginBottom: 4,
     transform: [{ rotate: '45deg' }],
   },
   cross: { width: 16, height: 16, justifyContent: 'center' },

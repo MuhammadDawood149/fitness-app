@@ -9,24 +9,33 @@ import {
   doneResponseSchema,
   entriesResponseSchema,
   entryResponseSchema,
+  exerciseResponseSchema,
+  exercisesResponseSchema,
   foodResponseSchema,
   foodsResponseSchema,
   gymResponseSchema,
   meResponseSchema,
   onboardingStepResponseSchema,
+  planResponseSchema,
   recentFoodsResponseSchema,
+  suggestionResponseSchema,
   systemFoodsResponseSchema,
   targetResponseSchema,
   targetsPreviewResponseSchema,
+  templateResponseSchema,
+  templatesResponseSchema,
 } from '@easyfit/shared';
 import type {
   ApiErrorCode,
   CopyMealRequest,
+  CustomExerciseRequest,
   CustomFoodRequest,
   EntryPatchRequest,
   GymPreferencesRequest,
   NewEntryRequest,
+  NewPlanRequest,
   OnboardingStepRequest,
+  PlanRequest,
   ProfilePatchRequest,
   TargetsPreviewRequest,
 } from '@easyfit/shared';
@@ -216,4 +225,19 @@ export const api = {
       ...body,
       today: localToday(),
     }),
+
+  // ---- Gym (Phase 2 SRS section 4) ----
+
+  /** The whole library, with the user's own exercises. */
+  exercises: () => request('GET', '/exercises', exercisesResponseSchema),
+  createExercise: (body: CustomExerciseRequest) =>
+    request('POST', '/exercises', exerciseResponseSchema, body),
+  templates: () => request('GET', '/templates', templatesResponseSchema),
+  template: (id: string) => request('GET', `/templates/${id}`, templateResponseSchema),
+  planSuggestion: () => request('GET', '/plans/suggestion', suggestionResponseSchema),
+  /** `plan` is null if there is none yet. */
+  activePlan: () => request('GET', '/plans/active', planResponseSchema),
+  createPlan: (body: NewPlanRequest) => request('POST', '/plans', planResponseSchema, body),
+  savePlan: (id: string, body: PlanRequest) =>
+    request('PATCH', `/plans/${id}`, planResponseSchema, body),
 };

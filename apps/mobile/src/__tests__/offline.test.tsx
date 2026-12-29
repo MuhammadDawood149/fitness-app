@@ -72,7 +72,8 @@ describe('reading', () => {
     // The 7 days before today are fetched once.
     await waitFor(() => expect(api.day).toHaveBeenCalledTimes(8));
     await wait(50);
-    expect(await readSaved(USER, today)).toHaveLength(8);
+    const days = (await readSaved(USER, today)).filter(({ queryKey }) => queryKey[0] === 'day');
+    expect(days).toHaveLength(8);
     await online.unmount();
 
     goOffline();

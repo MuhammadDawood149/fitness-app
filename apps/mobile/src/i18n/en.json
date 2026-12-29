@@ -96,7 +96,12 @@
     "customMustBeReplaced": "Your own target would be outside the safe range after this change, so it has to be replaced.",
     "dateTooFar": "You can log food up to tomorrow, not later.",
     "foodNotFound": "This food isn't there any more.",
-    "entryNotFound": "This entry isn't there any more."
+    "entryNotFound": "This entry isn't there any more.",
+    "gymAnswersMissing": "Please answer the training questions first.",
+    "exerciseNotFound": "This exercise isn't there any more.",
+    "templateNotFound": "This plan isn't there any more. Please choose another one.",
+    "planNotFound": "This plan was changed on another phone. Please open it again.",
+    "workoutNotFound": "This workout isn't there any more."
   },
   "onboarding": {
     "progress": "Step {{step}} of {{total}}",
@@ -378,5 +383,141 @@
     "waiting": "Waiting for internet",
     "refused": "{{name}} ({{day}}) couldn't be saved. The food may have been deleted. Please add it again.",
     "dismiss": "OK"
+  },
+  "tabs": {
+    "home": "Home",
+    "gym": "Gym"
+  },
+  "gym": {
+    "title": "Gym",
+    "library": "All exercises",
+    "restDay": "Rest day",
+    "anyDay": "Any day",
+    "unknownExercise": "Exercise",
+    "noExercises": "No exercises yet",
+    "exerciseCount_one": "{{count}} exercise",
+    "exerciseCount_other": "{{count}} exercises",
+    "range": "{{min}}–{{max}}",
+    "setsReps": "{{sets}} × {{range}} reps",
+    "setsSeconds": "{{sets}} × {{range}} seconds",
+    "seconds": "{{seconds}} s",
+    "rest": "rest {{seconds}} s",
+    "weekdayOf": "Weekday for {{name}}",
+    "todayIs": "Today: {{workout}}",
+    "limits": "Keep in mind: {{note}}",
+    "edit": "Edit plan",
+    "change": "Choose another plan",
+    "today": {
+      "title": "Today's workout",
+      "none": "Choose a workout plan",
+      "noneHint": "Pick one that fits your week."
+    },
+    "start": {
+      "title": "Start training",
+      "body": "Answer a few questions, and EasyFit finds a workout plan that fits you.",
+      "button": "Start training"
+    },
+    "noPlan": {
+      "title": "Choose your plan",
+      "body": "A plan says which exercises to do on which day. You can change everything later.",
+      "button": "Choose a plan"
+    },
+    "levels": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate and up"
+    },
+    "choose": {
+      "title": "Choose a plan",
+      "suggested": "Suggested for you",
+      "reason": "Because you chose {{days}} days a week, {{experience}}, {{equipment}}.",
+      "fewerDays": "Starting with {{days}} days gives your body time to recover. You can add a day later.",
+      "all": "All plans",
+      "line": "{{days}} days a week · {{level}}",
+      "none": "There is no plan for this many days with this equipment. The closest one has {{days}} days."
+    },
+    "preview": {
+      "weekdays": "These weekdays leave time to rest. Tap another one to change it.",
+      "replaces": "This takes the place of your current plan. Your past workouts stay.",
+      "use": "Use this plan"
+    },
+    "editor": {
+      "planName": "Plan name",
+      "nameError": "Enter a name.",
+      "openDay": "Edit {{name}}",
+      "dayTitle": "Edit day",
+      "dayName": "Day name",
+      "weekday": "Weekday",
+      "exercises": "Exercises",
+      "addDay": "Add a day",
+      "newDay": "Day {{number}}",
+      "addExercise": "Add an exercise",
+      "sets": "Sets",
+      "repsFrom": "Reps from",
+      "repsTo": "Reps to",
+      "secondsFrom": "Seconds from",
+      "secondsTo": "Seconds to",
+      "rest": "Rest",
+      "less": "{{label}}: less",
+      "more": "{{label}}: more",
+      "value": "{{label}}: {{value}}",
+      "up": "Move {{name}} up",
+      "down": "Move {{name}} down",
+      "remove": "Remove {{name}}",
+      "removeShort": "Remove",
+      "swap": "Swap",
+      "swapName": "Swap {{name}}",
+      "save": "Save plan",
+      "leaveQuestion": "Your changes aren't saved yet. Leave without saving?",
+      "leave": "Leave without saving",
+      "stay": "Keep editing"
+    },
+    "exercises": {
+      "search": "Search exercises",
+      "muscle": "Main muscle",
+      "all": "All",
+      "nothing": "No exercise found. Try fewer filters, or create your own.",
+      "about": "About {{name}}",
+      "mainMuscle": "Main muscle: {{muscle}}",
+      "otherMuscles": "Also works: {{muscles}}",
+      "howTo": "How to do it",
+      "step": "{{number}}. {{step}}"
+    },
+    "muscles": {
+      "chest": "Chest",
+      "back": "Back",
+      "shoulders": "Shoulders",
+      "biceps": "Biceps",
+      "triceps": "Triceps",
+      "forearms": "Forearms",
+      "core": "Core",
+      "quads": "Front thighs",
+      "hamstrings": "Back thighs",
+      "glutes": "Glutes",
+      "calves": "Calves"
+    },
+    "custom": {
+      "title": "Create your own exercise",
+      "name": "Name",
+      "muscle": "Main muscle",
+      "needs": "What do you need for it?",
+      "need": {
+        "bodyweight": "Nothing",
+        "home_dumbbells": "Dumbbells",
+        "full_gym": "A gym"
+      },
+      "type": "What do you count?",
+      "types": {
+        "weight_reps": "Weight and reps",
+        "bodyweight_reps": "Reps only",
+        "timed": "Seconds"
+      },
+      "load": "What kind of weight?",
+      "loads": {
+        "dumbbell": "Dumbbells",
+        "barbell": "Barbell",
+        "machine": "Machine or cable"
+      },
+      "save": "Save exercise"
+    }
   }
 }

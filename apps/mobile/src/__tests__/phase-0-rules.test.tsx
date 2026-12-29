@@ -41,6 +41,9 @@ describe('every input has a label (NFR-0.9)', () => {
     ['/add-food', 'done'],
     ['/food?foodId=biryani', 'done'],
     ['/custom-food', 'done'],
+    ['/exercises', 'done'],
+    ['/custom-exercise', 'done'],
+    ['/start-training', 'done'],
   ];
 
   it.each(screens)('%s', async (path, state) => {
