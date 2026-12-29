@@ -10,6 +10,7 @@ import {
   entriesResponseSchema,
   entryResponseSchema,
   exerciseResponseSchema,
+  exerciseHistoryResponseSchema,
   exercisesResponseSchema,
   foodResponseSchema,
   foodsResponseSchema,
@@ -25,6 +26,7 @@ import {
   targetsPreviewResponseSchema,
   templateResponseSchema,
   templatesResponseSchema,
+  workoutDetailResponseSchema,
   workoutResponseSchema,
   workoutsResponseSchema,
 } from '@easyfit/shared';
@@ -248,6 +250,10 @@ export const api = {
   /** The whole workout; sending it again changes it (P2-D-30). */
   saveWorkout: ({ id, ...body }: Workout) =>
     request('PUT', `/sessions/${id}`, workoutResponseSchema, { ...body, today: localToday() }),
+  workout: (id: string) => request('GET', `/sessions/${id}`, workoutDetailResponseSchema),
+  deleteWorkout: (id: string) => request('DELETE', `/sessions/${id}`, doneResponseSchema),
+  exerciseHistory: (id: string) =>
+    request('GET', `/exercises/${id}/history`, exerciseHistoryResponseSchema),
   workouts: (from: string, to: string) =>
     request('GET', `/sessions?from=${from}&to=${to}`, workoutsResponseSchema),
 };

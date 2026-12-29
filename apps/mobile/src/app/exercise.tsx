@@ -1,8 +1,9 @@
-// One exercise: its muscles and how to do it (FR-2.1).
+// One exercise: its muscles and how to do it (FR-2.1), and its history (FR-2.24).
 import { StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { TitledScreen } from '@/food/TitledScreen';
+import { ExerciseHistory } from '@/gym/ExerciseHistory';
 import { Loading } from '@/gym/Loading';
 import { useExercises } from '@/gym/queries';
 import { colors, fontSize, spacing } from '@/theme';
@@ -43,6 +44,7 @@ export default function ExerciseDetail() {
               ))}
             </View>
           ) : null}
+          <ExerciseHistory exerciseId={exercise.id} />
         </>
       ) : null}
     </TitledScreen>

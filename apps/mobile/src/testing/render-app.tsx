@@ -23,6 +23,9 @@ import EditDay from '@/app/edit-day';
 import Exercises from '@/app/exercises';
 import ExerciseDetail from '@/app/exercise';
 import CustomExercise from '@/app/custom-exercise';
+import EditWorkout from '@/app/edit-workout';
+import PastWorkout from '@/app/past-workout';
+import WorkoutHistory from '@/app/workout-history';
 import WorkoutScreen from '@/app/workout';
 import WorkoutSummary from '@/app/workout-summary';
 import OnboardingLayout from '@/app/onboarding/_layout';
@@ -72,6 +75,9 @@ export function renderApp(initialUrl = '/') {
       'custom-exercise': CustomExercise,
       workout: WorkoutScreen,
       'workout-summary': WorkoutSummary,
+      'workout-history': WorkoutHistory,
+      'past-workout': PastWorkout,
+      'edit-workout': EditWorkout,
       'onboarding/_layout': OnboardingLayout,
       'onboarding/about-you': AboutYou,
       'onboarding/under-16': UnderSixteen,
