@@ -5,6 +5,7 @@ export * from './dates.ts';
 export * from './enums.ts';
 export * from './food.ts';
 export * from './gym.ts';
+export * from './gym-api.ts';
 export * from './nutrition.ts';
 export * from './requests.ts';
 export * from './responses.ts';

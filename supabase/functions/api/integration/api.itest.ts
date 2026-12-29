@@ -93,6 +93,9 @@ async function rowsOwnedBy(userId: string) {
       foods: number;
       entries: number;
       favourites: number;
+      exercises: number;
+      plans: number;
+      workouts: number;
     }[]
   >`
     select
@@ -103,7 +106,10 @@ async function rowsOwnedBy(userId: string) {
       (select count(*)::int from public.gym_preferences where user_id = ${userId}) as gym,
       (select count(*)::int from public.foods where owner_id = ${userId}) as foods,
       (select count(*)::int from public.log_entries where user_id = ${userId}) as entries,
-      (select count(*)::int from public.favourite_foods where user_id = ${userId}) as favourites`;
+      (select count(*)::int from public.favourite_foods where user_id = ${userId}) as favourites,
+      (select count(*)::int from public.exercises where owner_id = ${userId}) as exercises,
+      (select count(*)::int from public.plans where user_id = ${userId}) as plans,
+      (select count(*)::int from public.workout_sessions where user_id = ${userId}) as workouts`;
   if (!counts) throw new Error('The count query returned no row');
   return counts;
 }
@@ -442,6 +448,148 @@ describe('API tests on a real Supabase stack', () => {
     expect(found.body.foods).toEqual([added.body.food]);
   });
 
+  // ---- Phase 2: gym -------------------------------------------------------------------------
+
+  const workoutId = crypto.randomUUID();
+  let planDay: { id: string; name: string; exercises: { exerciseId: string }[] };
+
+  it('Phase 2 T2-1 to T2-3: every suggestion has a real template', async () => {
+    for (const daysPerWeek of [2, 3, 4, 5, 6])
+      for (const experience of ['beginner', 'advanced'])
+        for (const equipment of ['full_gym', 'home_dumbbells', 'bodyweight']) {
+          await sql`insert into public.gym_preferences
+            (user_id, trains, days_per_week, experience, equipment, plan_choice)
+            values (${a.id}, true, ${daysPerWeek}, ${experience}, ${equipment}, 'suggest')
+            on conflict (user_id) do update set trains = true, days_per_week = excluded.days_per_week,
+              experience = excluded.experience, equipment = excluded.equipment`;
+          const res = await api('GET', '/plans/suggestion', { token: a.token });
+          expect(res.status, JSON.stringify(res.body)).toBe(200);
+          expect(res.body.template).toMatchObject({ equipment });
+          expect(res.body.fewerDays).toBe(res.body.template.daysPerWeek < daysPerWeek);
+        }
+  });
+
+  it('Phase 2: picks a template, changes the plan, and adds an exercise', async () => {
+    const query = '/templates?days=3&equipment=full_gym';
+    const { templates } = (await api('GET', query, { token: a.token })).body;
+    expect(templates).toHaveLength(4);
+    const template = templates.find((t: { split: string }) => t.split === 'full_body');
+    const detail = await api('GET', `/templates/${template.id}`, { token: a.token });
+
+    const created = await api('POST', '/plans', {
+      token: a.token,
+      body: { templateId: template.id, weekdays: [1, 3, 5] },
+    });
+    expect(created.status, JSON.stringify(created.body)).toBe(200);
+    const { plan } = created.body;
+    expect(plan.days).toMatchObject(
+      detail.body.template.days.map((day: object, i: number) => ({ ...day, weekday: 1 + 2 * i })),
+    );
+
+    const mine = await api('POST', '/exercises', {
+      token: a.token,
+      body: {
+        name: 'Zzmy lift',
+        primaryMuscle: 'back',
+        equipmentLevels: ['full_gym', 'home_dumbbells'],
+        type: 'weight_reps',
+        loadType: 'dumbbell',
+      },
+    });
+    expect(mine.status, JSON.stringify(mine.body)).toBe(200);
+    const library = await api('GET', '/exercises', { token: a.token });
+    expect(library.body.exercises.length).toBeGreaterThan(80);
+    expect(library.body.exercises).toContainEqual(mine.body.exercise);
+
+    const [first, second] = plan.days;
+    const added = {
+      exerciseId: mine.body.exercise.id,
+      sets: 3,
+      repMin: 8,
+      repMax: 12,
+      restSeconds: 60,
+    };
+    const days = [
+      { ...second, weekday: 1 },
+      { ...first, weekday: 3, name: 'Mine', exercises: [added, ...first.exercises] },
+    ];
+    const changed = await api('PATCH', `/plans/${plan.id}`, {
+      token: a.token,
+      body: { name: 'My plan', days },
+    });
+    expect(changed.status, JSON.stringify(changed.body)).toBe(200);
+    expect(changed.body.plan).toEqual({ id: plan.id, name: 'My plan', days });
+    expect((await api('GET', '/plans/active', { token: a.token })).body).toEqual(changed.body);
+    planDay = changed.body.plan.days[1];
+  });
+
+  it('Phase 2 T2-7, T2-11: a workout is saved once, and gives the numbers for records', async () => {
+    const exerciseId = planDay.exercises[0]?.exerciseId;
+    const at = (minute: number) => new Date(Date.now() + minute * 60_000).toISOString();
+    const set = (setNumber: number, weightKg: number, reps: number) => {
+      const id = crypto.randomUUID();
+      return { id, exerciseId, setNumber, weightKg, reps, seconds: null, completedAt: at(-50) };
+    };
+    const body = {
+      today,
+      planDayId: planDay.id,
+      name: planDay.name,
+      date: today,
+      startedAt: at(-60),
+      finishedAt: at(-10),
+      note: 'Good',
+      feel: 4,
+      sets: [set(1, 60, 4), set(2, 45.359, 15), set(3, 45.359, 12)],
+    };
+    const first = await api('PUT', `/sessions/${workoutId}`, { token: a.token, body });
+    expect(first.status, JSON.stringify(first.body)).toBe(200);
+    expect(first.body.workout.sets).toMatchObject(
+      body.sets.map(({ id, weightKg, reps }) => ({ id, weightKg, reps })),
+    );
+    const again = await api('PUT', `/sessions/${workoutId}`, { token: a.token, body });
+    expect(again.body).toEqual(first.body);
+    const list = await api('GET', `/sessions?from=${today}&to=${today}`, { token: a.token });
+    expect(list.body).toEqual({ workouts: [first.body.workout] });
+
+    const { progress } = (await api('GET', '/exercises/progress', { token: a.token })).body;
+    expect(progress).toEqual([
+      {
+        exerciseId,
+        lastDate: today,
+        last: body.sets.map(({ weightKg, reps }) => ({ weightKg, reps, seconds: null })),
+        secondLast: [],
+        bests: { oneRepMaxKg: 68, heaviestKg: 60, repsAt: { '60': 4, '45.359': 15 } },
+      },
+    ]);
+
+    // A second workout, for a day that is no longer in the plan.
+    const id = crypto.randomUUID();
+    const next = { ...body, planDayId: crypto.randomUUID(), startedAt: at(-5), finishedAt: at(0) };
+    const second = await api('PUT', `/sessions/${id}`, {
+      token: a.token,
+      body: { ...next, sets: [set(1, 60, 5)] },
+    });
+    expect(second.status, JSON.stringify(second.body)).toBe(200);
+    expect(second.body.workout.planDayId).toBeNull();
+    const detail = await api('GET', `/sessions/${id}`, { token: a.token });
+    expect(detail.body.progressBefore).toEqual(progress);
+
+    const history = await api('GET', `/exercises/${exerciseId}/history`, { token: a.token });
+    expect(history.body.workouts.map((w: { sessionId: string }) => w.sessionId)).toEqual([
+      id,
+      workoutId,
+    ]);
+  });
+
+  it("Phase 2 T2-12: user B can't reach user A's plan and workouts", async () => {
+    expect((await api('GET', `/sessions/${workoutId}`, { token: b.token })).status).toBe(404);
+    expect((await api('DELETE', `/sessions/${workoutId}`, { token: b.token })).status).toBe(404);
+    expect((await api('GET', '/plans/active', { token: b.token })).body).toEqual({ plan: null });
+    expect((await api('GET', '/exercises/progress', { token: b.token })).body.progress).toEqual([]);
+    for (const table of ['plans', 'plan_days', 'workout_sessions', 'session_sets'])
+      expect((await b.db.from(table).select('*')).data, table).toEqual([]);
+  });
+
   it('T-4: an under-15 date stops at Step 1 with nothing saved, and "OK" deletes the sign-in', async () => {
     const c = await newUser('c');
     const young = `${year - 15}-01-01`;
@@ -469,6 +617,9 @@ describe('API tests on a real Supabase stack', () => {
       gym: 1,
       foods: 1,
       favourites: 1,
+      exercises: 1,
+      plans: 1,
+      workouts: 2,
     });
     expect((await rowsOwnedBy(a.id)).entries).toBeGreaterThan(0);
 
@@ -484,6 +635,9 @@ describe('API tests on a real Supabase stack', () => {
       foods: 0,
       entries: 0,
       favourites: 0,
+      exercises: 0,
+      plans: 0,
+      workouts: 0,
     });
     expect((await api('GET', `/me?today=${today}`, { token: a.token })).status).toBe(401);
 

@@ -40,3 +40,12 @@ file wins. P2-D-1 to P2-D-11 were made earlier and are in
 - P2-D-27 (section 3.1): In the intermediate versions, main lifts have 4 sets and smaller exercises 3, and some days have one or two more exercises. Beginners get easier versions of some exercises, such as the leg press instead of the barbell squat.
 - P2-D-28 (section 3.1): Timed exercises in templates are 3 × 20–40 seconds.
 - P2-D-29 (FR-2.3): Where both sides are trained one after the other, the user logs the reps of one side. The how-to steps say so.
+
+## API
+
+- P2-D-30 (NFR-2.2, NFR-2.3, NFR-2.10, section 4): A workout is sent as a whole with `PUT /sessions/:id`, instead of one request to start it, one for each set and one to finish it. One request per set would be around 340,000 a month for 1,000 users, and the free plan has 500,000 for everything. "Saved as soon as it is confirmed" (FR-2.19) means saved in the phone's encrypted database. Sending a workout again changes it, so this route also edits past workouts. If a phone breaks during a workout, that workout can be lost.
+- P2-D-31 (FR-2.2): `GET /exercises` sends the whole library. The phone keeps it and searches and filters it itself, like the food list (P1-D-38).
+- P2-D-32 (FR-2.13, FR-2.22): `GET /exercises/progress` was added. It sends the last two times and the bests of every exercise, so hints and records work without internet. Only finished workouts count.
+- P2-D-33 (FR-2.18): `GET /sessions/:id` also sends the numbers from before that workout. The summary and records are worked out from them by the shared rules, not sent by the backend.
+- P2-D-34 (FR-2.11): `GET /days/:date` stays as it is. Home shows today's workout from the plan that is on the phone, which needs no extra request and works offline.
+- P2-D-35 (FR-2.8): `PATCH /plans/:id` takes the whole plan as it should be, not single changes. Only the active plan can be changed.

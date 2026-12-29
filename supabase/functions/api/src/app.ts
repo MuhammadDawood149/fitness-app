@@ -8,6 +8,7 @@ import { ApiFailure } from './errors.ts';
 import { accountRoutes } from './routes/account.ts';
 import { entryRoutes } from './routes/entries.ts';
 import { foodRoutes } from './routes/foods.ts';
+import { gymRoutes } from './routes/gym.ts';
 import { meRoutes } from './routes/me.ts';
 import { onboardingRoutes } from './routes/onboarding.ts';
 import { profileRoutes } from './routes/profile.ts';
@@ -42,6 +43,7 @@ export function createApp(deps: AppDeps) {
   accountRoutes(app);
   foodRoutes(app);
   entryRoutes(app);
+  gymRoutes(app);
 
   // Unknown routes and crashes still answer in the one error shape (SRS section 6).
   app.notFound((c) =>

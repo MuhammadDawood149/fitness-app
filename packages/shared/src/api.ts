@@ -17,7 +17,9 @@ export type HealthResponse = z.infer<typeof healthResponseSchema>;
  *   (`limitKcal` is the number to show, FR-0.16).
  * - DATE_TOO_FAR: 422, a day after tomorrow can't be logged (FR-1.30).
  * - FORBIDDEN: 403, only admins may do this (FR-1.6).
- * - FOOD_NOT_FOUND, ENTRY_NOT_FOUND, NOT_FOUND: 404. INTERNAL: 500.
+ * - GYM_ANSWERS_MISSING: 409, a plan can't be suggested before the gym questions (FR-2.6).
+ * - FOOD_NOT_FOUND, ENTRY_NOT_FOUND, EXERCISE_NOT_FOUND, TEMPLATE_NOT_FOUND, PLAN_NOT_FOUND,
+ *   WORKOUT_NOT_FOUND, NOT_FOUND: 404. INTERNAL: 500.
  */
 export const apiErrorCodes = [
   'VALIDATION',
@@ -37,6 +39,11 @@ export const apiErrorCodes = [
   'FORBIDDEN',
   'FOOD_NOT_FOUND',
   'ENTRY_NOT_FOUND',
+  'GYM_ANSWERS_MISSING',
+  'EXERCISE_NOT_FOUND',
+  'TEMPLATE_NOT_FOUND',
+  'PLAN_NOT_FOUND',
+  'WORKOUT_NOT_FOUND',
   'NOT_FOUND',
   'INTERNAL',
 ] as const;

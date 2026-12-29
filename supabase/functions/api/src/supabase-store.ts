@@ -16,6 +16,7 @@ import type {
   WeightRow,
 } from './deps.ts';
 import { supabaseFoodStore } from './food/supabase-food-store.ts';
+import { supabaseGymStore } from './gym/supabase-gym-store.ts';
 
 export interface SupabaseConfig {
   url: string;
@@ -114,6 +115,7 @@ function targetFromDb(row: TargetDb): TargetRow {
 export function supabaseStore(db: SupabaseClient, userId: string): Store {
   return {
     ...supabaseFoodStore(db, userId),
+    ...supabaseGymStore(db, userId),
 
     async getProfile() {
       const row = check(
