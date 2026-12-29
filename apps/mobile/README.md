@@ -23,6 +23,9 @@ The EasyFit Android app (React Native, Expo SDK 58, Expo Router, i18next).
 Email sign-up, sign-in and password reset all work in Expo Go. Google sign-in needs the EasyFit
 development build instead (D-18); until then its button explains that.
 
+Offline use (saved days and foods waiting to be sent) needs a build too, because Expo Go can't encrypt
+the database on the phone (P1-D-20). Without it, the app works with internet only.
+
 Supabase's free email service sends only a few emails per hour (D-17), so test sign-ups sparingly.
 
 ## Run it with Google sign-in (development build)
@@ -51,6 +54,7 @@ It replaces the development build on the phone, because both are the same app to
 | `src/app`        | Screens. Each file is a route (Expo Router); only screens belong here. |
 | `src/auth`       | Sign-in state (`AuthProvider`) and Google sign-in                      |
 | `src/components` | Shared pieces: button, text field, checkbox, message box, screen frame |
+| `src/food`       | The food diary: its parts, data and offline use                        |
 | `src/lib`        | Supabase client, secure session storage, error messages, checks        |
 | `src/i18n`       | Translations. All screen text comes from `en.json` (FR-0.25, NFR-0.8)  |
 | `src/__tests__`  | Jest tests, which run the real screens with a fake Supabase            |

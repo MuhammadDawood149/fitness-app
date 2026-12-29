@@ -372,5 +372,11 @@
       "save": "Copy these foods",
       "empty": "There is no food in this meal on that day."
     }
+  },
+  "offline": {
+    "note": "You're offline. This is what's saved on your phone.",
+    "waiting": "Waiting for internet",
+    "refused": "{{name}} ({{day}}) couldn't be saved. The food may have been deleted. Please add it again.",
+    "dismiss": "OK"
   }
 }

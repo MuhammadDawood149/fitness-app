@@ -12,9 +12,11 @@ import { DateBar } from '@/food/DateBar';
 import { DaySummary } from '@/food/DaySummary';
 import { LoadProblem } from '@/food/LoadProblem';
 import { MealCard } from '@/food/MealCard';
-import { useDay, useRestoreEntry } from '@/food/queries';
+import { useWaiting } from '@/food/offline';
+import { useDay, useDismissRefused, useRestoreEntry } from '@/food/queries';
 import { apiErrorKey } from '@/lib/api-errors';
 import { useToday } from '@/lib/dates';
+import { formatDay } from '@/lib/format';
 import { useMe } from '@/lib/queries';
 import { colors, fontSize, spacing } from '@/theme';
 
@@ -29,6 +31,10 @@ export default function Home() {
   const [chosen, setChosen] = useState<string | null>(null);
   const date = chosen ?? today;
   const day = useDay(date);
+  const waiting = useWaiting() ?? [];
+  const waitingIds = new Set(waiting.map((item) => item.body.id));
+  const refused = waiting.filter((item) => item.refused);
+  const dismiss = useDismissRefused();
 
   // The edit screen passes the entry it just deleted, for Undo.
   const { removedId, removedName } = useLocalSearchParams<{
@@ -103,6 +109,20 @@ export default function Home() {
         </DaySummary>
       ) : null}
 
+      {day.offline && day.data ? <Text style={styles.offline}>{t('offline.note')}</Text> : null}
+      {refused.map(({ body, food }) => (
+        <View key={body.id} style={styles.refused}>
+          <Notice
+            kind="error"
+            message={t('offline.refused', { name: food.name, day: formatDay(body.date) })}
+          />
+          <Button
+            label={t('offline.dismiss')}
+            variant="secondary"
+            onPress={() => dismiss.mutate(body.id)}
+          />
+        </View>
+      ))}
       {restore.isError ? <Notice kind="error" message={t(apiErrorKey(restore.error))} /> : null}
       {day.isError && !day.data ? <LoadProblem query={day} /> : null}
       {day.isPending ? (
@@ -112,6 +132,7 @@ export default function Home() {
         <MealCard
           key={meal.meal}
           meal={meal}
+          waiting={waitingIds}
           onAdd={() => router.push({ pathname: '/add-food', params: { date, meal: meal.meal } })}
           onCopy={() => router.push({ pathname: '/copy-meal', params: { date, meal: meal.meal } })}
           onOpen={(entry) =>
@@ -126,5 +147,7 @@ export default function Home() {
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   greeting: { flex: 1, fontSize: fontSize.title, fontWeight: '700', color: colors.text },
+  offline: { fontSize: fontSize.small, color: colors.text, textAlign: 'center' },
+  refused: { gap: spacing.sm },
   note: { fontSize: fontSize.small, color: colors.textMuted, textAlign: 'center' },
 });

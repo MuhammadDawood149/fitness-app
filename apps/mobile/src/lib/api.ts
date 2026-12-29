@@ -29,6 +29,7 @@ import type {
   ProfilePatchRequest,
   TargetsPreviewRequest,
 } from '@easyfit/shared';
+import { isAuthRetryableFetchError } from '@supabase/supabase-js';
 import type { ZodType } from 'zod';
 import { config } from './config';
 import { localToday } from './dates';
@@ -48,16 +49,54 @@ export class ApiError extends Error {
   }
 }
 
+/** Weak signal can keep a request waiting for minutes; after this long it counts as offline. */
+const TIMEOUT_MS = 15 * 1000;
+/** Shorter, because the food then goes on the waiting list (NFR-1.5). */
+const ADD_ENTRY_TIMEOUT_MS = 6 * 1000;
+
+const unreachable = () => new ApiError(0, 'NETWORK', 'The backend could not be reached.');
+
 type Method = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 
-async function request<T>(method: Method, path: string, schema: ZodType<T>, body?: unknown) {
-  const { data } = await supabase.auth.getSession();
+async function request<T>(
+  method: Method,
+  path: string,
+  schema: ZodType<T>,
+  body?: unknown,
+  timeoutMs = TIMEOUT_MS,
+): Promise<T> {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const tooLate = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(unreachable());
+    }, timeoutMs);
+  });
+  try {
+    return await Promise.race([send(method, path, schema, body, controller.signal), tooLate]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function send<T>(
+  method: Method,
+  path: string,
+  schema: ZodType<T>,
+  body: unknown,
+  signal: AbortSignal,
+): Promise<T> {
+  const { data, error } = await supabase.auth.getSession();
+  // The sign-in had to be refreshed first, and that couldn't reach the internet.
+  if (!data.session && isAuthRetryableFetchError(error)) throw unreachable();
   const token = data.session?.access_token ?? '';
 
   let response: Response;
   try {
     response = await fetch(`${config.apiUrl}${path}`, {
       method,
+      signal,
       headers: {
         Authorization: `Bearer ${token}`,
         ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
@@ -65,7 +104,7 @@ async function request<T>(method: Method, path: string, schema: ZodType<T>, body
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError(0, 'NETWORK', 'The backend could not be reached.');
+    throw unreachable();
   }
 
   const json: unknown = await response.json().catch(() => null);
@@ -152,7 +191,13 @@ export const api = {
     request(on ? 'PUT' : 'DELETE', `/favourites/${id}`, doneResponseSchema),
 
   addEntry: (body: WithoutToday<NewEntryRequest>) =>
-    request('POST', '/entries', entryResponseSchema, { ...body, today: localToday() }),
+    request(
+      'POST',
+      '/entries',
+      entryResponseSchema,
+      { ...body, today: localToday() },
+      ADD_ENTRY_TIMEOUT_MS,
+    ),
   updateEntry: (id: string, body: EntryPatchRequest) =>
     request('PATCH', `/entries/${id}`, entryResponseSchema, body),
   deleteEntry: (id: string) => request('DELETE', `/entries/${id}`, doneResponseSchema),

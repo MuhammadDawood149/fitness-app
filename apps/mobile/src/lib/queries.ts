@@ -3,14 +3,20 @@ import { useEffect } from 'react';
 import { QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { MeResponse } from '@easyfit/shared';
 import { useAuth } from '@/auth/AuthProvider';
+import { FAVOURITES, MINE, RECENT, WAITING } from '@/food/keys';
 import { api } from './api';
 import { forgetSavedMe, readSavedMe, saveMe } from './saved-me';
 
 export function createQueryClient() {
   // No automatic retries: a failed load shows a "Try again" button instead (D-43).
-  return new QueryClient({
+  const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
+  // The food diary stays in memory while the app is open: without internet it can't be loaded
+  // again (NFR-1.4). Search results are still forgotten after a while.
+  for (const queryKey of [['day'], RECENT, FAVOURITES, MINE, WAITING])
+    client.setQueryDefaults(queryKey, { gcTime: Infinity });
+  return client;
 }
 
 /** The cache key for the signed-in user's /me, so two accounts on one phone never mix. */

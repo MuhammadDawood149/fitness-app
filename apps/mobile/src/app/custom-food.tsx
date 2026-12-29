@@ -35,7 +35,7 @@ export default function CustomFood() {
 
   return (
     <TitledScreen title={t(foodId ? 'food.custom.editTitle' : 'food.custom.title')}>
-      {foodId && food.isError ? <LoadProblem query={food} /> : null}
+      {foodId && food.isError && !food.data ? <LoadProblem query={food} /> : null}
       {foodId && food.isPending ? (
         <ActivityIndicator color={colors.primary} accessibilityLabel={t('app.loading')} />
       ) : null}
