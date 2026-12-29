@@ -1,0 +1,524 @@
+# The exercise library of EasyFit (FR-2.1). build.mjs turns this file into a migration.
+#
+#   Name | main muscle | other muscles | equipment | load | joints it loads
+#     3 to 5 how-to steps, each on its own line that starts with two spaces
+#
+# Equipment is the least a user needs: none (no equipment at all), dumbbells, or gym. An exercise
+# that needs nothing can also be done at home with dumbbells and in a gym.
+# Load: barbell, machine (also cables), dumbbell, bodyweight, or timed (a hold, logged in seconds).
+# The texts are the team's own. Someone who knows training must read them before launch (NFR-2.7).
+
+## Chest
+Barbell bench press | chest | triceps, shoulders | gym | barbell | shoulder, elbow, wrist
+  Lie on the bench with your eyes under the bar and your feet flat on the floor.
+  Hold the bar a little wider than your shoulders and lift it over your chest.
+  Lower it slowly to the middle of your chest, elbows at about 45 degrees to your body.
+  Push it back up until your arms are straight.
+  Use the safety bars, or ask someone to stand by for heavy sets.
+Incline barbell bench press | chest | shoulders, triceps | gym | barbell | shoulder, elbow, wrist
+  Set the bench to a low slope, about 30 degrees.
+  Hold the bar a little wider than your shoulders and lift it over your upper chest.
+  Lower it slowly to your upper chest.
+  Push it back up until your arms are straight.
+Dumbbell bench press | chest | triceps, shoulders | gym | dumbbell | shoulder, elbow, wrist
+  Lie on a flat bench with a dumbbell in each hand at chest height.
+  Push both dumbbells up until your arms are straight.
+  Lower them slowly until your elbows are just below the bench.
+Incline dumbbell press | chest | shoulders, triceps | gym | dumbbell | shoulder, elbow, wrist
+  Set the bench to a low slope, about 30 degrees.
+  Hold a dumbbell in each hand next to your upper chest.
+  Push them up until your arms are straight, then lower them slowly.
+Machine chest press | chest | triceps, shoulders | gym | machine | shoulder, elbow
+  Set the seat so the handles are at the height of your mid-chest.
+  Keep your back against the pad and push the handles forward.
+  Stop just before your elbows lock, then come back slowly.
+Cable fly | chest | shoulders | gym | machine | shoulder
+  Set both cables at shoulder height and stand between them, one foot in front.
+  With a small bend in your elbows, bring your hands together in front of your chest.
+  Open your arms slowly until you feel a stretch in your chest.
+Pec deck | chest | shoulders | gym | machine | shoulder
+  Set the seat so your upper arms are level with your chest.
+  Bring the handles together in front of you.
+  Go back slowly and stop when your hands are in line with your chest.
+Dumbbell floor press | chest | triceps, shoulders | dumbbells | dumbbell | elbow, wrist
+  Lie on the floor with your knees bent and a dumbbell in each hand.
+  Start with your upper arms on the floor and your forearms pointing up.
+  Push the dumbbells up until your arms are straight.
+  Lower them slowly until your upper arms touch the floor again.
+Dumbbell floor fly | chest | shoulders | dumbbells | dumbbell | shoulder
+  Lie on the floor with your knees bent and the dumbbells above your chest.
+  With a small bend in your elbows, open your arms to the sides.
+  Stop when your upper arms touch the floor, then bring the dumbbells together again.
+Push-up | chest | triceps, shoulders, core | none | bodyweight | shoulder, elbow, wrist
+  Put your hands on the floor a little wider than your shoulders.
+  Keep your body in one straight line from head to heels.
+  Lower yourself until your chest is just above the floor.
+  Push back up until your arms are straight.
+Knee push-up | chest | triceps, shoulders | none | bodyweight | shoulder, elbow, wrist
+  Start like a push-up, but with your knees on something soft.
+  Keep a straight line from your head to your knees.
+  Lower your chest to just above the floor, then push back up.
+Incline push-up | chest | triceps, shoulders | none | bodyweight | shoulder, elbow, wrist
+  Put your hands on something solid that can't slide, such as a heavy table or a step.
+  Walk your feet back until your body is in one straight line.
+  Lower your chest to the edge, then push back up.
+  The higher your hands, the easier it is.
+Decline push-up | chest | shoulders, triceps, core | none | bodyweight | shoulder, elbow, wrist
+  Put your feet on a step or a solid chair and your hands on the floor.
+  Keep your body in one straight line.
+  Lower your chest to just above the floor, then push back up.
+Wide push-up | chest | shoulders, triceps | none | bodyweight | shoulder, elbow, wrist
+  Start like a push-up, with your hands clearly wider than your shoulders.
+  Lower your chest to just above the floor.
+  Push back up without letting your hips drop.
+
+## Back
+Barbell row | back | biceps, forearms | gym | barbell | lower_back, elbow
+  Stand with the bar in your hands and bend forward from your hips, back straight.
+  Pull the bar to your lower ribs.
+  Lower it slowly until your arms are straight.
+  Keep your upper body still during the whole set.
+Deadlift | back | hamstrings, glutes, forearms, core | gym | barbell | lower_back, knee
+  Stand with the bar over the middle of your feet.
+  Bend down, hold the bar just outside your legs and make your back straight.
+  Push the floor away and stand up, with the bar close to your legs.
+  Lower it the same way, hips first.
+  Stop the set when you can't keep your back straight.
+Lat pulldown | back | biceps | gym | machine | shoulder, elbow
+  Sit with your thighs under the pad and hold the bar wider than your shoulders.
+  Pull the bar down to your upper chest and move your elbows towards your sides.
+  Let it go up slowly until your arms are straight.
+Close-grip pulldown | back | biceps | gym | machine | shoulder, elbow
+  Use the narrow handle and sit with your thighs under the pad.
+  Pull the handle to your upper chest.
+  Let it go up slowly until your arms are straight.
+Seated cable row | back | biceps | gym | machine | lower_back, elbow
+  Sit with your knees a little bent and your back straight.
+  Pull the handle to your belly and squeeze your shoulder blades together.
+  Stretch your arms slowly without rounding your back.
+Machine row | back | biceps | gym | machine | elbow
+  Set the seat so the handles are at the height of your lower chest.
+  Keep your chest against the pad and pull the handles back.
+  Go back slowly until your arms are straight.
+Pull-up | back | biceps, forearms | gym | bodyweight | shoulder, elbow
+  Hang from the bar, palms facing away, hands a little wider than your shoulders.
+  Pull yourself up until your chin is over the bar.
+  Lower yourself slowly until your arms are straight.
+Chin-up | back | biceps, forearms | gym | bodyweight | shoulder, elbow
+  Hang from the bar with your palms facing you, hands as wide as your shoulders.
+  Pull yourself up until your chin is over the bar.
+  Lower yourself slowly until your arms are straight.
+Assisted pull-up | back | biceps | gym | bodyweight | shoulder, elbow
+  Use the assisted pull-up machine, or put a strong band around the bar.
+  Pull yourself up until your chin is over the bar.
+  Lower yourself slowly until your arms are straight.
+  Use less help as you get stronger.
+Straight-arm pulldown | back | triceps, core | gym | machine | shoulder
+  Stand in front of a high cable and hold the bar with straight arms.
+  Pull the bar down to your thighs without bending your elbows.
+  Let it go up slowly to the height of your eyes.
+One-arm dumbbell row | back | biceps, forearms | dumbbells | dumbbell | lower_back, elbow
+  Lean on a chair or bench with one hand and keep your back flat.
+  Pull the dumbbell to your hip with the other arm.
+  Lower it slowly until your arm is straight.
+  Do all reps on one side, then the other. Count the reps of one side.
+Two-arm dumbbell row | back | biceps, forearms | dumbbells | dumbbell | lower_back, elbow
+  Hold two dumbbells and bend forward from your hips, back straight.
+  Pull both dumbbells to your lower ribs.
+  Lower them slowly until your arms are straight.
+Dumbbell pullover | back | chest, triceps | dumbbells | dumbbell | shoulder
+  Lie on your back with your knees bent and hold one dumbbell above your chest with both hands.
+  With a small bend in your elbows, move it slowly behind your head.
+  Stop when you feel a stretch, then bring it back above your chest.
+Table row | back | biceps, forearms | none | bodyweight | shoulder, elbow
+  Lie under a heavy, solid table and check first that it can't tip over.
+  Hold the edge with both hands and keep your body straight.
+  Pull your chest up to the table, then lower yourself slowly.
+  Bend your knees to make it easier.
+Towel row in a doorway | back | biceps, forearms | none | bodyweight | elbow
+  Put a strong towel around both handles of an open, solid door and hold the ends.
+  Put your feet close to the door and lean back with straight arms.
+  Pull your chest to the door, then lean back slowly.
+Superman | back | glutes, shoulders | none | bodyweight | lower_back
+  Lie on your belly with your arms stretched out in front of you.
+  Lift your arms, chest and legs a little off the floor.
+  Hold for a second, then lower everything slowly.
+Prone Y raise | back | shoulders | none | bodyweight | shoulder
+  Lie on your belly with your arms stretched out in front, like the letter Y.
+  With your thumbs up, lift your arms as high as you can.
+  Hold for a second and lower them slowly. Your chest stays on the floor.
+Reverse snow angel | back | shoulders | none | bodyweight | shoulder
+  Lie on your belly with your arms next to your body and your hands off the floor.
+  Move your straight arms in a wide circle until they are over your head.
+  Move them back the same way without touching the floor.
+
+## Shoulders
+Barbell overhead press | shoulders | triceps, core | gym | barbell | shoulder, elbow, wrist, lower_back
+  Stand with the bar at the top of your chest, hands just outside your shoulders.
+  Tighten your belly and push the bar straight up over your head.
+  Lower it slowly to the top of your chest.
+  Don't lean back while you push.
+Machine shoulder press | shoulders | triceps | gym | machine | shoulder, elbow
+  Set the seat so the handles are at the height of your shoulders.
+  Push the handles up until your arms are almost straight.
+  Lower them slowly.
+Cable lateral raise | shoulders | | gym | machine | shoulder
+  Stand sideways to a low cable and hold the handle with the far hand.
+  Lift your arm to the side until it is at shoulder height.
+  Lower it slowly.
+  Do all reps on one side, then the other. Count the reps of one side.
+Face pull | shoulders | back | gym | machine | shoulder
+  Set the cable at the height of your face and use the rope.
+  Pull the rope towards your face with your elbows high.
+  Squeeze your shoulder blades together, then go back slowly.
+Reverse pec deck | shoulders | back | gym | machine | shoulder
+  Sit with your chest against the pad and hold the handles in front of you.
+  Open your arms to the sides until they are in line with your shoulders.
+  Go back slowly.
+Dumbbell shoulder press | shoulders | triceps | dumbbells | dumbbell | shoulder, elbow, wrist
+  Sit or stand with a dumbbell in each hand at the height of your shoulders.
+  Push both dumbbells up until your arms are straight.
+  Lower them slowly to your shoulders.
+  Keep your belly tight and don't lean back.
+Arnold press | shoulders | triceps | dumbbells | dumbbell | shoulder, elbow, wrist
+  Hold the dumbbells in front of your shoulders with your palms facing you.
+  Push them up and turn your palms to the front on the way.
+  Lower them slowly and turn your palms back.
+Dumbbell lateral raise | shoulders | | dumbbells | dumbbell | shoulder
+  Stand with a dumbbell in each hand next to your body.
+  With a small bend in your elbows, lift your arms to the sides up to shoulder height.
+  Lower them slowly.
+Dumbbell front raise | shoulders | chest | dumbbells | dumbbell | shoulder
+  Stand with the dumbbells in front of your thighs.
+  Lift them to the front up to shoulder height, with your arms almost straight.
+  Lower them slowly.
+Dumbbell rear delt fly | shoulders | back | dumbbells | dumbbell | shoulder, lower_back
+  Bend forward from your hips with a straight back and let the dumbbells hang.
+  Lift your arms to the sides up to shoulder height.
+  Lower them slowly.
+Pike push-up | shoulders | triceps, chest | none | bodyweight | shoulder, elbow, wrist
+  Start like a push-up and walk your feet in until your hips are high.
+  Lower the top of your head towards the floor between your hands.
+  Push back up until your arms are straight.
+Elevated pike push-up | shoulders | triceps, chest | none | bodyweight | shoulder, elbow, wrist
+  Put your feet on a solid chair or step and your hands on the floor, hips high.
+  Lower the top of your head towards the floor.
+  Push back up until your arms are straight.
+Plank shoulder tap | shoulders | core, chest | none | bodyweight | shoulder, wrist
+  Start at the top of a push-up with your feet wide.
+  Touch your left shoulder with your right hand, then change sides.
+  Keep your hips as still as you can. Count the touches of one side.
+Wall handstand hold | shoulders | triceps, core | none | timed | shoulder, elbow, wrist
+  Put your hands on the floor in front of a wall and walk your feet up the wall.
+  Go only as high as you feel safe and keep your arms straight.
+  Hold and keep breathing, then walk your feet down slowly.
+
+## Biceps
+Barbell curl | biceps | forearms | gym | barbell | elbow, wrist
+  Stand with the bar in your hands, palms to the front, arms straight.
+  Bend your elbows and lift the bar to your chest.
+  Lower it slowly. Your elbows stay next to your body.
+Cable curl | biceps | forearms | gym | machine | elbow, wrist
+  Stand in front of a low cable and hold the bar with your palms up.
+  Bend your elbows and lift the bar to your chest.
+  Lower it slowly until your arms are straight.
+Preacher curl machine | biceps | forearms | gym | machine | elbow
+  Set the seat so your upper arms lie flat on the pad.
+  Lift the handles towards your shoulders.
+  Lower them slowly until your arms are almost straight.
+Dumbbell curl | biceps | forearms | dumbbells | dumbbell | elbow, wrist
+  Stand with a dumbbell in each hand, palms to the front.
+  Bend your elbows and lift the dumbbells to your shoulders.
+  Lower them slowly. Your elbows stay next to your body.
+Hammer curl | biceps | forearms | dumbbells | dumbbell | elbow
+  Stand with a dumbbell in each hand, palms facing each other.
+  Lift the dumbbells to your shoulders without turning your hands.
+  Lower them slowly.
+Concentration curl | biceps | forearms | dumbbells | dumbbell | elbow
+  Sit with your legs apart and rest your elbow on the inside of your thigh.
+  Lift the dumbbell to your shoulder and lower it slowly.
+  Do all reps on one side, then the other. Count the reps of one side.
+Towel curl | biceps | forearms, back | none | bodyweight | elbow
+  Stand with your back against a wall and put a towel under one foot.
+  Hold both ends of the towel and pull it up while your foot pushes down against it.
+  Move slowly up and down against your own leg.
+  Do all reps on one side, then the other. Count the reps of one side.
+Underhand table row | biceps | back, forearms | none | bodyweight | elbow, shoulder
+  Lie under a heavy, solid table and check first that it can't tip over.
+  Hold the edge with your palms facing you, hands close together.
+  Pull your chest up to the table, then lower yourself slowly.
+
+## Triceps
+Cable triceps pushdown | triceps | | gym | machine | elbow
+  Stand in front of a high cable and hold the bar or rope.
+  Keep your elbows next to your body and push down until your arms are straight.
+  Let it go up slowly until your forearms are just above level.
+Cable overhead triceps extension | triceps | | gym | machine | elbow, shoulder
+  Turn your back to the cable and hold the rope behind your head.
+  Stretch your arms forward and up until they are straight.
+  Bend your elbows slowly to go back.
+Close-grip bench press | triceps | chest, shoulders | gym | barbell | elbow, shoulder, wrist
+  Lie on the bench and hold the bar as wide as your shoulders.
+  Lower it slowly to your lower chest with your elbows close to your body.
+  Push it back up until your arms are straight.
+Parallel bar dip | triceps | chest, shoulders | gym | bodyweight | shoulder, elbow, wrist
+  Hold yourself up on the bars with straight arms.
+  Bend your elbows and lower yourself until your upper arms are level.
+  Push back up until your arms are straight.
+Dumbbell overhead triceps extension | triceps | | dumbbells | dumbbell | elbow, shoulder
+  Hold one dumbbell with both hands above your head.
+  Bend your elbows and lower it behind your head.
+  Stretch your arms again. Your elbows keep pointing forward.
+Dumbbell kickback | triceps | | dumbbells | dumbbell | elbow, lower_back
+  Bend forward from your hips with a straight back, upper arms next to your body.
+  Stretch your arms back until they are straight.
+  Bend your elbows slowly to go back.
+Lying dumbbell triceps extension | triceps | | dumbbells | dumbbell | elbow
+  Lie on your back with the dumbbells above your chest, arms straight.
+  Bend only your elbows and lower the dumbbells next to your head.
+  Stretch your arms again.
+Close-hand push-up | triceps | chest, shoulders | none | bodyweight | elbow, shoulder, wrist
+  Start like a push-up, with your hands under your chest and close together.
+  Lower yourself with your elbows close to your body.
+  Push back up until your arms are straight.
+  Put your knees down to make it easier.
+Chair dip | triceps | chest, shoulders | none | bodyweight | shoulder, elbow, wrist
+  Put your hands on the edge of a solid chair that can't slide, feet in front of you.
+  Bend your elbows and lower your hips in front of the chair.
+  Stop when your upper arms are level, then push back up.
+
+## Forearms
+Barbell wrist curl | forearms | | gym | barbell | wrist
+  Sit and rest your forearms on your thighs, palms up, hands over your knees.
+  Let the bar roll down to your fingers.
+  Curl your wrists up as high as you can.
+Dumbbell wrist curl | forearms | | dumbbells | dumbbell | wrist
+  Sit and rest your forearms on your thighs, palms up, hands over your knees.
+  Lower the dumbbells by bending your wrists.
+  Curl your wrists up as high as you can.
+Reverse dumbbell curl | forearms | biceps | dumbbells | dumbbell | elbow, wrist
+  Stand with a dumbbell in each hand, palms facing back.
+  Lift the dumbbells to your shoulders with your palms down.
+  Lower them slowly.
+Towel squeeze | forearms | | none | timed | wrist
+  Roll up a towel and hold it with both hands.
+  Squeeze it as hard as you can.
+  Hold and keep breathing.
+Fingertip wall push-up | forearms | chest, triceps | none | bodyweight | wrist, elbow
+  Stand an arm's length from a wall and put your fingertips on it.
+  Bend your elbows and bring your chest to the wall.
+  Push back until your arms are straight.
+
+## Core
+Cable crunch | core | | gym | machine | lower_back
+  Kneel in front of a high cable and hold the rope next to your head.
+  Bring your ribs towards your hips by rounding your back.
+  Go back up slowly.
+Hanging knee raise | core | forearms | gym | bodyweight | shoulder
+  Hang from a bar with straight arms.
+  Lift your knees towards your chest without swinging.
+  Lower your legs slowly.
+Pallof press | core | shoulders | gym | machine | shoulder
+  Stand sideways to a cable at chest height and hold the handle at your chest.
+  Push it straight to the front and don't let the cable turn you.
+  Bring it back slowly.
+  Do all reps on one side, then the other. Count the reps of one side.
+Weighted crunch | core | | dumbbells | dumbbell | lower_back
+  Lie on your back with your knees bent and hold a dumbbell on your chest.
+  Lift your head and shoulders off the floor.
+  Lower them slowly.
+Dumbbell side bend | core | | dumbbells | dumbbell | lower_back
+  Stand with a dumbbell in one hand.
+  Bend slowly to that side, then come back up.
+  Do all reps on one side, then the other. Count the reps of one side.
+Plank | core | shoulders, glutes | none | timed | shoulder, lower_back
+  Rest on your forearms and toes, elbows under your shoulders.
+  Keep your body in one straight line and tighten your belly.
+  Hold and keep breathing. Stop when your hips start to drop.
+Side plank | core | glutes, shoulders | none | timed | shoulder
+  Lie on your side with your elbow under your shoulder.
+  Lift your hips until your body is in one straight line.
+  Hold and keep breathing, then change sides. Count the seconds of one side.
+Dead bug | core | | none | bodyweight | lower_back
+  Lie on your back with your arms up and your knees above your hips.
+  Stretch one arm back and the opposite leg out. Your lower back stays on the floor.
+  Come back and change sides. Count the reps of one side.
+Lying leg raise | core | | none | bodyweight | lower_back
+  Lie on your back with your legs straight and your hands next to your hips.
+  Lift your legs until they point up.
+  Lower them slowly and stop when your lower back starts to lift.
+Crunch | core | | none | bodyweight | lower_back
+  Lie on your back with your knees bent and your hands next to your head.
+  Lift your head and shoulders off the floor.
+  Lower them slowly. Don't pull on your neck.
+Mountain climber | core | shoulders, quads | none | bodyweight | shoulder, wrist, knee
+  Start at the top of a push-up.
+  Bring one knee towards your chest, then change legs.
+  Keep your hips low. Count the reps of one side.
+Bicycle crunch | core | | none | bodyweight | lower_back
+  Lie on your back with your hands next to your head and your legs up.
+  Bring one elbow and the opposite knee together while the other leg stretches out.
+  Change sides slowly. Count the reps of one side.
+
+## Quads
+Barbell back squat | quads | glutes, hamstrings, core | gym | barbell | knee, lower_back
+  Put the bar on your upper back, feet as wide as your shoulders, toes a little out.
+  Bend your knees and hips and go down as if you sit on a chair.
+  Go as low as you can with a straight back and your heels on the floor.
+  Stand up again.
+  Set the safety bars just below your lowest point.
+Front squat | quads | glutes, core | gym | barbell | knee, wrist, lower_back
+  Rest the bar on the front of your shoulders with your elbows high.
+  Go down between your knees and keep your upper body upright.
+  Stand up again. Your elbows stay high.
+Leg press | quads | glutes, hamstrings | gym | machine | knee, lower_back
+  Sit with your back flat against the pad, feet as wide as your shoulders.
+  Bend your knees slowly until they are at about 90 degrees.
+  Push the plate away and stop just before your knees lock.
+  Your lower back stays on the pad.
+Hack squat machine | quads | glutes | gym | machine | knee
+  Stand with your back against the pad and your shoulders under the pads.
+  Go down slowly until your thighs are level.
+  Push back up and stop just before your knees lock.
+Leg extension | quads | | gym | machine | knee
+  Sit with your knees at the edge of the seat and the pad on your lower legs.
+  Stretch your legs until they are straight.
+  Lower them slowly.
+Goblet squat | quads | glutes, core | dumbbells | dumbbell | knee
+  Hold one dumbbell with both hands in front of your chest.
+  Go down between your knees with a straight back.
+  Stand up again. Your heels stay on the floor.
+Dumbbell squat | quads | glutes, hamstrings | dumbbells | dumbbell | knee, lower_back
+  Stand with a dumbbell in each hand next to your body.
+  Go down as if you sit on a chair, with a straight back.
+  Stand up again.
+Dumbbell lunge | quads | glutes, hamstrings | dumbbells | dumbbell | knee
+  Stand with a dumbbell in each hand and take a big step forward.
+  Bend both knees until the back one is just above the floor.
+  Push yourself back to the start.
+  Change legs. Count the reps of one leg.
+Dumbbell split squat | quads | glutes, hamstrings | dumbbells | dumbbell | knee
+  Put one foot behind you on a low chair or step, dumbbells next to your body.
+  Bend the front knee and go straight down.
+  Push back up with the front leg.
+  Do all reps on one leg, then the other. Count the reps of one leg.
+Dumbbell step-up | quads | glutes | dumbbells | dumbbell | knee
+  Stand in front of a solid step with a dumbbell in each hand.
+  Put one foot on it and step up with that leg.
+  Step down slowly.
+  Do all reps on one leg, then the other. Count the reps of one leg.
+Bodyweight squat | quads | glutes, hamstrings | none | bodyweight | knee
+  Stand with your feet as wide as your shoulders, toes a little out.
+  Go down as if you sit on a chair, arms in front of you.
+  Stand up again. Your heels stay on the floor.
+Bodyweight split squat | quads | glutes, hamstrings | none | bodyweight | knee
+  Put one foot behind you on a low chair or step.
+  Bend the front knee and go straight down.
+  Push back up with the front leg.
+  Do all reps on one leg, then the other. Count the reps of one leg.
+Reverse lunge | quads | glutes, hamstrings | none | bodyweight | knee
+  Stand straight and take a big step back.
+  Bend both knees until the back one is just above the floor.
+  Push yourself back to the start.
+  Change legs. Count the reps of one leg.
+Wall sit | quads | glutes | none | timed | knee
+  Lean with your back against a wall and slide down until your knees are at 90 degrees.
+  Keep your whole back against the wall.
+  Hold and keep breathing.
+
+## Hamstrings
+Romanian deadlift | hamstrings | glutes, back, forearms | gym | barbell | lower_back
+  Stand with the bar in front of your thighs.
+  Push your hips back and lower the bar close to your legs, knees a little bent.
+  Stop when you feel a stretch at the back of your thighs.
+  Push your hips forward to stand up. Your back stays straight.
+Lying leg curl | hamstrings | calves | gym | machine | knee
+  Lie on your belly with the pad just above your heels.
+  Pull your heels towards your hips.
+  Lower them slowly.
+Seated leg curl | hamstrings | calves | gym | machine | knee
+  Sit with the pad behind your lower legs and your thighs held down.
+  Pull your heels down and back.
+  Go back slowly until your legs are almost straight.
+Dumbbell Romanian deadlift | hamstrings | glutes, back, forearms | dumbbells | dumbbell | lower_back
+  Stand with the dumbbells in front of your thighs.
+  Push your hips back and lower the dumbbells close to your legs, knees a little bent.
+  Stop when you feel a stretch at the back of your thighs.
+  Push your hips forward to stand up. Your back stays straight.
+One-leg dumbbell deadlift | hamstrings | glutes, core | dumbbells | dumbbell | lower_back
+  Stand on one leg with a dumbbell in the opposite hand.
+  Bend forward from your hip while the other leg goes back.
+  Come back up slowly. Hold on to a wall if you need to.
+  Do all reps on one leg, then the other. Count the reps of one leg.
+Sliding leg curl | hamstrings | glutes, core | none | bodyweight | knee, lower_back
+  Lie on your back with your heels on a towel on a smooth floor.
+  Lift your hips and slide your heels away until your legs are almost straight.
+  Pull your heels back. Your hips stay up.
+One-leg hip hinge | hamstrings | glutes, core | none | bodyweight | lower_back
+  Stand on one leg with that knee a little bent.
+  Bend forward from your hip while the other leg goes back.
+  Come back up slowly. Hold on to a wall if you need to.
+  Do all reps on one leg, then the other. Count the reps of one leg.
+Long-leg glute bridge | hamstrings | glutes | none | bodyweight | lower_back
+  Lie on your back with your feet further away than in a normal bridge.
+  Push your heels into the floor and lift your hips.
+  Lower them slowly.
+
+## Glutes
+Barbell hip thrust | glutes | hamstrings, quads | gym | barbell | lower_back, knee
+  Sit on the floor with your upper back against a bench and a padded bar over your hips.
+  Push your heels into the floor and lift your hips until your body is level.
+  Squeeze for a second, then lower them slowly.
+Cable kickback | glutes | hamstrings | gym | machine | lower_back
+  Put the strap of a low cable around your ankle and hold on to the machine.
+  Move your leg straight back without bending your back.
+  Bring it back slowly.
+  Do all reps on one leg, then the other. Count the reps of one leg.
+Hip abduction machine | glutes | | gym | machine | knee
+  Sit with the pads on the outside of your knees.
+  Push your knees apart as far as you can.
+  Bring them together slowly.
+Dumbbell glute bridge | glutes | hamstrings | dumbbells | dumbbell | lower_back
+  Lie on your back with your knees bent and a dumbbell on your hips.
+  Push your heels into the floor and lift your hips.
+  Squeeze for a second, then lower them slowly.
+Dumbbell sumo squat | glutes | quads, hamstrings | dumbbells | dumbbell | knee
+  Stand with your feet wide, toes out, and hold one dumbbell between your legs.
+  Go down with a straight back.
+  Push your heels into the floor and stand up.
+Glute bridge | glutes | hamstrings | none | bodyweight | lower_back
+  Lie on your back with your knees bent and your feet flat.
+  Push your heels into the floor and lift your hips.
+  Squeeze for a second, then lower them slowly.
+One-leg glute bridge | glutes | hamstrings, core | none | bodyweight | lower_back
+  Lie on your back with one knee bent and the other leg stretched out.
+  Push the heel into the floor and lift your hips.
+  Lower them slowly.
+  Do all reps on one leg, then the other. Count the reps of one leg.
+Donkey kick | glutes | hamstrings, core | none | bodyweight | wrist, knee
+  Go on your hands and knees.
+  Lift one bent leg until your thigh is level with your back.
+  Lower it slowly.
+  Do all reps on one leg, then the other. Count the reps of one leg.
+
+## Calves
+Standing calf raise machine | calves | | gym | machine | knee
+  Stand with your toes on the step and your shoulders under the pads.
+  Lower your heels until you feel a stretch.
+  Push yourself up as high as you can.
+Seated calf raise machine | calves | | gym | machine |
+  Sit with your toes on the step and the pad on your thighs.
+  Lower your heels until you feel a stretch.
+  Push them up as high as you can.
+Dumbbell calf raise | calves | | dumbbells | dumbbell |
+  Stand with a dumbbell in each hand, toes on a step if you have one.
+  Push yourself up on your toes as high as you can.
+  Lower your heels slowly.
+Bodyweight calf raise | calves | | none | bodyweight |
+  Stand near a wall for balance, toes on a step if you have one.
+  Push yourself up on your toes as high as you can.
+  Lower your heels slowly.
+One-leg calf raise | calves | | none | bodyweight |
+  Stand on one foot near a wall for balance.
+  Push yourself up on your toes as high as you can, then lower your heel slowly.
+  Do all reps on one leg, then the other. Count the reps of one leg.

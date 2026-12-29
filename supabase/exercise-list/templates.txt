@@ -1,0 +1,227 @@
+# The workout templates of EasyFit (FR-2.4, SRS section 3.1). build.mjs makes a beginner and an
+# intermediate version of each one.
+#
+# A day:       [key] Name, then its exercises in order:
+#   * exercise          main lift: 6-10 reps, 120 s rest, 3 sets (intermediate: 4)
+#   - exercise          smaller exercise: 10-15 reps, 90 s rest, 3 sets
+#   ~ exercise          timed: 20-40 seconds, 90 s rest, 3 sets
+#   + in front          only in the intermediate version, such as "+ - Hammer curl"
+#   One / Other         beginners do the first exercise, intermediates the second
+#
+# A template:  equipment | split | days | name | description
+
+[gym-full-a] Full body A
+* Leg press / Barbell back squat
+* Machine chest press / Barbell bench press
+* Seated cable row
+- Dumbbell lateral raise
+- Lying leg curl
++ - Dumbbell curl
+~ Plank
+
+[gym-full-b] Full body B
+* Dumbbell Romanian deadlift / Romanian deadlift
+* Dumbbell shoulder press / Barbell overhead press
+* Lat pulldown
+- Leg extension
+- Incline dumbbell press
++ - Cable triceps pushdown
+- Dead bug
+
+[gym-upper-a] Upper body A
+* Machine chest press / Barbell bench press
+* Seated cable row / Barbell row
+- Dumbbell shoulder press
+- Lat pulldown
++ - Face pull
+- Dumbbell curl
+- Cable triceps pushdown
+
+[gym-lower-a] Lower body A
+* Leg press / Barbell back squat
+* Dumbbell Romanian deadlift / Romanian deadlift
+- Leg extension
+- Seated leg curl
+- Standing calf raise machine
+~ Plank
+
+[gym-upper-b] Upper body B
+* Dumbbell shoulder press / Barbell overhead press
+* Lat pulldown / Pull-up
+- Incline dumbbell press
+- Machine row
++ - Dumbbell lateral raise
+- Hammer curl
+- Cable overhead triceps extension
+
+[gym-lower-b] Lower body B
+* Goblet squat / Front squat
+* Dumbbell glute bridge / Barbell hip thrust
+- Dumbbell lunge
+- Lying leg curl
+- Seated calf raise machine
+- Cable crunch
+
+[gym-push-a] Push
+* Machine chest press / Barbell bench press
+* Dumbbell shoulder press
+- Incline dumbbell press
+- Dumbbell lateral raise
+- Cable triceps pushdown
++ - Cable overhead triceps extension
+
+[gym-pull-a] Pull
+* Lat pulldown / Barbell row
+* Seated cable row / Lat pulldown
+- Face pull
+- Dumbbell curl
+- Hammer curl
++ - Straight-arm pulldown
+
+[gym-legs-a] Legs
+* Leg press / Barbell back squat
+* Dumbbell Romanian deadlift / Romanian deadlift
+- Leg extension
+- Lying leg curl
+- Standing calf raise machine
+~ Plank
+
+[gym-push-b] Push B
+* Dumbbell shoulder press / Barbell overhead press
+* Incline dumbbell press
+- Cable fly
+- Cable lateral raise
+- Cable overhead triceps extension
++ - Cable triceps pushdown
+
+[gym-pull-b] Pull B
+* Close-grip pulldown / Pull-up
+* Machine row / Seated cable row
+- Reverse pec deck
+- Cable curl
+- Preacher curl machine
++ - Dumbbell wrist curl
+
+[gym-legs-b] Legs B
+* Goblet squat / Front squat
+* Dumbbell glute bridge / Barbell hip thrust
+- Dumbbell lunge
+- Seated leg curl
+- Seated calf raise machine
+- Cable crunch
+
+[db-full-a] Full body A
+* Goblet squat
+* Dumbbell floor press
+* One-arm dumbbell row
+- Dumbbell lateral raise
++ - Dumbbell curl
+- Dumbbell calf raise
+~ Plank
+
+[db-full-b] Full body B
+* Dumbbell Romanian deadlift
+* Dumbbell shoulder press
+* Two-arm dumbbell row
+- Bodyweight split squat / Dumbbell split squat
++ - Dumbbell overhead triceps extension
+- Dumbbell floor fly
+- Dead bug
+
+[db-upper-a] Upper body A
+* Dumbbell floor press
+* One-arm dumbbell row
+- Dumbbell shoulder press
+- Dumbbell rear delt fly
+- Dumbbell curl
+- Dumbbell overhead triceps extension
+
+[db-lower-a] Lower body A
+* Goblet squat
+* Dumbbell Romanian deadlift
+- Reverse lunge / Dumbbell lunge
+- Dumbbell glute bridge
+- Dumbbell calf raise
+~ Plank
+
+[db-upper-b] Upper body B
+* Dumbbell shoulder press / Arnold press
+* Two-arm dumbbell row
+- Knee push-up / Push-up
+- Dumbbell pullover
++ - Dumbbell lateral raise
+- Hammer curl
+- Lying dumbbell triceps extension
+
+[db-lower-b] Lower body B
+* Bodyweight split squat / Dumbbell split squat
+* Dumbbell sumo squat
+- Glute bridge / One-leg dumbbell deadlift
+- Dumbbell step-up
+- One-leg calf raise
+- Weighted crunch
+
+[bw-full-a] Full body A
+* Bodyweight squat / Bodyweight split squat
+* Knee push-up / Push-up
+* Table row
+- Glute bridge / One-leg glute bridge
++ - Chair dip
+- Bodyweight calf raise
+~ Plank
+
+[bw-full-b] Full body B
+* Reverse lunge
+* Incline push-up / Pike push-up
+* Towel row in a doorway
+- Long-leg glute bridge / Sliding leg curl
++ - Close-hand push-up
+- Superman
+- Dead bug
+
+[bw-upper-a] Upper body A
+* Knee push-up / Push-up
+* Table row
+- Plank shoulder tap / Pike push-up
+- Prone Y raise
+- Chair dip
+~ Plank
+
+[bw-lower-a] Lower body A
+* Bodyweight squat / Bodyweight split squat
+* Glute bridge / One-leg glute bridge
+- Reverse lunge
+- One-leg hip hinge
+- Bodyweight calf raise
+~ Wall sit
+
+[bw-upper-b] Upper body B
+* Incline push-up / Decline push-up
+* Towel row in a doorway / Underhand table row
+- Pike push-up / Elevated pike push-up
+- Reverse snow angel
+- Close-hand push-up
+~ Side plank
+
+[bw-lower-b] Lower body B
+* Reverse lunge / Bodyweight split squat
+* Long-leg glute bridge / Sliding leg curl
+- Bodyweight squat
+- Donkey kick
+- One-leg calf raise
+- Lying leg raise
+
+# ---- Templates ----
+
+full_gym | full_body | gym-full-a, gym-full-b | Full body A/B | Two workouts that each train the whole body. Good if you are new or have little time.
+full_gym | full_body | gym-full-a, gym-full-b, gym-full-a | Full body A/B | Workouts that each train the whole body, so every muscle works more than once a week.
+full_gym | upper_lower | gym-upper-a, gym-lower-a, gym-upper-b, gym-lower-b | Upper/Lower | Two days for the upper body and two for the legs.
+full_gym | upper_lower_ppl | gym-upper-a, gym-lower-a, gym-push-a, gym-pull-a, gym-legs-a | Upper/Lower + Push/Pull/Legs | Five days: upper body, lower body, then push, pull and legs.
+full_gym | push_pull_legs | gym-push-a, gym-pull-a, gym-legs-a | Push/Pull/Legs | One day for pushing, one for pulling and one for the legs.
+full_gym | push_pull_legs | gym-push-a, gym-pull-a, gym-legs-a, gym-push-b, gym-pull-b, gym-legs-b | Push/Pull/Legs | Push, pull and legs twice a week, with other exercises the second time.
+home_dumbbells | full_body | db-full-a, db-full-b | Dumbbell full body | Two workouts for the whole body with only dumbbells.
+home_dumbbells | full_body | db-full-a, db-full-b, db-full-a | Dumbbell full body | Three workouts for the whole body with only dumbbells.
+home_dumbbells | upper_lower | db-upper-a, db-lower-a, db-upper-b, db-lower-b | Dumbbell upper/lower | Two days for the upper body and two for the legs, with only dumbbells.
+bodyweight | full_body | bw-full-a, bw-full-b | Bodyweight full body | Two workouts for the whole body, without equipment.
+bodyweight | full_body | bw-full-a, bw-full-b, bw-full-a | Bodyweight full body | Three workouts for the whole body, without equipment.
+bodyweight | upper_lower | bw-upper-a, bw-lower-a, bw-upper-b, bw-lower-b | Bodyweight upper/lower | Two days for the upper body and two for the legs, without equipment.

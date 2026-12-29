@@ -32,3 +32,11 @@ file wins. P2-D-1 to P2-D-11 were made earlier and are in
 - P2-D-22 (FR-2.23): The first time an exercise is done, nothing is marked as a record, because there is nothing to beat. "Most reps at a weight" needs an earlier set with exactly that weight.
 - P2-D-23 (FR-2.18): Volume is weight × reps. For bodyweight exercises only the added weight counts.
 - P2-D-24 (T2-15): Weights in the gym show up to 1 decimal in lb and 2 in kg (for 1.25 kg plates). Body weight stays in whole pounds.
+
+## Content
+
+- P2-D-25 (FR-2.1, NFR-2.7): The exercises and templates are in `supabase/exercise-list/`, as text that is easy to read and check. `build.mjs` writes the migration. The how-to texts, joint tags and templates are the team's own and nobody has checked them yet. Someone who knows training must read them before launch (the SRS's first open question).
+- P2-D-26 (FR-2.1): Every exercise is marked with all equipment levels it fits. "Bodyweight" means no equipment at all, so pull-ups need the gym level. "Home dumbbells" means dumbbells without a bench.
+- P2-D-27 (section 3.1): In the intermediate versions, main lifts have 4 sets and smaller exercises 3, and some days have one or two more exercises. Beginners get easier versions of some exercises, such as the leg press instead of the barbell squat.
+- P2-D-28 (section 3.1): Timed exercises in templates are 3 × 20–40 seconds.
+- P2-D-29 (FR-2.3): Where both sides are trained one after the other, the user logs the reps of one side. The how-to steps say so.
