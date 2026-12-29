@@ -29,6 +29,7 @@ export const api = {
   saveGym: jest.fn(),
   day: jest.fn(),
   searchFoods: jest.fn(),
+  systemFoods: jest.fn(),
   recentFoods: jest.fn(),
   favourites: jest.fn(),
   myFoods: jest.fn(),
@@ -188,6 +189,8 @@ export function resetMockApi() {
   api.previewTargets.mockResolvedValue(preview);
   api.day.mockImplementation((date: string) => Promise.resolve(dayWith(date)));
   api.recentFoods.mockResolvedValue({ recent: [] });
+  // Without the food list, the app searches in the backend.
+  api.systemFoods.mockRejectedValue(new ApiError(500, 'INTERNAL', 'no list'));
   api.searchFoods.mockResolvedValue({ foods: [] });
   api.favourites.mockResolvedValue({ foods: [] });
   api.myFoods.mockResolvedValue({ foods: [] });

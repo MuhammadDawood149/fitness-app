@@ -51,9 +51,11 @@ SRS disagree, this file wins. Phase 0's decisions (`phase-0-decisions.md`) still
 - P1-D-29 (FR-1.29): The calendar is the app's own code, so no new package and no new test build are needed.
 - P1-D-30 (P1-D-17): After adding, changing or deleting an entry, the app updates the day it already has instead of loading it again.
 - P1-D-31 (FR-1.18, FR-1.27): If the food of an entry was deleted, the entry can still be changed, in grams.
-- P1-D-32 (NFR-1.5): Adding food works without internet. So does changing or deleting a food that is still waiting to be sent. Everything else (search, custom foods, favourites, copying a meal, changing older entries) needs internet.
+- P1-D-32 (NFR-1.5): Adding food works without internet. So does changing or deleting a food that is still waiting to be sent. Everything else (custom foods, favourites, copying a meal, changing older entries) needs internet.
 - P1-D-33 (NFR-1.4): Today and the 7 days before it are loaded once and kept on the phone, with the recent, favourite and own foods. Older copies are deleted.
 - P1-D-34 (NFR-1.5): On sign-out the saved days are deleted, but foods that weren't sent yet stay encrypted on the phone until the same user signs in again. Deleting the account deletes both.
 - P1-D-35 (NFR-1.5): If the backend refuses a waiting food, for example because the food was deleted, Home says so. It is never dropped silently.
 - P1-D-36 (NFR-1.5): A request without an answer counts as offline after 15 seconds, or 6 seconds when adding food.
 - P1-D-37 (P1-D-20): If the encrypted database can't be opened with the key on the phone, it is replaced by an empty one, because nobody can read it any more.
+- P1-D-38 (NFR-1.1, NFR-1.9, FR-1.7 to FR-1.9): The app keeps the system food list on the phone and searches it there, together with the user's own foods. It shows results with each letter, also without internet. The rules are the same as in `search_foods`, and an API test compares the two. The backend searches only while the phone has no list yet, for example right after installing.
+- P1-D-39 (FR-1.6): `GET /foods/system?version=` was added. It sends the whole list with a version, or only the version if the phone already has it. The app asks once a day, so a system food that an admin changes or hides can stay as it was on a phone for a day. It also keeps this list encrypted with the other saved foods, and deletes it on sign-out.

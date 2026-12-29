@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   keepPreviousData,
+  skipToken,
   useMutation,
   useQuery,
   useQueryClient,
@@ -25,7 +26,7 @@ import { localToday, useToday } from '@/lib/dates';
 import { useMe } from '@/lib/queries';
 import { changeDay } from './change-day';
 import { putEntries, removeEntry } from './day';
-import { dayKey, FAVOURITES, foodKey, MINE, RECENT, SEARCH, WAITING } from './keys';
+import { dayKey, FAVOURITES, foodKey, MINE, RECENT, SEARCH, SYSTEM, WAITING } from './keys';
 import {
   dropWaiting,
   emptyDay,
@@ -38,7 +39,8 @@ import {
   sendWaiting,
   useWaiting,
 } from './offline';
-import type { WaitingEntry } from './phone-copy';
+import type { SystemList, WaitingEntry } from './phone-copy';
+import { makeIndex, searchIndex } from './search';
 
 const MINUTE = 60 * 1000;
 
@@ -105,18 +107,42 @@ function useSettled(text: string): string {
   return settled;
 }
 
-/** Searches as the user types, from 2 characters (FR-1.7). `text` is what the results are for. */
+/**
+ * Searches as the user types, from 2 characters (FR-1.7). The phone has the food list, so results
+ * are there at once and without internet (NFR-1.1, P1-D-38). Until it has the list, for example
+ * right after installing, the backend searches. `upToDate`: the results are for the typed text.
+ */
 export function useFoodSearch(typed: string) {
   const wanted = typed.trim();
+  const searching = wanted.length >= 2;
+
+  const { data: list } = useQuery<SystemList>({ queryKey: SYSTEM, queryFn: skipToken });
+  const mine = useMyFoods(searching);
+  const index = useMemo(
+    () => (list ? makeIndex(mine.data?.foods ?? [], list.foods) : null),
+    [list, mine.data],
+  );
+  const found = useMemo(
+    () => (index && searching ? searchIndex(index, wanted) : undefined),
+    [index, searching, wanted],
+  );
+
   const text = useSettled(wanted);
   const query = useQuery({
     queryKey: [...SEARCH, text.toLowerCase()],
     queryFn: () => api.searchFoods(text),
-    enabled: text.length >= 2 && wanted.length >= 2,
+    enabled: !index && searching && text.length >= 2,
     staleTime: 10 * MINUTE,
     placeholderData: keepPreviousData, // no flicker between letters
   });
-  return { ...query, text, upToDate: text === wanted && !query.isPlaceholderData };
+
+  const { error, isError, isFetching, refetch } = query;
+  if (found) {
+    const upToDate = !mine.isLoading; // the user's own foods are in it
+    return { foods: found, upToDate, error: null, isError: false, isFetching, refetch };
+  }
+  const upToDate = text === wanted && !query.isPlaceholderData;
+  return { foods: query.data?.foods, upToDate, error, isError, isFetching, refetch };
 }
 
 /** This food from a list that is already on the phone. */
@@ -126,9 +152,10 @@ function knownFood(client: QueryClient, id: string): Food | undefined {
   const lists = [FAVOURITES, MINE].flatMap(
     (key) => client.getQueryData<FoodsResponse>(key)?.foods ?? [],
   );
+  const system = client.getQueryData<SystemList>(SYSTEM)?.foods ?? [];
   return [...recent, ...waiting]
     .map((item) => item.food)
-    .concat(lists)
+    .concat(lists, system)
     .find((food) => food.id === id);
 }
 
@@ -273,6 +300,13 @@ export function useSetFavourite() {
   });
 }
 
+/** After a change to the user's own foods. The list of system foods stays as it is. */
+function refreshLists(client: QueryClient) {
+  return Promise.all(
+    [RECENT, FAVOURITES, MINE, SEARCH].map((queryKey) => client.invalidateQueries({ queryKey })),
+  );
+}
+
 /** Creates a custom food, or changes the one with this id (FR-1.16, FR-1.18). */
 export function useSaveFood(id: string | null) {
   const client = useQueryClient();
@@ -281,7 +315,7 @@ export function useSaveFood(id: string | null) {
       id === null ? api.createFood(food) : api.updateFood(id, food),
     onSuccess: async ({ food }) => {
       client.setQueryData(foodKey(food.id), food);
-      await client.invalidateQueries({ queryKey: ['foods'] });
+      await refreshLists(client);
     },
   });
 }
@@ -292,7 +326,7 @@ export function useDeleteFood() {
     mutationFn: (id: string) => api.deleteFood(id),
     onSuccess: async (_done, id) => {
       client.removeQueries({ queryKey: foodKey(id) });
-      await client.invalidateQueries({ queryKey: ['foods'] });
+      await refreshLists(client);
     },
   });
 }

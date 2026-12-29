@@ -3,7 +3,7 @@
 // Foods logged without internet go on a waiting list on the phone. They are shown in their day
 // right away and sent later, oldest first. The phone made their ids, so sending one twice saves
 // it once (P1-D-12).
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
@@ -14,7 +14,7 @@ import { api, ApiError } from '@/lib/api';
 import { localToday } from '@/lib/dates';
 import { changeDay } from './change-day';
 import { putEntries } from './day';
-import { dayKey, WAITING } from './keys';
+import { dayKey, SYSTEM, WAITING } from './keys';
 import {
   DAYS_BACK,
   forgetSaved,
@@ -25,10 +25,14 @@ import {
   save,
   savedName,
 } from './phone-copy';
-import type { WaitingEntry } from './phone-copy';
+import type { SystemList, WaitingEntry } from './phone-copy';
 
 /** How often the app tries again while there is no internet. */
 export const RETRY_MS = 20 * 1000;
+
+/** The list of system foods rarely changes, so one question a day is enough (P1-D-38). */
+const CHECK_LIST_MS = 24 * 60 * 60 * 1000;
+const RETRY_LIST_MS = 5 * 60 * 1000;
 
 export const isOffline = (error: unknown) => error instanceof ApiError && error.code === 'NETWORK';
 
@@ -142,6 +146,21 @@ export function useOffline(ready: boolean) {
   const waiting = useWaiting();
   const toSend = waiting?.some((item) => !item.refused) ?? false;
   const gotDays = useRef<string | null>(null);
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
+
+  // The food list for searching on the phone (NFR-1.1). It waits for the saved copy, so the whole
+  // list isn't sent again each time the app starts.
+  useQuery({
+    queryKey: SYSTEM,
+    queryFn: async (): Promise<SystemList> => {
+      const known = client.getQueryData<SystemList>(SYSTEM);
+      const { version, foods } = await api.systemFoods(known?.version);
+      return { version, foods: foods ?? known?.foods ?? [], checkedAt: Date.now() };
+    },
+    enabled: active !== undefined && loadedFor === active,
+    staleTime: CHECK_LIST_MS,
+    refetchInterval: ({ state }) => (state.status === 'error' ? RETRY_LIST_MS : CHECK_LIST_MS),
+  });
 
   useEffect(() => {
     if (!loading && !userId) void forgetSaved();
@@ -157,8 +176,11 @@ export function useOffline(ready: boolean) {
       for (const { queryKey, data } of saved) {
         // updatedAt 0 marks it as old, so it is never mistaken for a fresh answer.
         if (client.getQueryData(queryKey) === undefined)
-          client.setQueryData(queryKey, data, { updatedAt: 0 });
+          client.setQueryData(queryKey, data, {
+            updatedAt: queryKey === SYSTEM ? (data as SystemList).checkedAt : 0,
+          });
       }
+      setLoadedFor(active);
     });
 
     /** Loads the days before today that aren't on the phone yet: usually only once. */

@@ -54,7 +54,7 @@ export default function AddFood() {
 
   const query = searching ? search : { recent, favourites, mine }[tab];
   let items: Item[] | undefined;
-  if (searching) items = search.data?.foods.map(withDefault);
+  if (searching) items = search.foods?.map(withDefault);
   else if (tab === 'recent')
     items = recent.data?.recent.map(({ food, ...start }) => ({ food, start }));
   else items = (tab === 'favourites' ? favourites : mine).data?.foods.map(withDefault);
