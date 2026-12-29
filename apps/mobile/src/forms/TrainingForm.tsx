@@ -24,7 +24,9 @@ export function TrainingForm({
 }: FormProps<TrainingValues> & { askTrains?: boolean }) {
   const { t } = useTranslation();
   const gym = me?.gym;
-  const [answer, setAnswer] = useState<Answer>(gym?.trains === false ? 'not_yet' : 'yes');
+  const [answer, setAnswer] = useState<Answer>(
+    askTrains && gym?.trains === false ? 'not_yet' : 'yes',
+  );
   const [days, setDays] = useState<number | null>(gym?.daysPerWeek ?? null);
   const [experience, setExperience] = useState<Experience | null>(gym?.experience ?? null);
   const [equipment, setEquipment] = useState<Equipment | null>(gym?.equipment ?? null);

@@ -4,6 +4,7 @@ import { QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { MeResponse } from '@easyfit/shared';
 import { useAuth } from '@/auth/AuthProvider';
 import { FAVOURITES, MINE, RECENT, SYSTEM, WAITING } from '@/food/keys';
+import { EXERCISES, PLAN } from '@/gym/keys';
 import { api } from './api';
 import { forgetSavedMe, readSavedMe, saveMe } from './saved-me';
 
@@ -12,9 +13,12 @@ export function createQueryClient() {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
-  // The food diary stays in memory while the app is open: without internet it can't be loaded
+  // The food diary and the plan stay in memory while the app is open: without internet it can't be loaded
   // again (NFR-1.4). Search results are still forgotten after a while.
-  for (const queryKey of [['day'], RECENT, FAVOURITES, MINE, SYSTEM, WAITING])
+  for (const queryKey of [
+    ...[['day'], RECENT, FAVOURITES, MINE, SYSTEM, WAITING],
+    ...[EXERCISES, PLAN],
+  ])
     client.setQueryDefaults(queryKey, { gcTime: Infinity });
   return client;
 }

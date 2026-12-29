@@ -1,4 +1,5 @@
-// Home: the food diary of one day (FR-1.23 to FR-1.30). It opens on today.
+// Home: today's workout (FR-2.11) and the food diary of one day (FR-1.23 to FR-1.30). It opens on
+// today.
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
@@ -7,6 +8,7 @@ import { addDays } from '@easyfit/shared';
 import { Button } from '@/components/Button';
 import { Notice } from '@/components/Notice';
 import { Screen } from '@/components/Screen';
+import { TabBar } from '@/components/TabBar';
 import { BottomBar } from '@/food/BottomBar';
 import { DateBar } from '@/food/DateBar';
 import { DaySummary } from '@/food/DaySummary';
@@ -14,6 +16,7 @@ import { LoadProblem } from '@/food/LoadProblem';
 import { MealCard } from '@/food/MealCard';
 import { useWaiting } from '@/food/offline';
 import { useDay, useDismissRefused, useRestoreEntry } from '@/food/queries';
+import { TodayCard } from '@/gym/TodayCard';
 import { apiErrorKey } from '@/lib/api-errors';
 import { useToday } from '@/lib/dates';
 import { formatDay } from '@/lib/format';
@@ -60,19 +63,22 @@ export default function Home() {
   return (
     <Screen
       footer={
-        removedId ? (
-          <BottomBar
-            message={t('home.undoMessage', { name: removedName ?? '' })}
-            action={t('home.undo')}
-            onAction={() =>
-              restore.mutate(removedId, {
-                onSuccess: () =>
-                  navigation.setParams({ removedId: undefined, removedName: undefined } as never),
-              })
-            }
-            loading={restore.isPending}
-          />
-        ) : null
+        <>
+          {removedId ? (
+            <BottomBar
+              message={t('home.undoMessage', { name: removedName ?? '' })}
+              action={t('home.undo')}
+              onAction={() =>
+                restore.mutate(removedId, {
+                  onSuccess: () =>
+                    navigation.setParams({ removedId: undefined, removedName: undefined } as never),
+                })
+              }
+              loading={restore.isPending}
+            />
+          ) : null}
+          <TabBar current="home" />
+        </>
       }
     >
       <View style={styles.top}>
@@ -108,6 +114,8 @@ export default function Home() {
           ) : null}
         </DaySummary>
       ) : null}
+
+      {date === today ? <TodayCard today={today} /> : null}
 
       {day.offline && day.data ? <Text style={styles.offline}>{t('offline.note')}</Text> : null}
       {refused.map(({ body, food }) => (

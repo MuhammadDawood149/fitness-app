@@ -136,9 +136,9 @@ export function sendWaiting(client: QueryClient, userId: string, stillHere = () 
 
 /**
  * Keeps the phone's copy of the food diary up to date. Used once, in the root layout, for users
- * who finished onboarding.
+ * who finished onboarding. True once the saved copies were read.
  */
-export function useOffline(ready: boolean) {
+export function useOffline(ready: boolean): boolean {
   const { loading, session } = useAuth();
   const userId = session?.user.id;
   const client = useQueryClient();
@@ -174,11 +174,11 @@ export function useOffline(ready: boolean) {
     const loaded = readSaved(active, localToday()).then((saved) => {
       if (!here) return;
       for (const { queryKey, data } of saved) {
-        // updatedAt 0 marks it as old, so it is never mistaken for a fresh answer.
+        // updatedAt 0 marks it as old, so it is never mistaken for a fresh answer. Lists that
+        // rarely change know when they were checked, and count as fresh for a while.
+        const { checkedAt = 0 } = data as { checkedAt?: number };
         if (client.getQueryData(queryKey) === undefined)
-          client.setQueryData(queryKey, data, {
-            updatedAt: queryKey === SYSTEM ? (data as SystemList).checkedAt : 0,
-          });
+          client.setQueryData(queryKey, data, { updatedAt: checkedAt });
       }
       setLoadedFor(active);
     });
@@ -232,4 +232,6 @@ export function useOffline(ready: boolean) {
       listener.remove();
     };
   }, [active, toSend, client]);
+
+  return active !== undefined && loadedFor === active;
 }

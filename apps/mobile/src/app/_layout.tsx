@@ -11,6 +11,8 @@ import { StatusBar } from 'expo-status-bar';
 import { QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
 import { useOffline } from '@/food/offline';
+import { forgetDraft } from '@/gym/draft';
+import { useKeepPlan } from '@/gym/queries';
 import { createQueryClient, useMe, useSavedMe } from '@/lib/queries';
 import { allowedOnboardingScreens, stepPath } from '@/onboarding/steps';
 
@@ -22,6 +24,15 @@ const FINISHED_SCREENS = [
   'custom-food',
   'entry',
   'copy-meal',
+  'gym',
+  'start-training',
+  'choose-plan',
+  'plan-preview',
+  'edit-plan',
+  'edit-day',
+  'exercises',
+  'exercise',
+  'custom-exercise',
   'profile',
   'profile/about',
   'profile/body',
@@ -74,11 +85,14 @@ function RootNavigator() {
   const client = useQueryClient();
   useRedirect();
   useSavedMe();
-  useOffline(me.data?.onboarding.completed === true);
+  const saved = useOffline(me.data?.onboarding.completed === true);
+  useKeepPlan(saved);
 
   // Forget the previous user's data on sign-out.
   useEffect(() => {
-    if (!session) client.clear();
+    if (session) return;
+    client.clear();
+    forgetDraft();
   }, [session, client]);
 
   const signedIn = session !== null && !recovering;
@@ -113,6 +127,15 @@ function RootNavigator() {
         <Stack.Screen name="custom-food" />
         <Stack.Screen name="entry" />
         <Stack.Screen name="copy-meal" />
+        <Stack.Screen name="gym" options={{ animation: 'none' }} />
+        <Stack.Screen name="start-training" />
+        <Stack.Screen name="choose-plan" />
+        <Stack.Screen name="plan-preview" />
+        <Stack.Screen name="edit-plan" />
+        <Stack.Screen name="edit-day" />
+        <Stack.Screen name="exercises" />
+        <Stack.Screen name="exercise" />
+        <Stack.Screen name="custom-exercise" />
         <Stack.Screen name="profile" />
       </Stack.Protected>
     </Stack>

@@ -49,3 +49,14 @@ file wins. P2-D-1 to P2-D-11 were made earlier and are in
 - P2-D-33 (FR-2.18): `GET /sessions/:id` also sends the numbers from before that workout. The summary and records are worked out from them by the shared rules, not sent by the backend.
 - P2-D-34 (FR-2.11): `GET /days/:date` stays as it is. Home shows today's workout from the plan that is on the phone, which needs no extra request and works offline.
 - P2-D-35 (FR-2.8): `PATCH /plans/:id` takes the whole plan as it should be, not single changes. Only the active plan can be changed.
+
+## Plan screens
+
+- P2-D-36 (FR-2.11, NFR-2.10): The active plan and the exercise library are kept in the phone's encrypted database. The app asks for them again once a day, and for the plan also when the Gym screen is opened and it is older than 5 minutes. A plan changed on another phone can therefore show on Home a day later.
+- P2-D-37 (section 6): "Gym tab" is a bar with Home and Gym at the bottom of these two screens. Other screens open on top, without the bar.
+- P2-D-38 (FR-2.11, FR-2.12, section 6): The button to start a workout and "done / missed / upcoming" come with milestone 6, when workouts can be logged. Until then the card on Home opens the Gym screen.
+- P2-D-39 (FR-2.8): Changes to a plan are collected on the phone and saved together with one button, which needs internet. The app asks before it throws unsaved changes away.
+- P2-D-40 (FR-2.10): A weekday holds one workout. Choosing a weekday that is taken swaps the two days, so there is never an error to solve. When editing, a day can also have no weekday.
+- P2-D-41 (section 6): Four screens were added to the seven of the SRS: the gym questions (FR-2.25), editing one day, the exercise library (FR-2.2) and creating an exercise (FR-2.3).
+- P2-D-42 (FR-2.3): For a custom exercise the app asks what is needed (nothing, dumbbells or a gym) and, if it has a weight, what kind. The hints need the kind (P2-D-5).
+- P2-D-43 (FR-2.8): An added exercise starts with 3 × 10–15 reps and 90 seconds of rest, or 3 × 20–40 seconds. A swapped one keeps the numbers of the old one, unless one counts reps and the other seconds.

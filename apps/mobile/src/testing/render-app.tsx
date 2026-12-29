@@ -14,6 +14,15 @@ import FoodDetail from '@/app/food';
 import CustomFood from '@/app/custom-food';
 import EditEntry from '@/app/entry';
 import CopyMeal from '@/app/copy-meal';
+import Gym from '@/app/gym';
+import StartTraining from '@/app/start-training';
+import ChoosePlan from '@/app/choose-plan';
+import PlanPreview from '@/app/plan-preview';
+import EditPlan from '@/app/edit-plan';
+import EditDay from '@/app/edit-day';
+import Exercises from '@/app/exercises';
+import ExerciseDetail from '@/app/exercise';
+import CustomExercise from '@/app/custom-exercise';
 import OnboardingLayout from '@/app/onboarding/_layout';
 import AboutYou from '@/app/onboarding/about-you';
 import UnderSixteen from '@/app/onboarding/under-16';
@@ -50,6 +59,15 @@ export function renderApp(initialUrl = '/') {
       'custom-food': CustomFood,
       entry: EditEntry,
       'copy-meal': CopyMeal,
+      gym: Gym,
+      'start-training': StartTraining,
+      'choose-plan': ChoosePlan,
+      'plan-preview': PlanPreview,
+      'edit-plan': EditPlan,
+      'edit-day': EditDay,
+      exercises: Exercises,
+      exercise: ExerciseDetail,
+      'custom-exercise': CustomExercise,
       'onboarding/_layout': OnboardingLayout,
       'onboarding/about-you': AboutYou,
       'onboarding/under-16': UnderSixteen,

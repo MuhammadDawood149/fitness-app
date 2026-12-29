@@ -43,6 +43,14 @@ export const api = {
   deleteEntry: jest.fn(),
   restoreEntry: jest.fn(),
   copyMeal: jest.fn(),
+  exercises: jest.fn(),
+  createExercise: jest.fn(),
+  templates: jest.fn(),
+  template: jest.fn(),
+  planSuggestion: jest.fn(),
+  activePlan: jest.fn(),
+  createPlan: jest.fn(),
+  savePlan: jest.fn(),
 };
 
 export const fullProfile: Profile = {
@@ -195,4 +203,7 @@ export function resetMockApi() {
   api.favourites.mockResolvedValue({ foods: [] });
   api.myFoods.mockResolvedValue({ foods: [] });
   api.food.mockResolvedValue({ food: biryani });
+  api.activePlan.mockResolvedValue({ plan: null });
+  api.exercises.mockResolvedValue({ exercises: [] });
+  api.templates.mockResolvedValue({ templates: [] });
 }
