@@ -1,7 +1,7 @@
 -- Deleting a user removes every row they own (FR-0.24, T-13 database half).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(13);
+select plan(20);
 
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000d', 'd@test.local');
 insert into public.profiles (user_id, display_name, sex, date_of_birth, terms_accepted_at) values
@@ -23,6 +23,20 @@ insert into public.log_entries (id, user_id, food_id, log_date, meal, grams, foo
 insert into public.favourite_foods (user_id, food_id) values
   ('00000000-0000-0000-0000-00000000000d', '10000000-0000-0000-0000-00000000000d');
 
+-- Phase 2: their own exercise, used in their plan and in a workout.
+insert into public.exercises (id, owner_id, name, primary_muscle, equipment_levels, type, load_type) values
+  ('40000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-00000000000d', 'Zzdua lift', 'back', '{full_gym}', 'weight_reps', 'barbell');
+insert into public.plans (id, user_id, name) values
+  ('52000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-00000000000d', 'Zzdua plan');
+insert into public.plan_days (id, plan_id, position, name) values
+  ('53000000-0000-0000-0000-00000000000d', '52000000-0000-0000-0000-00000000000d', 1, 'Day');
+insert into public.plan_exercises (plan_day_id, position, exercise_id, sets, rep_min, rep_max) values
+  ('53000000-0000-0000-0000-00000000000d', 1, '40000000-0000-0000-0000-00000000000d', 3, 8, 12);
+insert into public.workout_sessions (id, user_id, plan_day_id, name, session_date, started_at) values
+  ('60000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-00000000000d', '53000000-0000-0000-0000-00000000000d', 'Day', '2026-12-28', now());
+insert into public.session_sets (id, session_id, exercise_id, set_number, reps, completed_at) values
+  (gen_random_uuid(), '60000000-0000-0000-0000-00000000000d', '40000000-0000-0000-0000-00000000000d', 1, 8, now());
+
 -- Before: one row in each table.
 select results_eq($$ select count(*)::int from public.profiles where user_id = '00000000-0000-0000-0000-00000000000d' $$, array[1], 'D has a profile');
 select results_eq($$ select count(*)::int from public.weight_entries where user_id = '00000000-0000-0000-0000-00000000000d' $$, array[1], 'D has a weight entry');
@@ -31,6 +45,7 @@ select results_eq($$ select count(*)::int from public.gym_preferences where user
 
 -- Delete the sign-in, as DELETE /account will.
 delete from auth.users where id = '00000000-0000-0000-0000-00000000000d';
+select lives_ok($$ set constraints all immediate $$, 'nothing is left that points to a deleted row');
 
 -- After: nothing left anywhere.
 select is_empty($$ select 1 from auth.users where id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s sign-in is gone');
@@ -43,6 +58,13 @@ select is_empty($$ select 1 from public.foods where owner_id = '00000000-0000-00
 select is_empty($$ select 1 from public.food_servings where food_id = '10000000-0000-0000-0000-00000000000d' $$, 'and their servings');
 select is_empty($$ select 1 from public.log_entries where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s log entries are gone');
 select is_empty($$ select 1 from public.favourite_foods where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s favourites are gone');
+
+select is_empty($$ select 1 from public.exercises where owner_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s exercises are gone');
+select is_empty($$ select 1 from public.plans where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s plans are gone');
+select is_empty($$ select 1 from public.plan_days where id = '53000000-0000-0000-0000-00000000000d' $$, 'and their days');
+select is_empty($$ select 1 from public.plan_exercises where plan_day_id = '53000000-0000-0000-0000-00000000000d' $$, 'and their exercises');
+select is_empty($$ select 1 from public.workout_sessions where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s workouts are gone');
+select is_empty($$ select 1 from public.session_sets where session_id = '60000000-0000-0000-0000-00000000000d' $$, 'and their sets');
 
 select * from finish();
 rollback;

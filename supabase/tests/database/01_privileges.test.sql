@@ -2,16 +2,18 @@
 -- Fails if any grant is missing or extra, or if RLS is off on any table.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(41);
+select plan(79);
 
 -- Exactly these tables: a new table must arrive with its own grants, policies and tests.
 select tables_are(
   'public',
   array[
     'daily_targets', 'gym_preferences', 'profiles', 'weight_entries',
-    'favourite_foods', 'food_servings', 'foods', 'log_entries'
+    'favourite_foods', 'food_servings', 'foods', 'log_entries',
+    'exercises', 'workout_templates', 'template_days', 'template_exercises',
+    'plans', 'plan_days', 'plan_exercises', 'workout_sessions', 'session_sets'
   ],
-  'public has exactly the tables of Phases 0 and 1'
+  'public has exactly the tables of Phases 0 to 2'
 );
 
 -- RLS is on for every table (NFR-0.3).
@@ -56,11 +58,51 @@ select table_privs_are('public', 'favourite_foods', 'authenticated', array['DELE
 select table_privs_are('public', 'favourite_foods', 'anon', array[]::text[], 'anon: no access to favourite_foods');
 select table_privs_are('public', 'favourite_foods', 'service_role', array[]::text[], 'service_role: no access to favourite_foods');
 
+-- Phase 2: the gym tables. Templates are read only (P2-D-17); exercises and plans are never deleted.
+select ok((select relrowsecurity from pg_class where oid = 'public.exercises'::regclass), 'RLS is on for exercises');
+select table_privs_are('public', 'exercises', 'authenticated', array['INSERT', 'SELECT'], 'authenticated: insert, select on exercises');
+select table_privs_are('public', 'exercises', 'anon', array[]::text[], 'anon: no access to exercises');
+select table_privs_are('public', 'exercises', 'service_role', array[]::text[], 'service_role: no access to exercises');
+select ok((select relrowsecurity from pg_class where oid = 'public.workout_templates'::regclass), 'RLS is on for workout_templates');
+select table_privs_are('public', 'workout_templates', 'authenticated', array['SELECT'], 'authenticated: select on workout_templates');
+select table_privs_are('public', 'workout_templates', 'anon', array[]::text[], 'anon: no access to workout_templates');
+select table_privs_are('public', 'workout_templates', 'service_role', array[]::text[], 'service_role: no access to workout_templates');
+select ok((select relrowsecurity from pg_class where oid = 'public.template_days'::regclass), 'RLS is on for template_days');
+select table_privs_are('public', 'template_days', 'authenticated', array['SELECT'], 'authenticated: select on template_days');
+select table_privs_are('public', 'template_days', 'anon', array[]::text[], 'anon: no access to template_days');
+select table_privs_are('public', 'template_days', 'service_role', array[]::text[], 'service_role: no access to template_days');
+select ok((select relrowsecurity from pg_class where oid = 'public.template_exercises'::regclass), 'RLS is on for template_exercises');
+select table_privs_are('public', 'template_exercises', 'authenticated', array['SELECT'], 'authenticated: select on template_exercises');
+select table_privs_are('public', 'template_exercises', 'anon', array[]::text[], 'anon: no access to template_exercises');
+select table_privs_are('public', 'template_exercises', 'service_role', array[]::text[], 'service_role: no access to template_exercises');
+select ok((select relrowsecurity from pg_class where oid = 'public.plans'::regclass), 'RLS is on for plans');
+select table_privs_are('public', 'plans', 'authenticated', array['INSERT', 'SELECT', 'UPDATE'], 'authenticated: insert, select, update on plans');
+select table_privs_are('public', 'plans', 'anon', array[]::text[], 'anon: no access to plans');
+select table_privs_are('public', 'plans', 'service_role', array[]::text[], 'service_role: no access to plans');
+select ok((select relrowsecurity from pg_class where oid = 'public.plan_days'::regclass), 'RLS is on for plan_days');
+select table_privs_are('public', 'plan_days', 'authenticated', array['DELETE', 'INSERT', 'SELECT', 'UPDATE'], 'authenticated: delete, insert, select, update on plan_days');
+select table_privs_are('public', 'plan_days', 'anon', array[]::text[], 'anon: no access to plan_days');
+select table_privs_are('public', 'plan_days', 'service_role', array[]::text[], 'service_role: no access to plan_days');
+select ok((select relrowsecurity from pg_class where oid = 'public.plan_exercises'::regclass), 'RLS is on for plan_exercises');
+select table_privs_are('public', 'plan_exercises', 'authenticated', array['DELETE', 'INSERT', 'SELECT', 'UPDATE'], 'authenticated: delete, insert, select, update on plan_exercises');
+select table_privs_are('public', 'plan_exercises', 'anon', array[]::text[], 'anon: no access to plan_exercises');
+select table_privs_are('public', 'plan_exercises', 'service_role', array[]::text[], 'service_role: no access to plan_exercises');
+select ok((select relrowsecurity from pg_class where oid = 'public.workout_sessions'::regclass), 'RLS is on for workout_sessions');
+select table_privs_are('public', 'workout_sessions', 'authenticated', array['DELETE', 'INSERT', 'SELECT', 'UPDATE'], 'authenticated: delete, insert, select, update on workout_sessions');
+select table_privs_are('public', 'workout_sessions', 'anon', array[]::text[], 'anon: no access to workout_sessions');
+select table_privs_are('public', 'workout_sessions', 'service_role', array[]::text[], 'service_role: no access to workout_sessions');
+select ok((select relrowsecurity from pg_class where oid = 'public.session_sets'::regclass), 'RLS is on for session_sets');
+select table_privs_are('public', 'session_sets', 'authenticated', array['DELETE', 'INSERT', 'SELECT', 'UPDATE'], 'authenticated: delete, insert, select, update on session_sets');
+select table_privs_are('public', 'session_sets', 'anon', array[]::text[], 'anon: no access to session_sets');
+select table_privs_are('public', 'session_sets', 'service_role', array[]::text[], 'service_role: no access to session_sets');
+
 -- Functions: only signed-in users may call them.
 select function_privs_are('public', 'is_admin', array[]::text[], 'anon', array[]::text[], 'anon cannot call is_admin');
 select function_privs_are('public', 'search_foods', array['text', 'integer']::text[], 'anon', array[]::text[], 'anon cannot call search_foods');
 select function_privs_are('public', 'recent_foods', array['integer']::text[], 'anon', array[]::text[], 'anon cannot call recent_foods');
 select function_privs_are('public', 'save_food', array['uuid', 'boolean', 'jsonb', 'jsonb']::text[], 'anon', array[]::text[], 'anon cannot call save_food');
+select function_privs_are('public', 'create_plan', array['uuid', 'smallint[]']::text[], 'anon', array[]::text[], 'anon cannot call create_plan');
+select function_privs_are('public', 'save_plan', array['uuid', 'text', 'jsonb']::text[], 'anon', array[]::text[], 'anon cannot call save_plan');
 
 -- And in practice: a signed-out request is refused outright (42501 = permission denied).
 set local role anon;
