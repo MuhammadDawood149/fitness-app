@@ -148,6 +148,7 @@ describe('POST /targets/preview (FR-0.15)', () => {
       targets: [],
       gym: null,
       food: { entries: [], favourites: [] },
+      workouts: { plan: null, workouts: [] },
     });
   });
 

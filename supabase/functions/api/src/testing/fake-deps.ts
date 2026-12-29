@@ -11,6 +11,7 @@ import type {
   WeightRow,
 } from '../deps.ts';
 import { FakeFoods, fakeFoodStore, type FoodData } from './fake-food-store.ts';
+import { FakeGym, fakeGymStore, type GymData } from './fake-gym-store.ts';
 
 export interface UserData {
   profile: ProfileRow | null;
@@ -18,13 +19,15 @@ export interface UserData {
   targets: TargetRow[];
   gym: GymRow | null;
   food: FoodData;
+  workouts: GymData;
 }
 
 const copy = <T>(value: T): T => structuredClone(value);
 
-function fakeStore(data: UserData, user: AuthUser, foods: FakeFoods): Store {
+function fakeStore(data: UserData, user: AuthUser, foods: FakeFoods, gym: FakeGym): Store {
   return {
     ...fakeFoodStore(data.food, user, foods),
+    ...fakeGymStore(data.workouts, user, gym),
     getProfile: async () => copy(data.profile),
     insertProfile: async (profile) => {
       if (data.profile) throw new Error('duplicate key value violates unique constraint');
@@ -83,6 +86,7 @@ export function createFakeDeps() {
   const users = new Map<string, UserData>();
   const deletedUserIds: string[] = [];
   const foods = new FakeFoods();
+  const gym = new FakeGym();
 
   const dataFor = (userId: string): UserData => {
     let data = users.get(userId);
@@ -93,6 +97,7 @@ export function createFakeDeps() {
         targets: [],
         gym: null,
         food: { entries: [], favourites: [] },
+        workouts: { plan: null, workouts: [] },
       };
       users.set(userId, data);
     }
@@ -101,7 +106,7 @@ export function createFakeDeps() {
 
   const deps: AppDeps = {
     authenticate: async (token) => tokens.get(token) ?? null,
-    storeFor: (_token, user) => fakeStore(dataFor(user.id), user, foods),
+    storeFor: (_token, user) => fakeStore(dataFor(user.id), user, foods, gym),
     admin: {
       deleteUser: async (userId) => {
         for (const [token, user] of tokens) if (user.id === userId) tokens.delete(token);
@@ -116,6 +121,8 @@ export function createFakeDeps() {
     deps,
     /** Every food in the fake database, system and custom. */
     foods,
+    /** Every exercise and template in the fake database. */
+    gym,
     deletedUserIds,
     /** Signs in a user: requests with this token act as them. */
     addUser(token: string, user: Partial<AuthUser> = {}): AuthUser {

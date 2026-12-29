@@ -2,7 +2,7 @@
 -- Fails if any grant is missing or extra, or if RLS is off on any table.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(79);
+select plan(81);
 
 -- Exactly these tables: a new table must arrive with its own grants, policies and tests.
 select tables_are(
@@ -103,6 +103,8 @@ select function_privs_are('public', 'recent_foods', array['integer']::text[], 'a
 select function_privs_are('public', 'save_food', array['uuid', 'boolean', 'jsonb', 'jsonb']::text[], 'anon', array[]::text[], 'anon cannot call save_food');
 select function_privs_are('public', 'create_plan', array['uuid', 'smallint[]']::text[], 'anon', array[]::text[], 'anon cannot call create_plan');
 select function_privs_are('public', 'save_plan', array['uuid', 'text', 'jsonb']::text[], 'anon', array[]::text[], 'anon cannot call save_plan');
+select function_privs_are('public', 'save_session', array['jsonb', 'jsonb']::text[], 'anon', array[]::text[], 'anon cannot call save_session');
+select function_privs_are('public', 'exercise_progress', array['timestamp with time zone']::text[], 'anon', array[]::text[], 'anon cannot call exercise_progress');
 
 -- And in practice: a signed-out request is refused outright (42501 = permission denied).
 set local role anon;
