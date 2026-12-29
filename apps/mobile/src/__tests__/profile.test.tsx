@@ -44,9 +44,9 @@ describe('Home (FR-0.26)', () => {
     await renderApp();
     await waitFor(() => expect(screen.getByText('Hi, Sara')).toBeOnTheScreen());
     expect(screen.getByText('1,800 kcal')).toBeOnTheScreen();
-    expect(screen.getByText('112 g')).toBeOnTheScreen();
-    expect(screen.getByText('203 g')).toBeOnTheScreen();
-    expect(screen.getByText('60 g')).toBeOnTheScreen();
+    expect(screen.getByText('0 / 112 g')).toBeOnTheScreen();
+    expect(screen.getByText('0 / 203 g')).toBeOnTheScreen();
+    expect(screen.getByText('0 / 60 g')).toBeOnTheScreen();
     expect(screen.getByText('Based on your weight, activity and goal.')).toBeOnTheScreen();
   });
 

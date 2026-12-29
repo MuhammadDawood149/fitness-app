@@ -16,6 +16,11 @@ import { allowedOnboardingScreens, stepPath } from '@/onboarding/steps';
 const SIGNED_OUT_SCREENS = ['welcome', 'email', 'verify', 'forgot-password'];
 const FINISHED_SCREENS = [
   'home',
+  'add-food',
+  'food',
+  'custom-food',
+  'entry',
+  'copy-meal',
   'profile',
   'profile/about',
   'profile/body',
@@ -101,6 +106,11 @@ function RootNavigator() {
 
       <Stack.Protected guard={signedIn && completed === true}>
         <Stack.Screen name="home" />
+        <Stack.Screen name="add-food" />
+        <Stack.Screen name="food" />
+        <Stack.Screen name="custom-food" />
+        <Stack.Screen name="entry" />
+        <Stack.Screen name="copy-meal" />
         <Stack.Screen name="profile" />
       </Stack.Protected>
     </Stack>

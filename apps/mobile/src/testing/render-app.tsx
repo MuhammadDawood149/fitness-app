@@ -9,6 +9,11 @@ import Verify from '@/app/verify';
 import ForgotPassword from '@/app/forgot-password';
 import ResetPassword from '@/app/reset-password';
 import Home from '@/app/home';
+import AddFood from '@/app/add-food';
+import FoodDetail from '@/app/food';
+import CustomFood from '@/app/custom-food';
+import EditEntry from '@/app/entry';
+import CopyMeal from '@/app/copy-meal';
 import OnboardingLayout from '@/app/onboarding/_layout';
 import AboutYou from '@/app/onboarding/about-you';
 import UnderSixteen from '@/app/onboarding/under-16';
@@ -40,6 +45,11 @@ export function renderApp(initialUrl = '/') {
       'forgot-password': ForgotPassword,
       'reset-password': ResetPassword,
       home: Home,
+      'add-food': AddFood,
+      food: FoodDetail,
+      'custom-food': CustomFood,
+      entry: EditEntry,
+      'copy-meal': CopyMeal,
       'onboarding/_layout': OnboardingLayout,
       'onboarding/about-you': AboutYou,
       'onboarding/under-16': UnderSixteen,

@@ -47,3 +47,7 @@ SRS disagree, this file wins. Phase 0's decisions (`phase-0-decisions.md`) still
 - P1-D-25 (FR-1.1, section 7): The food list and the recipes are in `supabase/food-list/foods.txt`, one line per food. `build.mjs` calculates the numbers and writes the migration. After the migration has run, changes go through the admin routes or a new migration.
 - P1-D-26 (FR-1.4): Where USDA has no such food (paneer, gur, tinda, methi leaves), the closest one is used and the food is marked as an estimate.
 - P1-D-27 (FR-1.4): The recipes are the team's own and nobody has checked them yet. Before launch, someone who cooks these dishes should read `foods.txt` (the SRS's open question 2).
+- P1-D-28 (NFR-1.3, FR-1.15): In the lists, "+" logs the amount shown in the row at once and the screen stays open for the next food. A tap on the row opens the food, to choose another amount.
+- P1-D-29 (FR-1.29): The calendar is the app's own code, so no new package and no new test build are needed.
+- P1-D-30 (P1-D-17): After adding, changing or deleting an entry, the app updates the day it already has instead of loading it again.
+- P1-D-31 (FR-1.18, FR-1.27): If the food of an entry was deleted, the entry can still be changed, in grams.
