@@ -75,9 +75,16 @@
   },
   "home": {
     "greeting": "Hi, {{name}}",
-    "targetsTitle": "Today's targets",
     "own": "This is your own target.",
-    "profile": "Your profile"
+    "profile": "Your profile",
+    "eaten": "Eaten",
+    "target": "Target",
+    "left": "left",
+    "over": "over",
+    "macro": "{{eaten}} / {{target}} g",
+    "macroSpoken": "{{name}}: {{eaten}} of {{target}} grams",
+    "undoMessage": "{{name}} removed",
+    "undo": "Undo"
   },
   "errors": {
     "invalidToday": "Your phone's date looks wrong. Please check it and try again.",
@@ -86,7 +93,10 @@
     "termsNotAccepted": "Please go back and accept the Terms of Use first.",
     "stepNotAllowed": "Please finish the earlier steps first.",
     "under16": "EasyFit is for people aged 16 and over, so this date of birth can't be saved.",
-    "customMustBeReplaced": "Your own target would be outside the safe range after this change, so it has to be replaced."
+    "customMustBeReplaced": "Your own target would be outside the safe range after this change, so it has to be replaced.",
+    "dateTooFar": "You can log food up to tomorrow, not later.",
+    "foodNotFound": "This food isn't there any more.",
+    "entryNotFound": "This entry isn't there any more."
   },
   "onboarding": {
     "progress": "Step {{step}} of {{total}}",
@@ -259,5 +269,108 @@
     "body": "This permanently deletes your profile, weights, targets and training answers, and your sign-in. It can't be undone.",
     "typeLabel": "Type DELETE to confirm",
     "button": "Delete my account"
+  },
+  "meals": {
+    "breakfast": "Breakfast",
+    "lunch": "Lunch",
+    "dinner": "Dinner",
+    "snacks": "Snacks"
+  },
+  "day": {
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "tomorrow": "Tomorrow",
+    "previous": "Previous day",
+    "next": "Next day",
+    "choose": "Choose a date",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "named": "{{name}}, {{date}}",
+    "kcal": "{{kcal}} kcal",
+    "add": "+ Add",
+    "addTo": "Add food to {{meal}}",
+    "copy": "Copy from another day",
+    "copyTo": "Copy {{meal}} from another day",
+    "empty": "Nothing here yet"
+  },
+  "food": {
+    "grams": "{{grams}} g",
+    "times": "{{quantity}} × {{serving}}",
+    "line": "{{amount}} · {{kcal}} kcal",
+    "estimated": "Estimated",
+    "estimatedNote": "Home recipes differ, so the real numbers can be a bit higher or lower.",
+    "add": {
+      "title": "Add to {{meal}}",
+      "search": "Search foods",
+      "searchPlaceholder": "For example roti or biryani",
+      "recent": "Recent",
+      "favourites": "Favourites",
+      "mine": "My foods",
+      "noRecent": "Foods you log will show here, so you can add them again with one tap.",
+      "noFavourites": "Open a food and tap \"Add to favourites\" to find it here.",
+      "noMine": "Foods you create yourself will show here.",
+      "nothing": "No food found for \"{{text}}\".",
+      "create": "Create custom food",
+      "quick": "Add {{name}}, {{amount}}",
+      "added": "Added: {{name}}",
+      "done": "Done"
+    },
+    "detail": {
+      "serving": "Serving",
+      "inGrams": "Grams",
+      "quantity": "How many?",
+      "gramsLabel": "Weight in grams",
+      "less": "Less",
+      "more": "More",
+      "quantityError": "Enter a number from 0.25 to 20, in steps of 0.25.",
+      "gramsError": "Enter a weight up to 5,000 g.",
+      "tooHeavy": "One entry can weigh up to 5,000 g.",
+      "save": "Add to {{meal}}",
+      "favourite": "Add to favourites",
+      "unfavourite": "Remove from favourites",
+      "edit": "Edit this food"
+    },
+    "custom": {
+      "title": "Create custom food",
+      "editTitle": "Edit food",
+      "name": "Name",
+      "nameError": "Enter a name.",
+      "servings": "Servings",
+      "servingsHint": "The first one is chosen when you log this food.",
+      "servingName": "Serving {{number}}",
+      "servingNamePlaceholder": "1 plate",
+      "servingGrams": "Grams",
+      "servingError": "Enter a name and a weight up to 5,000 g.",
+      "addServing": "Add another serving",
+      "removeServing": "Remove serving {{number}}",
+      "basis": "The numbers below are for",
+      "per100g": "100 g",
+      "perServing": "The first serving",
+      "kcal": "Calories (kcal)",
+      "protein": "Protein (g)",
+      "carbs": "Carbs (g)",
+      "fat": "Fat (g)",
+      "numberError": "Enter a number. Use 0 if there is none.",
+      "tooHigh": "This is more than the food can hold. Please check the numbers and the weight.",
+      "check": "The numbers you entered add up to about {{kcal}} kcal. Please check them, or save them as they are.",
+      "save": "Save food",
+      "delete": "Delete this food",
+      "deleteQuestion": "Delete this food? Days where you already logged it stay the same.",
+      "deleteYes": "Yes, delete",
+      "cancel": "Cancel"
+    },
+    "entry": {
+      "title": "Edit entry",
+      "meal": "Meal",
+      "save": "Save changes",
+      "delete": "Delete entry",
+      "missing": "This entry isn't there any more."
+    },
+    "copy": {
+      "title": "Copy {{meal}}",
+      "from": "Copy from",
+      "save": "Copy these foods",
+      "empty": "There is no food in this meal on that day."
+    }
   }
 }

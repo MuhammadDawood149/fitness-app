@@ -3,6 +3,8 @@ import { colors, fontSize, radius, spacing, touchSize } from '@/theme';
 
 type Props = {
   label: string;
+  /** What screen readers say, when the label alone isn't clear. */
+  spokenLabel?: string;
   onPress: () => void;
   variant?: 'primary' | 'secondary' | 'link' | 'danger';
   disabled?: boolean;
@@ -12,6 +14,7 @@ type Props = {
 
 export function Button({
   label,
+  spokenLabel,
   onPress,
   variant = 'primary',
   disabled = false,
@@ -23,7 +26,7 @@ export function Button({
     <Pressable
       testID={testID}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={spokenLabel ?? label}
       accessibilityState={{ disabled: inactive, busy: loading }}
       disabled={inactive}
       onPress={onPress}

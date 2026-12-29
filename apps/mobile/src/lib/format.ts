@@ -5,6 +5,21 @@ export function formatNumber(value: number): string {
   return new Intl.NumberFormat(i18n.language).format(value);
 }
 
+/** 8.75 -> "8.8": macros show at most 1 decimal (NFR-1.12). */
+export function formatMacro(value: number): string {
+  return new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(value);
+}
+
+/** "2026-12-28" -> "Mon, Dec 28" in the app's language. */
+export function formatDay(isoDate: string): string {
+  return new Intl.DateTimeFormat(i18n.language, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  }).format(new Date(`${isoDate}T00:00:00Z`));
+}
+
 /** "2000-05-17" -> "May 17, 2000" in the app's language. */
 export function formatDate(isoDate: string): string {
   return new Intl.DateTimeFormat(i18n.language, {
@@ -13,4 +28,20 @@ export function formatDate(isoDate: string): string {
     year: 'numeric',
     timeZone: 'UTC',
   }).format(new Date(`${isoDate}T00:00:00Z`));
+}
+
+/** "2026-12-01" -> "December 2026" in the app's language. */
+export function formatMonth(isoDate: string): string {
+  return new Intl.DateTimeFormat(i18n.language, {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${isoDate}T00:00:00Z`));
+}
+
+/** "2026-12-28" -> "Mon" in the app's language. */
+export function formatWeekday(isoDate: string): string {
+  return new Intl.DateTimeFormat(i18n.language, { weekday: 'short', timeZone: 'UTC' }).format(
+    new Date(`${isoDate}T00:00:00Z`),
+  );
 }

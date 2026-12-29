@@ -1,0 +1,70 @@
+// A round button with a small drawn icon. The label is only heard, by screen readers (NFR-1.10).
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { colors, radius, touchSize } from '@/theme';
+
+type Props = {
+  icon: 'left' | 'right' | 'plus' | 'minus';
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+  loading?: boolean;
+};
+
+export function IconButton({ icon, label, onPress, disabled = false, loading = false }: Props) {
+  const inactive = disabled || loading;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: inactive, busy: loading }}
+      disabled={inactive}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.button,
+        pressed && styles.pressed,
+        disabled && styles.disabled,
+      ]}
+    >
+      {loading ? <ActivityIndicator color={colors.primary} /> : null}
+      {!loading && (icon === 'left' || icon === 'right') ? (
+        <View style={[styles.chevron, icon === 'left' ? styles.left : styles.right]} />
+      ) : null}
+      {!loading && (icon === 'plus' || icon === 'minus') ? (
+        <View style={styles.cross}>
+          <View style={styles.bar} />
+          {icon === 'plus' ? <View style={[styles.bar, styles.upright]} /> : null}
+        </View>
+      ) : null}
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  button: {
+    width: touchSize,
+    height: touchSize,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surface,
+  },
+  pressed: { opacity: 0.6 },
+  disabled: { opacity: 0.3 },
+  // Arrows are two borders of a turned box, so no text character is needed.
+  chevron: { width: 11, height: 11, borderColor: colors.text },
+  left: {
+    borderLeftWidth: 2.5,
+    borderBottomWidth: 2.5,
+    marginLeft: 4,
+    transform: [{ rotate: '45deg' }],
+  },
+  right: {
+    borderRightWidth: 2.5,
+    borderTopWidth: 2.5,
+    marginRight: 4,
+    transform: [{ rotate: '45deg' }],
+  },
+  cross: { width: 16, height: 16, justifyContent: 'center' },
+  bar: { position: 'absolute', width: 16, height: 2.5, backgroundColor: colors.primary },
+  upright: { transform: [{ rotate: '90deg' }] },
+});
