@@ -1,6 +1,16 @@
 // A stand-in for the backend client (src/lib/api.ts), used in every test instead of real
 // network calls. Tests set what each call answers; by default the user has finished onboarding.
-import type { Gym, MeResponse, Profile, Target, TargetsPreviewResponse } from '@easyfit/shared';
+import { meals, nutrientsFor, sumNutrients } from '@easyfit/shared';
+import type {
+  DayResponse,
+  Entry,
+  Food,
+  Gym,
+  MeResponse,
+  Profile,
+  Target,
+  TargetsPreviewResponse,
+} from '@easyfit/shared';
 
 // The real error class, so screens can check `instanceof ApiError` as they do in the app.
 export const { ApiError } = jest.requireActual<typeof import('@/lib/api')>('@/lib/api');
@@ -17,6 +27,21 @@ export const api = {
   updateProfile: jest.fn(),
   saveWeight: jest.fn(),
   saveGym: jest.fn(),
+  day: jest.fn(),
+  searchFoods: jest.fn(),
+  recentFoods: jest.fn(),
+  favourites: jest.fn(),
+  myFoods: jest.fn(),
+  food: jest.fn(),
+  createFood: jest.fn(),
+  updateFood: jest.fn(),
+  deleteFood: jest.fn(),
+  setFavourite: jest.fn(),
+  addEntry: jest.fn(),
+  updateEntry: jest.fn(),
+  deleteEntry: jest.fn(),
+  restoreEntry: jest.fn(),
+  copyMeal: jest.fn(),
 };
 
 export const fullProfile: Profile = {
@@ -109,8 +134,62 @@ export const preview: TargetsPreviewResponse = {
   lessPrecise: false,
 };
 
+export const biryani: Food = {
+  id: 'biryani',
+  name: 'Chicken biryani',
+  isCustom: false,
+  isEstimate: true,
+  source: 'test',
+  per100g: { kcal: 160, proteinG: 8, carbsG: 20, fatG: 5 },
+  fibreG: null,
+  sugarG: null,
+  sodiumMg: null,
+  servings: [
+    { id: 'plate', name: '1 plate', grams: 300, isDefault: true },
+    { id: 'cup', name: '1 cup', grams: 180, isDefault: false },
+  ],
+};
+
+/** An entry of 1 plate of biryani (480 kcal), as the backend returns it. */
+export function entryOf(changes: Partial<Entry> = {}): Entry {
+  const grams = changes.grams ?? 300;
+  return {
+    id: 'entry-1',
+    date: '2026-12-28',
+    meal: 'lunch',
+    foodId: biryani.id,
+    foodName: biryani.name,
+    servingId: 'plate',
+    servingName: '1 plate',
+    quantity: 1,
+    per100g: biryani.per100g,
+    ...nutrientsFor(biryani.per100g, grams),
+    ...changes,
+    grams,
+  };
+}
+
+/** GET /days/:date with these entries. */
+export function dayWith(date: string, entries: Entry[] = []): DayResponse {
+  return {
+    date,
+    target: { kcal: 1800, proteinG: 112, carbsG: 203, fatG: 60 },
+    totals: sumNutrients(entries),
+    meals: meals.map((meal) => {
+      const ofMeal = entries.filter((entry) => entry.meal === meal);
+      return { meal, totals: sumNutrients(ofMeal), entries: ofMeal };
+    }),
+  };
+}
+
 export function resetMockApi() {
   for (const fn of Object.values(api)) fn.mockReset();
   api.me.mockResolvedValue(completedMe());
   api.previewTargets.mockResolvedValue(preview);
+  api.day.mockImplementation((date: string) => Promise.resolve(dayWith(date)));
+  api.recentFoods.mockResolvedValue({ recent: [] });
+  api.searchFoods.mockResolvedValue({ foods: [] });
+  api.favourites.mockResolvedValue({ foods: [] });
+  api.myFoods.mockResolvedValue({ foods: [] });
+  api.food.mockResolvedValue({ food: biryani });
 }

@@ -1,81 +1,130 @@
-// The temporary Home screen: today's four targets (FR-0.26), ready to become the Phase 1 day view.
-import { StyleSheet, Text, View } from 'react-native';
-import { router } from 'expo-router';
+// Home: the food diary of one day (FR-1.23 to FR-1.30). It opens on today.
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { addDays } from '@easyfit/shared';
 import { Button } from '@/components/Button';
+import { Notice } from '@/components/Notice';
 import { Screen } from '@/components/Screen';
-import { formatNumber } from '@/lib/format';
+import { BottomBar } from '@/food/BottomBar';
+import { DateBar } from '@/food/DateBar';
+import { DaySummary } from '@/food/DaySummary';
+import { LoadProblem } from '@/food/LoadProblem';
+import { MealCard } from '@/food/MealCard';
+import { useDay, useRestoreEntry } from '@/food/queries';
+import { apiErrorKey } from '@/lib/api-errors';
+import { useToday } from '@/lib/dates';
 import { useMe } from '@/lib/queries';
-import { colors, fontSize, radius, spacing } from '@/theme';
+import { colors, fontSize, spacing } from '@/theme';
 
-const MACROS = [
-  { label: 'onboarding.targets.protein', field: 'proteinG' },
-  { label: 'onboarding.targets.carbs', field: 'carbsG' },
-  { label: 'onboarding.targets.fat', field: 'fatG' },
-] as const;
+/** How long "Undo" is offered (FR-1.28). */
+const UNDO_MS = 5000;
 
 export default function Home() {
   const { t } = useTranslation();
   const me = useMe().data;
-  const target = me?.target;
+  const today = useToday();
+  // Empty means "today", so the app moves on by itself when a new day starts.
+  const [chosen, setChosen] = useState<string | null>(null);
+  const date = chosen ?? today;
+  const day = useDay(date);
+
+  // The edit screen passes the entry it just deleted, for Undo.
+  const { removedId, removedName } = useLocalSearchParams<{
+    removedId?: string;
+    removedName?: string;
+  }>();
+  const navigation = useNavigation();
+  const restore = useRestoreEntry();
+  useEffect(() => {
+    if (!removedId) return;
+    const timer = setTimeout(
+      () => navigation.setParams({ removedId: undefined, removedName: undefined } as never),
+      UNDO_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [removedId, navigation]);
+
+  // From today on, the profile's target counts: it is there before the day has loaded, and right
+  // at once after the user changed it. Past days keep the target they had (FR-1.23).
+  const current = me?.target ?? day.data?.target;
+  const target = date >= today ? current : (day.data?.target ?? current);
 
   return (
-    <Screen>
-      <Text style={styles.greeting} accessibilityRole="header">
-        {t('home.greeting', { name: me?.profile?.displayName ?? '' })}
-      </Text>
+    <Screen
+      footer={
+        removedId ? (
+          <BottomBar
+            message={t('home.undoMessage', { name: removedName ?? '' })}
+            action={t('home.undo')}
+            onAction={() =>
+              restore.mutate(removedId, {
+                onSuccess: () =>
+                  navigation.setParams({ removedId: undefined, removedName: undefined } as never),
+              })
+            }
+            loading={restore.isPending}
+          />
+        ) : null
+      }
+    >
+      <View style={styles.top}>
+        <Text style={styles.greeting} accessibilityRole="header">
+          {t('home.greeting', { name: me?.profile?.displayName ?? '' })}
+        </Text>
+        <Button label={t('home.profile')} variant="link" onPress={() => router.push('/profile')} />
+      </View>
+
+      <DateBar
+        date={date}
+        today={today}
+        latest={addDays(today, 1)}
+        onChange={(next) => setChosen(next === today ? null : next)}
+      />
 
       {target ? (
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>{t('home.targetsTitle')}</Text>
-          <Text style={styles.kcal}>
-            {t('onboarding.targets.kcal', { kcal: formatNumber(target.kcal) })}
-          </Text>
-          <View style={styles.macros}>
-            {MACROS.map(({ label, field }) => (
-              <View key={field} style={styles.macro}>
-                <Text style={styles.macroValue}>
-                  {t('onboarding.targets.grams', { grams: target[field] })}
+        <DaySummary eaten={day.data?.totals ?? null} target={target}>
+          {date === today && me?.target ? (
+            <View>
+              <Text style={styles.note}>
+                {t(me.target.isCustom ? 'home.own' : 'onboarding.targets.reason')}
+              </Text>
+              {me.target.limitApplied ? (
+                <Text style={styles.note}>
+                  {t(`onboarding.targets.limits.${me.target.limitApplied}`)}
                 </Text>
-                <Text style={styles.macroLabel}>{t(label)}</Text>
-              </View>
-            ))}
-          </View>
-          <Text style={styles.note}>
-            {t(target.isCustom ? 'home.own' : 'onboarding.targets.reason')}
-          </Text>
-          {target.limitApplied ? (
-            <Text style={styles.note}>{t(`onboarding.targets.limits.${target.limitApplied}`)}</Text>
+              ) : null}
+              {me.target.lessPrecise ? (
+                <Text style={styles.note}>{t('onboarding.targets.lessPrecise')}</Text>
+              ) : null}
+            </View>
           ) : null}
-          {target.lessPrecise ? (
-            <Text style={styles.note}>{t('onboarding.targets.lessPrecise')}</Text>
-          ) : null}
-        </View>
+        </DaySummary>
       ) : null}
 
-      <Button
-        label={t('home.profile')}
-        variant="secondary"
-        onPress={() => router.push('/profile')}
-      />
+      {restore.isError ? <Notice kind="error" message={t(apiErrorKey(restore.error))} /> : null}
+      {day.isError && !day.data ? <LoadProblem query={day} /> : null}
+      {day.isPending ? (
+        <ActivityIndicator color={colors.primary} accessibilityLabel={t('app.loading')} />
+      ) : null}
+      {day.data?.meals.map((meal) => (
+        <MealCard
+          key={meal.meal}
+          meal={meal}
+          onAdd={() => router.push({ pathname: '/add-food', params: { date, meal: meal.meal } })}
+          onCopy={() => router.push({ pathname: '/copy-meal', params: { date, meal: meal.meal } })}
+          onOpen={(entry) =>
+            router.push({ pathname: '/entry', params: { date, entryId: entry.id } })
+          }
+        />
+      ))}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  greeting: { fontSize: fontSize.title, fontWeight: '700', color: colors.text },
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    padding: spacing.lg,
-    gap: spacing.sm,
-    alignItems: 'center',
-  },
-  cardTitle: { fontSize: fontSize.small, fontWeight: '600', color: colors.textMuted },
-  kcal: { fontSize: fontSize.hero, fontWeight: '800', color: colors.primary },
-  macros: { flexDirection: 'row', gap: spacing.md, marginVertical: spacing.sm },
-  macro: { alignItems: 'center', minWidth: 80 },
-  macroValue: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
-  macroLabel: { fontSize: fontSize.small, color: colors.textMuted },
-  note: { fontSize: fontSize.small, color: colors.text, textAlign: 'center' },
+  top: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  greeting: { flex: 1, fontSize: fontSize.title, fontWeight: '700', color: colors.text },
+  note: { fontSize: fontSize.small, color: colors.textMuted, textAlign: 'center' },
 });

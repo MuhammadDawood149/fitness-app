@@ -12,6 +12,9 @@ const keyByCode: Partial<Record<ApiError['code'], TranslationKey>> = {
   ONBOARDING_INCOMPLETE: 'errors.stepNotAllowed',
   UNDER_16: 'errors.under16',
   CUSTOM_TARGET_MUST_BE_REPLACED: 'errors.customMustBeReplaced',
+  DATE_TOO_FAR: 'errors.dateTooFar',
+  FOOD_NOT_FOUND: 'errors.foodNotFound',
+  ENTRY_NOT_FOUND: 'errors.entryNotFound',
 };
 
 export function apiErrorKey(error: unknown): TranslationKey {

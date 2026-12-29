@@ -1,0 +1,69 @@
+// A food in a list: its name, an amount with the calories (FR-1.9), and a "+" that logs exactly
+// that amount with one tap (NFR-1.3, FR-1.15). A tap on the row opens the food.
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { nutrientsFor } from '@easyfit/shared';
+import type { Food } from '@easyfit/shared';
+import { IconButton } from '@/components/IconButton';
+import { formatNumber } from '@/lib/format';
+import { colors, fontSize, spacing, touchSize } from '@/theme';
+import { amountText } from './amount';
+import type { StartAmount } from './amount';
+
+type Props = {
+  food: Food;
+  start: StartAmount;
+  onOpen: () => void;
+  onAdd: () => void;
+  adding: boolean;
+};
+
+export function FoodRow({ food, start, onOpen, onAdd, adding }: Props) {
+  const { t } = useTranslation();
+  const serving = food.servings.find((s) => s.id === start.servingId);
+  const amount = amountText(t, {
+    servingName: serving?.name ?? null,
+    quantity: start.quantity,
+    grams: start.grams,
+  });
+  const line = t('food.line', {
+    amount,
+    kcal: formatNumber(nutrientsFor(food.per100g, start.grams).kcal),
+  });
+  return (
+    <View style={styles.row}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={food.name}
+        accessibilityHint={line}
+        onPress={onOpen}
+        style={({ pressed }) => [styles.open, pressed && styles.pressed]}
+      >
+        <Text style={styles.name}>{food.name}</Text>
+        <Text style={styles.line}>{line}</Text>
+        {food.isEstimate ? <Text style={styles.tag}>{t('food.estimated')}</Text> : null}
+      </Pressable>
+      <IconButton
+        icon="plus"
+        label={t('food.add.quick', { name: food.name, amount })}
+        onPress={onAdd}
+        loading={adding}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.border,
+  },
+  open: { flex: 1, minHeight: touchSize, justifyContent: 'center', paddingVertical: spacing.sm },
+  pressed: { opacity: 0.6 },
+  name: { fontSize: fontSize.body, fontWeight: '600', color: colors.text },
+  line: { fontSize: fontSize.small, color: colors.text },
+  tag: { fontSize: fontSize.small, color: colors.textMuted },
+});

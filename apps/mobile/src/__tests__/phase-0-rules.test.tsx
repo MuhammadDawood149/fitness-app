@@ -38,6 +38,9 @@ describe('every input has a label (NFR-0.9)', () => {
     ['/profile/body', 'done'],
     ['/profile/target', 'done'],
     ['/profile/delete-account', 'done'],
+    ['/add-food', 'done'],
+    ['/food?foodId=biryani', 'done'],
+    ['/custom-food', 'done'],
   ];
 
   it.each(screens)('%s', async (path, state) => {
@@ -51,11 +54,11 @@ describe('every input has a label (NFR-0.9)', () => {
       await waitFor(() => expect(screen).toHavePathname('/home'));
       await act(() => router.push(path as never));
     }
-    await waitFor(() => expect(screen).toHavePathname(path));
+    await waitFor(() => expect(screen).toHavePathname(path.replace(/\?.*/, '')));
 
     // Every text field, empty or not. Each must carry its visible label for screen readers.
+    await waitFor(() => expect(screen.getAllByDisplayValue(/.*/).length).toBeGreaterThan(0));
     const inputs = screen.getAllByDisplayValue(/.*/);
-    expect(inputs.length).toBeGreaterThan(0);
     for (const input of inputs) {
       expect(input.props.accessibilityLabel).toEqual(expect.any(String));
       expect(input.props.accessibilityLabel).not.toBe('');
@@ -73,8 +76,9 @@ describe('neutral wording (NFR-0.10)', () => {
   }
 
   // "Fat" the nutrient must be shown with the other targets (FR-0.15), so its label is allowed.
-  const NUTRIENT_LABELS = new Set(['onboarding.targets.fat']);
-  const JUDGING_WORDS = /\b(overweight|obese|obesity|fat|bad|skinny|ideal weight|normal weight)\b/i;
+  const NUTRIENT_LABELS = new Set(['onboarding.targets.fat', 'food.custom.fat']);
+  const JUDGING_WORDS =
+    /\b(overweight|obese|obesity|fat|bad|skinny|ideal weight|normal weight|cheat|failed|guilty)\b/i;
 
   it('no screen text uses judging words about bodies', () => {
     const offending = strings(en).filter(

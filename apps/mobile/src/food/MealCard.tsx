@@ -1,0 +1,104 @@
+// One meal on Home: its entries, the calories together, and "+ Add" (FR-1.25).
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import type { DayResponse, Entry } from '@easyfit/shared';
+import { Button } from '@/components/Button';
+import { formatNumber } from '@/lib/format';
+import { colors, fontSize, radius, spacing, touchSize } from '@/theme';
+import { amountText } from './amount';
+
+type Props = {
+  meal: DayResponse['meals'][number];
+  onAdd: () => void;
+  onCopy: () => void;
+  onOpen: (entry: Entry) => void;
+};
+
+export function MealCard({ meal: { meal, totals, entries }, onAdd, onCopy, onOpen }: Props) {
+  const { t } = useTranslation();
+  const name = t(`meals.${meal}`);
+  return (
+    <View style={styles.card}>
+      <View style={styles.head}>
+        <View style={styles.titles}>
+          <Text style={styles.name} accessibilityRole="header">
+            {name}
+          </Text>
+          <Text style={styles.muted}>{t('day.kcal', { kcal: formatNumber(totals.kcal) })}</Text>
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('day.addTo', { meal: name })}
+          onPress={onAdd}
+          style={({ pressed }) => [styles.add, pressed && styles.pressed]}
+        >
+          <Text style={styles.addText}>{t('day.add')}</Text>
+        </Pressable>
+      </View>
+      {entries.map((entry) => {
+        const kcal = t('day.kcal', { kcal: formatNumber(entry.kcal) });
+        const amount = amountText(t, entry);
+        return (
+          <Pressable
+            key={entry.id}
+            accessibilityRole="button"
+            accessibilityLabel={entry.foodName}
+            accessibilityHint={t('day.named', { name: amount, date: kcal })}
+            onPress={() => onOpen(entry)}
+            style={({ pressed }) => [styles.entry, pressed && styles.pressed]}
+          >
+            <View style={styles.titles}>
+              <Text style={styles.food}>{entry.foodName}</Text>
+              <Text style={styles.muted}>{amount}</Text>
+            </View>
+            <Text style={styles.kcal}>{kcal}</Text>
+          </Pressable>
+        );
+      })}
+      {entries.length === 0 ? (
+        <Button
+          label={t('day.copy')}
+          spokenLabel={t('day.copyTo', { meal: name })}
+          variant="link"
+          onPress={onCopy}
+        />
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    padding: spacing.md,
+  },
+  head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  titles: { flex: 1, gap: 2 },
+  name: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
+  muted: { fontSize: fontSize.small, color: colors.textMuted },
+  add: {
+    minHeight: touchSize,
+    minWidth: touchSize,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
+    backgroundColor: colors.successSurface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  addText: { fontSize: fontSize.body, fontWeight: '700', color: colors.success },
+  pressed: { opacity: 0.6 },
+  entry: {
+    minHeight: touchSize,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.sm,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+    marginTop: spacing.sm,
+  },
+  food: { fontSize: fontSize.body, color: colors.text },
+  kcal: { fontSize: fontSize.body, fontWeight: '600', color: colors.text },
+});

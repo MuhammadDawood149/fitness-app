@@ -5,9 +5,14 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-na
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, spacing } from '@/theme';
 
-type Props = { children: ReactNode; centered?: boolean };
+type Props = {
+  children: ReactNode;
+  centered?: boolean;
+  /** Stays visible at the bottom while the rest scrolls. */
+  footer?: ReactNode;
+};
 
-export function Screen({ children, centered = false }: Props) {
+export function Screen({ children, centered = false, footer }: Props) {
   return (
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView
@@ -20,6 +25,7 @@ export function Screen({ children, centered = false }: Props) {
         >
           {children}
         </ScrollView>
+        {footer}
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
