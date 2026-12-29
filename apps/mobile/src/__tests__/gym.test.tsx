@@ -59,6 +59,7 @@ const other = (today % 7) + 1;
 const planWith = (weekdays: number[]): Plan => ({
   id: id(8),
   name: 'Full body A/B',
+  createdAt: new Date().toISOString(), // so no day counts as missed
   days: templateDays.slice(0, weekdays.length).map((day, i) => ({
     ...day,
     id: `5000000${i}-0000-4000-8000-000000000000`,

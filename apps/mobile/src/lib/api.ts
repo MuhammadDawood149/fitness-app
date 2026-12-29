@@ -17,6 +17,7 @@ import {
   meResponseSchema,
   onboardingStepResponseSchema,
   planResponseSchema,
+  progressResponseSchema,
   recentFoodsResponseSchema,
   suggestionResponseSchema,
   systemFoodsResponseSchema,
@@ -24,6 +25,8 @@ import {
   targetsPreviewResponseSchema,
   templateResponseSchema,
   templatesResponseSchema,
+  workoutResponseSchema,
+  workoutsResponseSchema,
 } from '@easyfit/shared';
 import type {
   ApiErrorCode,
@@ -38,6 +41,7 @@ import type {
   PlanRequest,
   ProfilePatchRequest,
   TargetsPreviewRequest,
+  Workout,
 } from '@easyfit/shared';
 import { isAuthRetryableFetchError } from '@supabase/supabase-js';
 import type { ZodType } from 'zod';
@@ -240,4 +244,10 @@ export const api = {
   createPlan: (body: NewPlanRequest) => request('POST', '/plans', planResponseSchema, body),
   savePlan: (id: string, body: PlanRequest) =>
     request('PATCH', `/plans/${id}`, planResponseSchema, body),
+  exerciseProgress: () => request('GET', '/exercises/progress', progressResponseSchema),
+  /** The whole workout; sending it again changes it (P2-D-30). */
+  saveWorkout: ({ id, ...body }: Workout) =>
+    request('PUT', `/sessions/${id}`, workoutResponseSchema, { ...body, today: localToday() }),
+  workouts: (from: string, to: string) =>
+    request('GET', `/sessions?from=${from}&to=${to}`, workoutsResponseSchema),
 };

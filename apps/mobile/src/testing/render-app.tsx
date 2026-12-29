@@ -23,6 +23,8 @@ import EditDay from '@/app/edit-day';
 import Exercises from '@/app/exercises';
 import ExerciseDetail from '@/app/exercise';
 import CustomExercise from '@/app/custom-exercise';
+import WorkoutScreen from '@/app/workout';
+import WorkoutSummary from '@/app/workout-summary';
 import OnboardingLayout from '@/app/onboarding/_layout';
 import AboutYou from '@/app/onboarding/about-you';
 import UnderSixteen from '@/app/onboarding/under-16';
@@ -68,6 +70,8 @@ export function renderApp(initialUrl = '/') {
       exercises: Exercises,
       exercise: ExerciseDetail,
       'custom-exercise': CustomExercise,
+      workout: WorkoutScreen,
+      'workout-summary': WorkoutSummary,
       'onboarding/_layout': OnboardingLayout,
       'onboarding/about-you': AboutYou,
       'onboarding/under-16': UnderSixteen,

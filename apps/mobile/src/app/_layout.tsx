@@ -13,6 +13,8 @@ import { AuthProvider, useAuth } from '@/auth/AuthProvider';
 import { useOffline } from '@/food/offline';
 import { forgetDraft } from '@/gym/draft';
 import { useKeepPlan } from '@/gym/queries';
+import { useRestAlert } from '@/gym/rest-alert';
+import { useKeepWorkouts } from '@/gym/workouts';
 import { createQueryClient, useMe, useSavedMe } from '@/lib/queries';
 import { allowedOnboardingScreens, stepPath } from '@/onboarding/steps';
 
@@ -33,6 +35,8 @@ const FINISHED_SCREENS = [
   'exercises',
   'exercise',
   'custom-exercise',
+  'workout',
+  'workout-summary',
   'profile',
   'profile/about',
   'profile/body',
@@ -87,6 +91,8 @@ function RootNavigator() {
   useSavedMe();
   const saved = useOffline(me.data?.onboarding.completed === true);
   useKeepPlan(saved);
+  useKeepWorkouts(me.data?.onboarding.completed === true);
+  useRestAlert();
 
   // Forget the previous user's data on sign-out.
   useEffect(() => {
@@ -136,6 +142,8 @@ function RootNavigator() {
         <Stack.Screen name="exercises" />
         <Stack.Screen name="exercise" />
         <Stack.Screen name="custom-exercise" />
+        <Stack.Screen name="workout" />
+        <Stack.Screen name="workout-summary" />
         <Stack.Screen name="profile" />
       </Stack.Protected>
     </Stack>

@@ -4,7 +4,7 @@ import { QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { MeResponse } from '@easyfit/shared';
 import { useAuth } from '@/auth/AuthProvider';
 import { FAVOURITES, MINE, RECENT, SYSTEM, WAITING } from '@/food/keys';
-import { EXERCISES, PLAN } from '@/gym/keys';
+import { EXERCISES, PLAN, PROGRESS, WEEK } from '@/gym/keys';
 import { api } from './api';
 import { forgetSavedMe, readSavedMe, saveMe } from './saved-me';
 
@@ -17,7 +17,7 @@ export function createQueryClient() {
   // again (NFR-1.4). Search results are still forgotten after a while.
   for (const queryKey of [
     ...[['day'], RECENT, FAVOURITES, MINE, SYSTEM, WAITING],
-    ...[EXERCISES, PLAN],
+    ...[EXERCISES, PLAN, PROGRESS, WEEK],
   ])
     client.setQueryDefaults(queryKey, { gcTime: Infinity });
   return client;

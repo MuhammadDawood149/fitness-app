@@ -1,5 +1,5 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
-import { colors, fontSize, radius, spacing, touchSize } from '@/theme';
+import { colors, fontSize, radius, spacing, touchSize, workoutTouchSize } from '@/theme';
 
 type Props = {
   label: string;
@@ -9,6 +9,8 @@ type Props = {
   variant?: 'primary' | 'secondary' | 'link' | 'danger';
   disabled?: boolean;
   loading?: boolean;
+  /** For use during a workout (NFR-2.4). */
+  large?: boolean;
   testID?: string;
 };
 
@@ -19,6 +21,7 @@ export function Button({
   variant = 'primary',
   disabled = false,
   loading = false,
+  large = false,
   testID,
 }: Props) {
   const inactive = disabled || loading;
@@ -33,6 +36,7 @@ export function Button({
       style={({ pressed }) => [
         styles.base,
         styles[variant],
+        large && styles.large,
         pressed && variant === 'primary' && styles.primaryPressed,
         pressed && variant !== 'primary' && styles.pressed,
         inactive && styles.inactive,
@@ -57,6 +61,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
   },
+  large: { minHeight: workoutTouchSize },
   primary: { backgroundColor: colors.primary },
   primaryPressed: { backgroundColor: colors.primaryPressed },
   secondary: { borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.background },

@@ -100,6 +100,7 @@ export function fakeGymStore(data: GymData, user: AuthUser, gym: FakeGym): GymSt
       data.plan = {
         id: crypto.randomUUID(),
         name: template.name,
+        createdAt: new Date().toISOString(),
         days: copy(template.days).map((day, i) => ({
           ...day,
           id: crypto.randomUUID(),
@@ -112,6 +113,7 @@ export function fakeGymStore(data: GymData, user: AuthUser, gym: FakeGym): GymSt
       data.plan = {
         id,
         name: plan.name,
+        createdAt: data.plan.createdAt,
         days: copy(plan.days).map((day) => ({ ...day, id: day.id ?? crypto.randomUUID() })),
       };
     },

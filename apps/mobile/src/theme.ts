@@ -22,3 +22,5 @@ export const fontSize = { small: 14, body: 16, title: 26, hero: 34 } as const;
 
 // Android's minimum comfortable touch size.
 export const touchSize = 48;
+/** Buttons used during a workout (NFR-2.4). */
+export const workoutTouchSize = 56;

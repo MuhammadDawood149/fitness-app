@@ -7,14 +7,24 @@ import type { Plan } from '@easyfit/shared';
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import { TabBar } from '@/components/TabBar';
+import { Notice } from '@/components/Notice';
 import { isOffline } from '@/food/offline';
 import { DayCard } from '@/gym/DayCard';
 import { startDraft } from '@/gym/draft';
 import { Loading } from '@/gym/Loading';
-import { useActivePlan, useExercises, useGymAnswers } from '@/gym/queries';
+import { dayState } from '@/gym/progress';
+import {
+  useActivePlan,
+  useExercises,
+  useGymAnswers,
+  useLoadWorkouts,
+  useWeek,
+} from '@/gym/queries';
+import { useStart } from '@/gym/start';
 import { WeekStrip } from '@/gym/WeekStrip';
+import { dropFinished, keepFinished, useWorkouts } from '@/gym/workouts';
 import { useToday } from '@/lib/dates';
-import { weekdayName } from '@/lib/format';
+import { formatDay, weekdayName } from '@/lib/format';
 import { colors, fontSize, radius, spacing } from '@/theme';
 
 export default function Gym() {
@@ -22,12 +32,14 @@ export default function Gym() {
   const trains = useGymAnswers()?.trains === true;
   const query = useActivePlan(trains);
   const plan = query.data?.plan;
+  useLoadWorkouts(useToday());
 
   return (
     <Screen footer={<TabBar current="gym" />}>
       <Text style={styles.title} accessibilityRole="header">
         {t('gym.title')}
       </Text>
+      <KeptWorkouts />
       {!trains ? (
         <Card title={t('gym.start.title')} body={t('gym.start.body')}>
           <Button label={t('gym.start.button')} onPress={() => router.push('/start-training')} />
@@ -52,7 +64,11 @@ function PlanOverview({ plan }: { plan: Plan }) {
   const { t } = useTranslation();
   const limits = useGymAnswers()?.limitsNote;
   const exercises = useExercises();
-  const today = weekdayOf(useToday());
+  const date = useToday();
+  const today = weekdayOf(date);
+  const week = useWeek(date);
+  const start = useStart();
+  const stateOf = (day: Plan['days'][number]) => dayState(day, plan, week, date);
   const now = plan.days.find((day) => day.weekday === today);
 
   function edit() {
@@ -68,22 +84,78 @@ function PlanOverview({ plan }: { plan: Plan }) {
           {t('gym.todayIs', { workout: now?.name ?? t('gym.restDay') })}
         </Text>
       </View>
-      <WeekStrip days={plan.days} today={today} />
+      <WeekStrip days={plan.days} today={today} stateOf={stateOf} />
       {limits ? <Text style={styles.limits}>{t('gym.limits', { note: limits })}</Text> : null}
       <Loading of={[exercises]} />
       {exercises.list
-        ? plan.days.map((day) => (
-            <DayCard
-              key={day.id}
-              name={day.name}
-              note={day.weekday === null ? t('gym.anyDay') : weekdayName(day.weekday)}
-              exercises={day.exercises}
-              library={exercises.byId}
-            />
-          ))
+        ? plan.days.map((day) => {
+            const weekday = day.weekday === null ? t('gym.anyDay') : weekdayName(day.weekday);
+            const state = stateOf(day);
+            return (
+              <DayCard
+                key={day.id}
+                name={day.name}
+                note={
+                  state === 'open'
+                    ? weekday
+                    : t('day.named', { name: weekday, date: t(`gym.status.${state}`) })
+                }
+                exercises={day.exercises}
+                library={exercises.byId}
+              >
+                {start && day.exercises.length > 0 ? (
+                  <Button
+                    label={t('gym.startDay')}
+                    spokenLabel={t('gym.startNamed', { name: day.name })}
+                    variant={day === now && state !== 'done' ? 'primary' : 'secondary'}
+                    large
+                    onPress={() => start(day)}
+                  />
+                ) : null}
+              </DayCard>
+            );
+          })
         : null}
       <Button label={t('gym.edit')} variant="secondary" onPress={edit} disabled={!exercises.list} />
       <Button label={t('gym.change')} variant="link" onPress={() => router.push('/choose-plan')} />
+    </>
+  );
+}
+
+/** The workout that is going on, and finished ones that aren't sent yet. */
+function KeptWorkouts() {
+  const { t } = useTranslation();
+  const { ongoing, finished } = useWorkouts();
+  const refused = finished.filter((item) => item.refused);
+  const waiting = finished.length - refused.length;
+  return (
+    <>
+      {ongoing ? (
+        <Card title={ongoing.name} body={t('gym.goingOn')}>
+          <Button label={t('gym.continue')} large onPress={() => router.push('/workout')} />
+        </Card>
+      ) : null}
+      {waiting > 0 ? (
+        <Text style={styles.muted}>{t('gym.waiting', { count: waiting })}</Text>
+      ) : null}
+      {refused.map(({ workout }) => (
+        <View key={workout.id}>
+          <Notice
+            kind="error"
+            message={t('gym.refused', { name: workout.name, day: formatDay(workout.date) })}
+          />
+          <Button
+            label={t('common.tryAgain')}
+            variant="link"
+            onPress={() => keepFinished(workout)}
+          />
+          <Button
+            label={t('gym.deleteWorkout')}
+            variant="link"
+            onPress={() => dropFinished(workout.id)}
+          />
+        </View>
+      ))}
     </>
   );
 }

@@ -23,6 +23,11 @@ const TABLES = `
     user_id TEXT NOT NULL,
     value TEXT NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS workouts (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    value TEXT NOT NULL
+  );
 `;
 
 async function readOrMakeKey(): Promise<string> {

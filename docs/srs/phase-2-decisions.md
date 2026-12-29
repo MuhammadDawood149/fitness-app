@@ -60,3 +60,15 @@ file wins. P2-D-1 to P2-D-11 were made earlier and are in
 - P2-D-41 (section 6): Four screens were added to the seven of the SRS: the gym questions (FR-2.25), editing one day, the exercise library (FR-2.2) and creating an exercise (FR-2.3).
 - P2-D-42 (FR-2.3): For a custom exercise the app asks what is needed (nothing, dumbbells or a gym) and, if it has a weight, what kind. The hints need the kind (P2-D-5).
 - P2-D-43 (FR-2.8): An added exercise starts with 3 × 10–15 reps and 90 seconds of rest, or 3 × 20–40 seconds. A swapped one keeps the numbers of the old one, unless one counts reps and the other seconds.
+
+## Logging a workout
+
+- P2-D-44 (FR-2.19, NFR-2.3): The workout that is going on is written to the phone's encrypted database after every change. Only one workout can go on at a time. If the phone can't write, the app says so during the workout.
+- P2-D-45 (NFR-2.2): A finished workout stays on the phone until the backend has it, and is sent again every 20 seconds and when the app is opened. If the backend refuses it, the Gym screen shows it with "Try again" and "Delete". Signing out keeps workouts that aren't sent yet; deleting the account removes them.
+- P2-D-46 (FR-2.13, FR-2.22, FR-2.23): Finished workouts count for "last time", hints and records at once, also before they are sent.
+- P2-D-47 (FR-2.14): The numbers are filled in from the same set of last time. Changing a weight also changes the next sets that had the same weight. A new exercise has an empty weight, and its reps start at the lowest number of the range.
+- P2-D-48 (FR-2.16): Swapping an exercise keeps the sets that are done under the old one. The plan itself doesn't change.
+- P2-D-49 (FR-2.18): Sets that aren't done are not saved. A workout without any set done isn't saved at all. A workout that was forgotten for more than an hour ends at its last set.
+- P2-D-50 (FR-2.17): While the app is open, the phone vibrates at the end of the rest. Otherwise the phone shows a notification. From Android 14 a new app may not set exact alarms unless the user allows it in the phone's settings, so the notification can then be late. This must be tried on a real phone.
+- P2-D-51 (FR-2.10, NFR-2.9): A day counts as done if it was done on any day of this week, from Monday. "Missed" is a grey word, and is never used for days from before the plan was made. `GET /plans/active` therefore also sends when the plan was made.
+- P2-D-52 (FR-2.20): Editing and deleting past workouts comes with milestone 7, together with the history.
