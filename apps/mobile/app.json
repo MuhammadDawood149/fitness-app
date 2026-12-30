@@ -28,7 +28,7 @@
         "expo-build-properties",
         {
           "android": {
-            "extraProguardRules": "-keepclassmembers class * extends android.view.View { public <init>(android.content.Context, expo.modules.kotlin.AppContext); }"
+            "extraProguardRules": "-keep class expo.modules.gl.** { *; }"
           }
         }
       ],
