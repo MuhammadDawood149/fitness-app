@@ -1,15 +1,20 @@
 // Edit units, height and weight (FR-0.22). A new weight is saved as today's dated entry
 // (FR-0.23); height or weight changes recalculate the target (FR-0.17, T-9).
+import { useQueryClient } from '@tanstack/react-query';
 import type { ChangeResponse } from '@easyfit/shared';
 import { BodyForm } from '@/forms/BodyForm';
 import type { BodyValues } from '@/forms/BodyForm';
 import { api } from '@/lib/api';
+import { localToday } from '@/lib/dates';
 import { useMe } from '@/lib/queries';
 import { EditScreen } from '@/profile/EditScreen';
 import { ChangeFlowContext, useChange } from '@/profile/use-change';
+import { dropChange } from '@/progress/changes';
+import { WEIGHTS } from '@/progress/keys';
 
 export default function EditBody() {
   const me = useMe().data;
+  const client = useQueryClient();
   const change = useChange(
     async (values: BodyValues, confirmReplaceCustom): Promise<ChangeResponse | null> => {
       const profile = me?.profile;
@@ -29,7 +34,13 @@ export default function EditBody() {
         });
         if (result.needsConfirm) return result;
       }
-      if (weightChanged) result = await api.saveWeight(values.weightKg, confirmReplaceCustom);
+      if (weightChanged) {
+        result = await api.saveWeight(values.weightKg, confirmReplaceCustom);
+        if (!result.needsConfirm) {
+          dropChange({ kind: 'weight', date: localToday() }); // an older one that wasn't sent yet
+          void client.invalidateQueries({ queryKey: WEIGHTS });
+        }
+      }
       return result;
     },
   );

@@ -49,6 +49,10 @@ These can't be decided or done by code alone. None of them blocks Phases 1 to 3.
 - P3-D-9 (FR-3.16): A streak counts the days that were done; the free day keeps it but adds nothing.
 - P3-D-10 (NFR-3.3): `POST /weights` accepts the `date` of the weigh-in, so a weight that waited for internet lands on its own day. An older one never changes the target.
 - P3-D-11 (FR-3.10): The side of a pain is left out for parts without sides, such as the neck.
+- P3-D-13 (FR-3.1, FR-3.8, NFR-3.3): Weights, check-ins, measurements and water are all saved the same way: first on the phone, then sent. The phone keeps one change per kind and day, and a newer one replaces it, so nothing is sent twice.
+- P3-D-14 (FR-3.14): The phone applies the "see a doctor" rule itself with the shared formula, so the suggestion also comes without internet.
+- P3-D-15 (FR-3.7): Progress photos (Could) are not built yet. They need the camera, and so a new native package and a new build of the app.
+- P3-D-16 (section 6): The Progress tab is called "Body", as in the approved design. Weigh-ins are for today only, on a ruler that starts at the last weight. The profile keeps the field for typing a weight.
 - P3-D-12 (section 4): `measurements` has no separate id: the user and the day are the key.
 
 ## Phase 4: AI coach

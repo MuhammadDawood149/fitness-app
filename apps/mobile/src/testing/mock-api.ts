@@ -57,6 +57,15 @@ export const api = {
   workout: jest.fn(),
   deleteWorkout: jest.fn(),
   exerciseHistory: jest.fn(),
+  weights: jest.fn(),
+  checkIns: jest.fn(),
+  saveCheckIn: jest.fn(),
+  measurements: jest.fn(),
+  saveMeasurement: jest.fn(),
+  saveWater: jest.fn(),
+  streaks: jest.fn(),
+  weeks: jest.fn(),
+  weekSummary: jest.fn(),
 };
 
 export const fullProfile: Profile = {
@@ -221,4 +230,15 @@ export function resetMockApi() {
   api.workouts.mockResolvedValue({ workouts: [] });
   api.deleteWorkout.mockResolvedValue({ done: true });
   api.exerciseHistory.mockResolvedValue({ workouts: [] });
+  api.weights.mockResolvedValue({ weights: [] });
+  api.checkIns.mockResolvedValue({ checkIns: [] });
+  api.saveCheckIn.mockImplementation((date, body) =>
+    Promise.resolve({ checkIn: { date, ...body }, seeDoctor: false }),
+  );
+  api.measurements.mockResolvedValue({ measurements: [] });
+  api.saveMeasurement.mockImplementation((body) => Promise.resolve({ measurements: [body] }));
+  api.saveWater.mockImplementation((_date, water) => Promise.resolve({ water }));
+  const none = { current: 0, longest: 0 };
+  api.streaks.mockResolvedValue({ food: none, checkIn: none });
+  api.weeks.mockResolvedValue({ weeks: [] });
 }

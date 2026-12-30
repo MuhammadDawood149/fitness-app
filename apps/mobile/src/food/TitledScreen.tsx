@@ -16,6 +16,8 @@ type Props = {
   body?: BodyWish;
   /** Next to the body. */
   notes?: ReactNode;
+  /** Where the sheet starts, as in Screen. */
+  height?: number;
 };
 
 /** Back one screen, or to Home if there is none. */
@@ -24,12 +26,12 @@ export function goBack() {
   else router.replace('/home');
 }
 
-export function TitledScreen({ title, children, footer, body, notes }: Props) {
+export function TitledScreen({ title, children, footer, body, notes, height }: Props) {
   const { t } = useTranslation();
   const back = <IconButton icon="left" label={t('common.back')} onPress={goBack} />;
   if (body) {
     return (
-      <Screen footer={footer} hero={{ top: back, title, notes, body }}>
+      <Screen footer={footer} hero={{ top: back, title, notes, body, height }}>
         {children}
       </Screen>
     );

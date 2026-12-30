@@ -28,6 +28,7 @@ import { useRestAlert } from '@/gym/rest-alert';
 import { useKeepWorkouts } from '@/gym/workouts';
 import { createQueryClient, useMe, useSavedMe } from '@/lib/queries';
 import { allowedOnboardingScreens, stepPath } from '@/onboarding/steps';
+import { useKeepChanges } from '@/progress/changes';
 import { useLook } from '@/theme';
 
 // Screens have no background of their own here: the 3D body stands behind them (DS-4).
@@ -63,6 +64,12 @@ const FINISHED_SCREENS = [
   'workout-history',
   'past-workout',
   'edit-workout',
+  'progress',
+  'weigh-in',
+  'check-in',
+  'measurements',
+  'measure',
+  'weekly-summary',
   'profile',
   'profile/about',
   'profile/body',
@@ -119,6 +126,7 @@ function RootNavigator() {
   const saved = useOffline(me.data?.onboarding.completed === true);
   useKeepPlan(saved);
   useKeepWorkouts(me.data?.onboarding.completed === true);
+  useKeepChanges(me.data?.onboarding.completed === true);
   useRestAlert();
   usePersonOnStage();
 
@@ -179,6 +187,12 @@ function RootNavigator() {
         <Stack.Screen name="workout-history" />
         <Stack.Screen name="past-workout" />
         <Stack.Screen name="edit-workout" />
+        <Stack.Screen name="progress" options={{ animation: 'none' }} />
+        <Stack.Screen name="weigh-in" />
+        <Stack.Screen name="check-in" />
+        <Stack.Screen name="measurements" />
+        <Stack.Screen name="measure" />
+        <Stack.Screen name="weekly-summary" />
         <Stack.Screen name="profile" />
       </Stack.Protected>
     </Stack>

@@ -3,23 +3,30 @@
 // - waiting: foods logged without internet that still have to be sent. These must not get lost.
 // - workouts: the workout that is going on, and finished ones that still have to be sent. Neither
 //   must these (NFR-2.3).
+// - changes: weights, check-ins, measurements and water that still have to be sent (NFR-3.3).
 import { z } from 'zod';
 import {
   addDays,
+  checkInsResponseSchema,
   dayResponseSchema,
   exercisesResponseSchema,
   foodSchema,
   foodsResponseSchema,
+  measurementsResponseSchema,
   newEntryRequestSchema,
   planResponseSchema,
   progressResponseSchema,
   recentFoodsResponseSchema,
+  streaksResponseSchema,
   systemFoodsResponseSchema,
+  weightsResponseSchema,
   workoutsResponseSchema,
 } from '@easyfit/shared';
 import { EXERCISES, PLAN, PROGRESS, WEEK } from '@/gym/keys';
 import { keptWorkoutSchema, type KeptWorkout } from '@/gym/workout';
 import { phoneDb } from '@/lib/phone-db';
+import { changeSchema, type Change } from '@/progress/change';
+import { CHECK_INS, MEASUREMENTS, STREAKS, WEIGHTS } from '@/progress/keys';
 import { FAVOURITES, MINE, RECENT, SYSTEM, dayKey } from './keys';
 
 /** Today and the 7 days before it stay readable without internet (NFR-1.4). */
@@ -65,6 +72,10 @@ const LISTS = [
   { name: 'exercises', key: EXERCISES, schema: exerciseListSchema },
   { name: 'progress', key: PROGRESS, schema: savedProgressSchema },
   { name: 'week', key: WEEK, schema: savedWeekSchema },
+  { name: 'weights', key: WEIGHTS, schema: weightsResponseSchema },
+  { name: 'checkIns', key: CHECK_INS, schema: checkInsResponseSchema },
+  { name: 'measurements', key: MEASUREMENTS, schema: measurementsResponseSchema },
+  { name: 'streaks', key: STREAKS, schema: streaksResponseSchema },
 ];
 
 /** The name an answer is saved under, or null if it isn't kept on the phone. */
@@ -140,6 +151,7 @@ export function forgetUser(userId: string): Promise<void> {
     await db?.runAsync('DELETE FROM saved WHERE user_id = ?', userId);
     await db?.runAsync('DELETE FROM waiting WHERE user_id = ?', userId);
     await db?.runAsync('DELETE FROM workouts WHERE user_id = ?', userId);
+    await db?.runAsync('DELETE FROM changes WHERE user_id = ?', userId);
   }).catch(() => undefined);
 }
 
@@ -208,5 +220,37 @@ export function removeWorkout(id: string): Promise<void> {
   return inOrder(async () => {
     const db = await phoneDb();
     await db?.runAsync('DELETE FROM workouts WHERE id = ?', id);
+  });
+}
+
+/** The weights, check-ins, measurements and water that still have to be sent. */
+export function readChanges(userId: string): Promise<Change[]> {
+  return inOrder(async () => {
+    const db = await phoneDb();
+    const rows = await db?.getAllAsync<{ value: string }>(
+      'SELECT value FROM changes WHERE user_id = ?',
+      userId,
+    );
+    return (rows ?? []).flatMap(({ value }) => parse(changeSchema, value) ?? []);
+  }).catch(() => []);
+}
+
+/** Adds a change, or replaces the one with the same id. */
+export function putChange(userId: string, id: string, change: Change): Promise<void> {
+  return inOrder(async () => {
+    const db = await phoneDb();
+    await db?.runAsync(
+      'INSERT OR REPLACE INTO changes (user_id, id, value) VALUES (?, ?, ?)',
+      userId,
+      id,
+      JSON.stringify(change),
+    );
+  });
+}
+
+export function removeChange(userId: string, id: string): Promise<void> {
+  return inOrder(async () => {
+    const db = await phoneDb();
+    await db?.runAsync('DELETE FROM changes WHERE user_id = ? AND id = ?', userId, id);
   });
 }

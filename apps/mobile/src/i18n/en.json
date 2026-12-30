@@ -387,6 +387,7 @@
   "tabs": {
     "home": "Food",
     "gym": "Gym",
+    "progress": "Body",
     "profile": "You"
   },
   "gym": {
@@ -646,5 +647,183 @@
   },
   "theme": {
     "dark": "Dark mode"
+  },
+  "progress": {
+    "weight": "Weight",
+    "trendWeight": "Weight trend",
+    "cm": "{{length}} cm",
+    "in": "{{length}} in",
+    "nameCm": "{{name}} (cm)",
+    "nameIn": "{{name}} (inches)",
+    "fewWeights": "Log a few more weigh-ins to see your trend",
+    "sameThisWeek": "The same as last week",
+    "lessThisWeek": "{{weight}} less this week",
+    "moreThisWeek": "{{weight}} more this week",
+    "steady": "Your trend is steady",
+    "down": "Your trend is going down",
+    "up": "Your trend is going up",
+    "chartHint": "Each dot is a weigh-in. The line is your trend: it leaves out the ups and downs from day to day.",
+    "chartSpoken_one": "Weight from {{from}} to {{to}}, {{count}} weigh-in. The trend goes from {{first}} to {{last}}.",
+    "chartSpoken_other": "Weight from {{from}} to {{to}}, {{count}} weigh-ins. The trend goes from {{first}} to {{last}}.",
+    "target": "Target: {{weight}}",
+    "toGo": "{{weight}} to go",
+    "reached": "Reached",
+    "highest": "Highest: {{weight}}",
+    "lowest": "Lowest: {{weight}}",
+    "ranges": {
+      "title": "Show",
+      "weeks4": "4 weeks",
+      "months3": "3 months",
+      "year": "1 year",
+      "all": "All"
+    },
+    "streaks": "Streaks",
+    "streak": {
+      "food": "Food logged",
+      "checkIn": "Check-in done"
+    },
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "newStreak": "New streak starts today",
+    "longest_one": "Longest: {{count}} day",
+    "longest_other": "Longest: {{count}} days",
+    "freeDay": "One free day each week keeps your streak.",
+    "display": {
+      "title": "Weight on the Food screen",
+      "number": "Show it",
+      "trend": "Only the direction",
+      "hidden": "Hide it"
+    },
+    "askTarget": "Your weight of {{day}} is not saved yet. Your own calorie target is too low for it. Use the calculated target instead?",
+    "useNewTarget": "Use the calculated target",
+    "dropWeight": "Don't save this weight",
+    "refused": {
+      "weight": "Your weight of {{day}} couldn't be saved. Please enter it again.",
+      "checkIn": "Your check-in of {{day}} couldn't be saved. Check-ins can only be sent for the last 7 days.",
+      "measurement": "Your measurements of {{day}} couldn't be saved. Please enter them again.",
+      "water": "Your water of {{day}} couldn't be saved. Please enter it again."
+    },
+    "weighIn": {
+      "open": "Weigh in",
+      "today": "{{unit}} today",
+      "last": "Last time: {{weight}}",
+      "save": "Save weight"
+    },
+    "water": {
+      "title": "Water",
+      "of_one": "{{glasses}} of {{count}} glass",
+      "of_other": "{{glasses}} of {{count}} glasses",
+      "less": "One glass less",
+      "more": "Add a glass (250 ml)",
+      "goal": "Glasses a day",
+      "changeGoal": "Change your goal"
+    },
+    "ratings": {
+      "1": "Very low",
+      "2": "Low",
+      "3": "OK",
+      "4": "Good",
+      "5": "Very good"
+    },
+    "checkIn": {
+      "title": "How are you?",
+      "rowHint": "Today and the last 7 days",
+      "cardTitle": "How are you today?",
+      "cardText": "It takes 15 seconds.",
+      "open": "Check in",
+      "notToday": "Not today",
+      "day": "Day",
+      "energy": "Energy",
+      "sleepQuality": "Sleep quality",
+      "mood": "Mood",
+      "rate": "{{title}}: {{word}}",
+      "sleepHours": "Sleep",
+      "hours": "{{hours}} h",
+      "digestion": "Digestion: did you feel any of these?",
+      "pain": "Did anything hurt?",
+      "level": "How strong",
+      "outOf10": "{{level}} of 10",
+      "duringWorkout": "It started during a workout",
+      "note": "Note",
+      "rateFirst": "Choose energy, sleep and mood first.",
+      "usual": "Nothing unusual",
+      "save": "Save",
+      "saved": "Saved",
+      "seeDoctor": "This pain is strong or keeps coming back. It is a good idea to show it to a doctor or physiotherapist."
+    },
+    "symptoms": {
+      "bloating": "Bloating",
+      "acidity": "Acidity or heartburn",
+      "constipation": "Constipation",
+      "loose_stools": "Loose stools",
+      "nausea": "Nausea"
+    },
+    "severity": {
+      "mild": "Mild",
+      "moderate": "Moderate",
+      "strong": "Strong"
+    },
+    "parts": {
+      "knee": "Knee",
+      "lower_back": "Lower back",
+      "shoulder": "Shoulder",
+      "elbow": "Elbow",
+      "wrist": "Wrist",
+      "neck": "Neck",
+      "other": "Somewhere else"
+    },
+    "sides": {
+      "left": "Left",
+      "right": "Right",
+      "both": "Both"
+    },
+    "measures": {
+      "waist": "Waist",
+      "hips": "Hips",
+      "chest": "Chest",
+      "neck": "Neck",
+      "arm": "Upper arm",
+      "thigh": "Thigh"
+    },
+    "measurements": {
+      "title": "Measurements",
+      "short": "Size",
+      "rowHint": "Waist, hips, chest and more",
+      "last": "Last time: {{date}}",
+      "none": "You have no measurements yet.",
+      "first": "First time",
+      "same": "The same",
+      "less": "{{length}} less",
+      "more": "{{length}} more",
+      "chart": "Shows or hides the chart",
+      "chartSpoken": "{{name}}: {{first}} on {{from}}, {{last}} on {{to}}.",
+      "add": "Measure",
+      "how": "Fill in only what you measured. Keep the tape flat and not tight.",
+      "save": "Save measurements",
+      "error": "Enter a number from {{min}} to {{max}}."
+    },
+    "week": {
+      "title": "Your week",
+      "ready": "Your last week is ready to look at",
+      "rowHint": "See how your last week went",
+      "none": "Your first summary comes after your first week.",
+      "ofSeven": "{{days}} of 7",
+      "daysLogged": "days with food logged",
+      "dates": "{{from}} to {{to}}",
+      "nothing": "Not enough data",
+      "food": "Food",
+      "protein": "Protein",
+      "average": "on average",
+      "averageOf": "on average, target {{target}}",
+      "grams": "{{grams}} g",
+      "workouts": "Workouts",
+      "of": "{{done}} of {{planned}}",
+      "trend": "change of your trend",
+      "sleep": "Sleep",
+      "symptom": "Most common symptom",
+      "noSymptom": "None",
+      "others": "Other weeks",
+      "weekOf": "Week"
+    }
   }
 }

@@ -29,6 +29,12 @@ import PastWorkout from '@/app/past-workout';
 import WorkoutHistory from '@/app/workout-history';
 import WorkoutScreen from '@/app/workout';
 import WorkoutSummary from '@/app/workout-summary';
+import Progress from '@/app/progress';
+import WeighIn from '@/app/weigh-in';
+import CheckIn from '@/app/check-in';
+import Measurements from '@/app/measurements';
+import Measure from '@/app/measure';
+import WeeklySummary from '@/app/weekly-summary';
 import OnboardingLayout from '@/app/onboarding/_layout';
 import AboutYou from '@/app/onboarding/about-you';
 import UnderSixteen from '@/app/onboarding/under-16';
@@ -80,6 +86,12 @@ export function renderApp(initialUrl = '/') {
       'workout-history': WorkoutHistory,
       'past-workout': PastWorkout,
       'edit-workout': EditWorkout,
+      progress: Progress,
+      'weigh-in': WeighIn,
+      'check-in': CheckIn,
+      measurements: Measurements,
+      measure: Measure,
+      'weekly-summary': WeeklySummary,
       'onboarding/_layout': OnboardingLayout,
       'onboarding/about-you': AboutYou,
       'onboarding/under-16': UnderSixteen,

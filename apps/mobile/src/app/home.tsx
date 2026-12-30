@@ -24,6 +24,14 @@ import { apiErrorKey } from '@/lib/api-errors';
 import { useToday } from '@/lib/dates';
 import { formatDay, formatNumber } from '@/lib/format';
 import { useMe } from '@/lib/queries';
+import {
+  ChangeProblems,
+  CheckInCard,
+  LastWeekRow,
+  WaterCard,
+  WeightCard,
+} from '@/progress/HomeCards';
+import { useDayProgress } from '@/progress/queries';
 import { fontSize, spacing, themed, useColors } from '@/theme';
 
 /** How long "Undo" is offered (FR-1.28). */
@@ -44,6 +52,7 @@ export default function Home() {
   const [chosen, setChosen] = useState<string | null>(null);
   const date = chosen ?? today;
   const day = useDay(date);
+  const progress = useDayProgress(day.data);
   const waiting = useWaiting() ?? [];
   const waitingIds = new Set(waiting.map((item) => item.body.id));
   const refused = waiting.filter((item) => item.refused);
@@ -141,7 +150,16 @@ export default function Home() {
         </DaySummary>
       ) : null}
 
-      {date === today ? <TodayCard today={today} /> : null}
+      <ChangeProblems />
+      {date === today ? (
+        <>
+          {progress && !progress.checkedIn ? <CheckInCard today={today} /> : null}
+          <LastWeekRow today={today} />
+          <TodayCard today={today} />
+          <WeightCard today={today} />
+        </>
+      ) : null}
+      {progress && date <= today ? <WaterCard date={date} water={progress.water} /> : null}
 
       {day.offline && day.data ? <Text style={styles.offline}>{t('offline.note')}</Text> : null}
       {refused.map(({ body, food }) => (

@@ -29,6 +29,14 @@ import {
   workoutDetailResponseSchema,
   workoutResponseSchema,
   workoutsResponseSchema,
+  checkInResponseSchema,
+  checkInsResponseSchema,
+  measurementsResponseSchema,
+  streaksResponseSchema,
+  waterResponseSchema,
+  weeklySummaryResponseSchema,
+  weeksResponseSchema,
+  weightsResponseSchema,
 } from '@easyfit/shared';
 import type {
   ApiErrorCode,
@@ -44,6 +52,9 @@ import type {
   ProfilePatchRequest,
   TargetsPreviewRequest,
   Workout,
+  CheckInAnswers,
+  Measurement,
+  Water,
 } from '@easyfit/shared';
 import { isAuthRetryableFetchError } from '@supabase/supabase-js';
 import type { ZodType } from 'zod';
@@ -174,10 +185,11 @@ export const api = {
   updateProfile: (body: WithoutToday<ProfilePatchRequest>) =>
     request('PATCH', '/profile', changeResponseSchema, { ...body, today: localToday() }),
 
-  /** Today's weight (FR-0.23); same ask-first rule as updateProfile (D-13). */
-  saveWeight: (weightKg: number, confirmReplaceCustom?: boolean) =>
+  /** A day's weight (FR-0.23, FR-3.1); same ask-first rule as updateProfile (D-13). */
+  saveWeight: (weightKg: number, confirmReplaceCustom?: boolean, date = localToday()) =>
     request('POST', '/weights', changeResponseSchema, {
       today: localToday(),
+      date,
       weightKg,
       confirmReplaceCustom,
     }),
@@ -256,4 +268,27 @@ export const api = {
     request('GET', `/exercises/${id}/history`, exerciseHistoryResponseSchema),
   workouts: (from: string, to: string) =>
     request('GET', `/sessions?from=${from}&to=${to}`, workoutsResponseSchema),
+
+  // ---- Progress (Phase 3 SRS section 4) ----
+
+  /** Every weight, oldest first. */
+  weights: () => request('GET', '/progress/weight', weightsResponseSchema),
+  checkIns: (from: string, to: string) =>
+    request('GET', `/check-ins?from=${from}&to=${to}`, checkInsResponseSchema),
+  saveCheckIn: (date: string, body: CheckInAnswers) =>
+    request('PUT', `/check-ins/${date}`, checkInResponseSchema, { ...body, today: localToday() }),
+  measurements: () => request('GET', '/measurements', measurementsResponseSchema),
+  saveMeasurement: (body: Measurement) =>
+    request('POST', '/measurements', measurementsResponseSchema, { ...body, today: localToday() }),
+  saveWater: (date: string, body: Water) =>
+    request('PUT', `/water/${date}`, waterResponseSchema, { ...body, today: localToday() }),
+  streaks: () => request('GET', `/streaks?today=${localToday()}`, streaksResponseSchema),
+  weeks: () => request('GET', `/summaries/weekly?today=${localToday()}`, weeksResponseSchema),
+  /** `week` is a Monday. */
+  weekSummary: (week: string) =>
+    request(
+      'GET',
+      `/summaries/weekly?today=${localToday()}&week=${week}`,
+      weeklySummaryResponseSchema,
+    ),
 };

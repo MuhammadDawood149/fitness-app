@@ -23,6 +23,12 @@ const TABLES = `
     user_id TEXT NOT NULL,
     value TEXT NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS changes (
+    user_id TEXT NOT NULL,
+    id TEXT NOT NULL,
+    value TEXT NOT NULL,
+    PRIMARY KEY (user_id, id)
+  );
   CREATE TABLE IF NOT EXISTS workouts (
     id TEXT PRIMARY KEY,
     user_id TEXT NOT NULL,
