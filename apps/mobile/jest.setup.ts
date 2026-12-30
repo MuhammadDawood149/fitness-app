@@ -11,6 +11,16 @@ jest.mock('@/lib/api', () => jest.requireActual('@/testing/mock-api'));
 // Tests have no graphics chip: the body's view is there, but never starts drawing.
 jest.mock('expo-gl', () => ({ GLView: () => null }));
 
+// The real one is slow to load, and the root layout uses it: the first test of a file would run out
+// of time. Tests about notifications have their own stand-in.
+jest.mock('expo-notifications', () => ({
+  getPermissionsAsync: async () => ({ granted: false, canAskAgain: false }),
+  setNotificationChannelAsync: async () => null,
+  getAllScheduledNotificationsAsync: async () => [],
+  cancelScheduledNotificationAsync: async () => undefined,
+  AndroidImportance: {},
+}));
+
 beforeEach(() => {
   resetMockSupabase();
   resetMockApi();
