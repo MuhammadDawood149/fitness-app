@@ -8,6 +8,9 @@ import { resetMockSupabase } from '@/testing/mock-supabase';
 jest.mock('@/lib/supabase', () => jest.requireActual('@/testing/mock-supabase'));
 jest.mock('@/lib/api', () => jest.requireActual('@/testing/mock-api'));
 
+// Tests have no graphics chip: the body's view is there, but never starts drawing.
+jest.mock('expo-gl', () => ({ GLView: () => null }));
+
 beforeEach(() => {
   resetMockSupabase();
   resetMockApi();

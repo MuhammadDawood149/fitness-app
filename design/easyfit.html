@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EasyFit app design</title>
+<style>
+/* Tokens. Everything below uses only these. */
+:root{--cols:4;--gap:24px;--side:20px;--s1:4px;--s2:8px;--s3:16px;--s4:24px;--s5:48px;--s6:96px;
+--head:clamp(4.5rem,26vw,6.4rem);--body:1.125rem;--label:.9375rem;
+--t:150ms;--ease:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box;margin:0}
+body{background:#BDB9B6;min-height:100vh;display:grid;place-items:center;padding:20px 0;font-family:Bahnschrift,"DIN Alternate","Barlow",system-ui,sans-serif}
+#app{--bg:#E9E6E4;--ink:#0B0908;--soft:#5C5653;--line:#C9C3BF;--accent:#FF5A1F;--onAccent:#0B0908;position:relative;isolation:isolate;width:390px;height:850px;overflow:hidden;background:var(--bg);color:var(--ink);border-radius:44px;font-size:var(--body);line-height:1.5;user-select:none}
+#app.dark{--bg:#0B0908;--ink:#F4F0ED;--soft:#A8A09B;--line:#38322F}
+@media(max-width:430px){body{padding:0}#app{width:100vw;border-radius:0}}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#st{z-index:1}#goo{z-index:5}#goo.behind{z-index:0}
+button,input{font:inherit;color:inherit;background:none;border:0;padding:0;border-radius:0}
+button{cursor:pointer;text-align:start;transition:transform var(--t) var(--ease),color var(--t) var(--ease),background-color var(--t) var(--ease)}
+button:active{transform:scale(.97);transition-duration:0s}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+h2{font-size:var(--head);font-stretch:75%;font-weight:700;line-height:.86;letter-spacing:-.025em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.l{font-size:var(--label);color:var(--soft)}
+section{position:absolute;inset:0;z-index:2;visibility:hidden;opacity:0;transition:opacity .25s,visibility .25s}
+section.on{visibility:visible;opacity:1;transition-delay:.12s}
+section>*{position:absolute;left:var(--side)}
+.w4{right:var(--side)}.w2{width:calc((100% - 2*var(--side) - 3*var(--gap))/2 + var(--gap))}
+header{position:absolute;z-index:3;left:var(--side);top:16px;display:flex;align-items:center;gap:var(--s2);height:48px;font-size:var(--label)}
+#back{width:32px;height:48px;font-size:var(--body)}#back[hidden]{display:none}
+#sw{position:absolute;z-index:6;right:calc(var(--side) - 14px);top:12px;width:56px;height:56px;display:grid;place-items:center}
+.blob{display:inline-block;background:var(--ink);animation:b 3s infinite ease-in-out}#sw .blob{width:26px;height:26px;transition:transform .2s}#sw.sq .blob{transform:scale(1.5,.5)}
+@keyframes b{0%,100%{border-radius:58% 42% 46% 54%/50% 58% 42% 50%}50%{border-radius:42% 58% 60% 40%/58% 44% 56% 42%}}
+/* the one main button */
+.main{bottom:72px;right:var(--side);height:56px;background:var(--accent);color:var(--onAccent);font-weight:700;padding:0 var(--s3);display:flex;justify-content:space-between;align-items:center}
+.main::after{content:"→";transition:transform var(--t) var(--ease)}.main[data-is=wait]::after{content:"…"}.main[data-is=ok]::after{content:"✓"}.main[data-is=bad]::after{content:"!"}
+.link{min-height:48px;display:inline-flex;align-items:center;gap:var(--s2)}
+.row{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;border-top:1px solid var(--line)}
+.row:not(button){cursor:default}
+.pick{color:var(--soft)}.pick[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:4px;text-underline-offset:8px}
+@media(hover:hover){.main:hover{background:#FF7443}.main:hover::after{transform:translateX(2px)}.link:hover,.row:is(button):hover,nav button:hover{color:var(--soft)}}
+nav{position:absolute;z-index:3;left:var(--side);right:var(--side);bottom:12px;display:grid;grid-template-columns:repeat(var(--cols),1fr);column-gap:var(--gap);transition:opacity .25s}
+nav button{height:48px;color:var(--soft)}nav button[aria-current]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:4px;text-underline-offset:8px}
+.bare nav,.bare #back{opacity:0;visibility:hidden}.sunk nav button,.sunk nav button[aria-current]{color:var(--bg)}.sunk nav button:not([aria-current]){opacity:.72}
+/* screens */
+#ltr span{display:inline-block;animation:up .55s var(--ease) both;animation-delay:calc(var(--i)*30ms + 100ms)}#open .a1{animation:up .45s var(--ease) .5s both}#open .a2{animation:up .45s var(--ease) .7s both}
+@keyframes up{from{opacity:0;transform:translateY(24px);filter:blur(6px)}}
+#ltr .i{position:relative}#ltr .blob{position:absolute;width:.17em;height:.17em;left:50%;margin-left:-.085em;top:.0em}
+#line{top:0;height:3px;background:var(--accent)}#above,#below{top:0}#undo{color:var(--soft)}
+.sets{display:grid;grid-template-columns:repeat(var(--cols),1fr);column-gap:var(--gap)}.sets div{position:relative;height:72px;overflow:hidden;border:1px solid var(--line);display:grid;place-content:center;text-align:center}
+.sets svg{position:absolute;left:0;bottom:0;width:200%;height:118%;fill:var(--ink);transform:translateY(105%);transition:transform .9s cubic-bezier(.3,1.25,.5,1)}.sets .on svg{transform:none;animation:w 1.1s linear}@keyframes w{from{margin-left:-100%}to{margin-left:0}}
+.sets b{position:relative;transition:color .3s .1s}.sets .on b{color:var(--bg)}
+.pm{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--gap);left:auto!important;right:var(--side)}.pm button{height:56px;border:1px solid var(--line);text-align:center;font-size:var(--body)}
+.day{display:flex;justify-content:space-between;height:40px;align-items:center;border-top:1px solid var(--line);color:var(--soft)}.day.now{color:var(--ink);border-top:3px solid var(--accent)}
+.rule{height:72px;overflow:hidden;border-top:1px solid var(--line);left:0!important;right:0}
+.rule i{position:absolute;top:0;bottom:0;left:-600px;right:-600px;background:repeating-linear-gradient(90deg,var(--soft) 0 1px,transparent 1px 10px) 0 0/100% 16px no-repeat,repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 50px) 0 0/100% 32px no-repeat}
+.rule::after{content:"";position:absolute;left:50%;margin-left:-2px;top:0;width:4px;height:48px;background:var(--accent)}.rule span{position:absolute;left:var(--side);bottom:0;font-size:var(--label);background:var(--bg);padding-right:8px;z-index:1}
+input[type=range]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;touch-action:none}.rule:focus-within,.rate:focus-within{outline:3px solid var(--accent);outline-offset:-3px}
+.rate{position:relative;display:block;height:72px}.rate span{display:flex;justify-content:space-between}.rate i{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:4px}.rate u{height:16px;border:1px solid var(--soft)}.rate u.f{background:var(--ink);border-color:var(--ink)}
+.type{height:48px;border-bottom:2px solid var(--ink);width:auto}.type::placeholder,.ask::placeholder{color:var(--soft);opacity:1}
+#chart{left:0;top:0;width:100%;height:100%;fill:var(--ink)}#body .in{color:var(--bg)}#body .in .row{border-color:color-mix(in srgb,var(--bg) 30%,transparent)}
+#form{bottom:72px;display:grid;grid-template-columns:repeat(var(--cols),1fr);column-gap:var(--gap)}#form input{grid-column:span 3;height:56px;border-bottom:2px solid var(--ink)}#form .main{position:static;padding:0 var(--s2) 0 var(--s2)}
+/* grid overlay: G key, only in this design file */
+#grid{position:absolute;z-index:9;inset:0 var(--side);display:none;grid-template-columns:repeat(var(--cols),1fr);gap:var(--gap);pointer-events:none}#grid.on{display:grid}#grid i{background:#FF5A1F33}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app" class="bare">
+<canvas id="st" role="img" aria-label="Statue"></canvas>
+<header><button type="button" id="back" aria-label="Back" hidden>←</button><span id="ttl"></span></header>
+<button type="button" id="sw" aria-label="Dark mode" aria-pressed="false"><i class="blob"></i></button>
+<section id="open" class="on"><h2 id="ltr" style="top:72px" aria-label="EasyFit">EasyFit</h2><p class="a1" style="top:168px">Food, gym and progress in one place.</p><button type="button" class="link a2" style="bottom:16px" data-go="food">I have an account</button><button type="button" class="main a2" data-go="you">Start</button></section>
+<section id="you"><div style="top:72px;display:flex;gap:24px"><button type="button" class="link pick" data-s="1" aria-pressed="true">Woman</button><button type="button" class="link pick" data-s="0" aria-pressed="false">Man</button></div><h2 id="yh" style="top:216px"></h2><p id="yl" style="top:312px"></p>
+<label class="rule" style="top:568px"><i id="hr"></i><span>Height</span><input id="h" type="range" min="140" max="205" value="165"></label><label class="rule" style="top:644px"><i id="wr"></i><span>Weight</span><input id="w" type="range" min="40" max="140" value="62"></label><button type="button" class="main" id="ready">This is me</button></section>
+<section id="food"><div id="above"><h2 id="left"></h2></div><div id="line" class="w2"></div><div id="below"><p id="lw"></p><p class="l" id="eaten"></p><p class="l" id="pro"></p><button type="button" class="link" id="undo">Undo</button></div><div class="w4" id="quick" style="top:576px"></div><button type="button" class="main" data-go="find">Add food</button></section>
+<section id="find"><h2 style="top:72px">Lunch</h2><input class="type w4" id="q" aria-label="Search food" placeholder="Search food" style="top:192px" autocomplete="off"><div class="w4" id="res" style="top:248px"></div><button type="button" class="main" data-go="food">Done</button></section>
+<section id="plan"><h2 style="top:72px">Push</h2><p style="top:168px">4 exercises<br><span class="l">about 40 minutes</span></p><div class="w2" id="days" style="top:248px"></div><button type="button" class="main" data-go="gym">Start workout</button></section>
+<section id="gym"><button type="button" class="link" id="next" style="top:56px"></button><h2 style="top:536px" id="kg">40</h2><p class="l" style="top:584px;left:128px">kg</p><div class="pm w2" style="top:552px"><button type="button" data-d="-5" aria-label="5 kg less">−5</button><button type="button" data-d="5" aria-label="5 kg more">+5</button></div><div class="sets w4" id="sets" style="top:632px"></div><button type="button" class="main" id="set"></button></section>
+<section id="win"><h2 style="top:72px">Done</h2><p style="top:168px"><span id="vol"></span><br><span class="l">Your best so far</span></p><button type="button" class="main" id="more">Next exercise</button></section>
+<section id="body"><svg id="chart" viewBox="0 0 390 850" preserveAspectRatio="none" role="img"><path/></svg><h2 style="top:72px" id="kgs">68.7</h2><p style="top:168px"><span id="chg"></span></p><div style="top:216px;display:grid" id="ranges"></div>
+<div class="in w4" style="top:536px"><div style="display:flex;justify-content:space-between;font-size:var(--label);height:32px"><span id="from"></span><span>30 Dec</span></div><button type="button" class="row" data-go="check">Check in<span>→</span></button><button type="button" class="row" data-go="you">About you<span>→</span></button></div><button type="button" class="main" id="weigh">Weigh in</button></section>
+<section id="check"><h2 style="top:72px" id="feel">Good</h2><p style="top:168px" class="l" id="what">Energy</p><div class="w2" id="rates" style="top:216px;display:grid;gap:16px"></div><p class="w2" style="top:488px"><span class="l">Tap where it hurts</span><br><span id="pain">No pain</span></p><div style="top:624px;display:flex;gap:24px" id="dig"></div><p class="l" style="top:600px">Digestion</p><button type="button" class="main" id="save">Save</button></section>
+<section id="coach"><h2 style="top:392px" id="ans">Ask me</h2><p class="w4" style="top:488px;min-height:81px" id="why">I can see your food, your workouts and your weight.</p><p class="l" style="top:576px" id="based">18 messages left today</p><div class="w4" style="top:608px" id="qs"></div><form id="form" class="w4"><input class="ask" aria-label="Ask your coach" placeholder="Ask your coach"><button class="main">Ask</button></form></section>
+<nav><button type="button" data-go="food">Food</button><button type="button" data-go="plan">Gym</button><button type="button" data-go="body">Body</button><button type="button" data-go="coach">Coach</button></nav>
+<canvas id="goo"></canvas><div id="grid"><i></i><i></i><i></i><i></i></div>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],app=$('#app');
+let calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,sm=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
+const W=390,H=850,DPR=Math.min(Math.max(devicePixelRatio||1,1.5),2);
+const prog=(cv,fs,names)=>{const g=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true});cv.width=W*DPR;cv.height=H*DPR;g.viewport(0,0,cv.width,cv.height);const p=g.createProgram();
+ for(const [t,s] of [[g.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}'],[g.FRAGMENT_SHADER,'precision highp float;uniform float D;\n'+fs]]){const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))console.error(g.getShaderInfoLog(x));g.attachShader(p,x)}
+ g.bindAttribLocation(p,0,'p');g.linkProgram(p);g.useProgram(p);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);
+ const u={};for(const n of names)u[n]=g.getUniformLocation(p,n);return{f:(n,...v)=>g['uniform'+v.length+'f'](u[n],...v),draw(){g.drawArrays(g.TRIANGLES,0,3)},size(d){cv.width=Math.round(W*d);cv.height=Math.round(H*d);g.viewport(0,0,cv.width,cv.height);g.uniform1f(u.D,d)}}};
+/* studio light that shiny things reflect */
+const ENV=`float env(vec3 r){float a=smoothstep(.25,.95,r.y)*.55;a+=smoothstep(.24,.05,abs(r.x+.62))*smoothstep(-.6,.3,r.y)*.95;a+=smoothstep(.12,.0,abs(r.x-.80))*smoothstep(-.8,.1,r.y)*.7;a+=smoothstep(.3,.0,abs(r.y+.35))*.07;return a;}`;
+const GS=ENV+`uniform float p,t,z,al;uniform vec2 C,ar;
+float u(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}float r1(float n){return fract(sin(n*91.7)*4375.5);}
+float fld(vec2 q){q-=C;float co=11.+980.*pow(clamp((p-.22)/.78,0.,1.),2.2);float d=length(q)-co;
+for(int i=0;i<10;i++){float n=float(i),an=ar.x+n*ar.y+(r1(n+1.)-.5)*.13,g=clamp((p-r1(n+9.)*.12)/.66,0.,1.);float L=co*.6+1000.*(.62+.5*r1(n+4.))*pow(g,1.7);
+vec2 e=vec2(cos(an),sin(an));vec2 o=vec2(dot(q,e),q.y*e.x-q.x*e.y);float w=clamp(o.x/max(L,1.),0.,1.);
+o.y-=(r1(n+6.)-.5)*150.*w*sin(w*4.+n+t*2.2)*min(L/500.,1.)+sin(o.x*.022-t*6.+n)*4.*w;
+float th=(10.+16.*r1(n+3.))*(1.+p)*mix(1.,.24,smoothstep(0.,.8,w))+7.*exp(-pow((w-1.)/.07,2.));float a=length(vec2(o.x-clamp(o.x,0.,L),o.y))-th*min(L/60.,1.);d=u(d,a,34.);
+float dl=length(vec2(o.x-L-34.-20.*r1(n+7.),o.y))-(3.+5.*r1(n+2.))*step(60.,L);d=u(d,dl,16.);}return d;}
+float hgt(vec2 q){float d=clamp(-fld(q)/24.,0.,1.);return sqrt(1.-(1.-d)*(1.-d))*24.+(sin(q.x*.021+q.y*.013+t*3.)+sin(q.y*.027-q.x*.017-t*2.3))*5.*d;}
+void main(){vec2 q=gl_FragCoord.xy/D;q.y=850.-q.y;float d=fld(q);if(d>1.){float s=exp(-d/9.)*.28*(1.-step(.99,p));gl_FragColor=vec4(0,0,0,s*al);return;}
+float h=hgt(q);vec3 N=normalize(vec3(h-hgt(q+vec2(1.5,0)),-(h-hgt(q+vec2(0,1.5))),1.9));vec3 R=reflect(vec3(0,0,-1),N);float v=pow(.012+env(R)*.95+pow(1.-N.z,3.)*.08,.8);
+gl_FragColor=vec4(mix(vec3(.043,.035,.031),vec3(v),z),1.)*smoothstep(1.,-.5,d)*al;}`;
+const FS=ENV+`uniform vec3 V,E,A,P,T,J,K;uniform vec4 X;uniform vec2 B;uniform float a,k,f,s,lv,tm,sl,dk,dr,gr,cu;
+float el(vec3 p,vec3 r){float q=length(p/r);return q*(q-1.)/length(p/(r*r));}
+float li(vec3 p,vec3 a,vec3 b,float r,float t,float g){vec3 x=p-a,y=b-a;float h=clamp(dot(x,y)/dot(y,y),0.,1.);return length(x-y*h)-mix(r,t,h)-g*sin(3.1416*pow(h,.7));}
+float u(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
+float cut(float a,float b,float k){return -u(-a,b,k);}
+float disc(vec3 p,float x,float r){vec2 e=vec2(length(p.yz)-r,abs(p.x-x)-.013);return min(max(e.x,e.y),0.)+length(max(e,0.))-.005;}
+vec3 up(vec3 q){vec3 r=q-vec3(0,.93-T.x,T.y);float c=cos(T.z),n=sin(T.z);return vec3(r.x,c*r.y+n*r.z+.93,-n*r.y+c*r.z);}
+float top(vec3 q){vec3 p=vec3(sqrt(q.x*q.x+.0006)-.012,q.yz);float w=max(f,-.35),m=1.-s,l=1.+.40*w,mu=max(1.-.6*max(w,0.),.3);
+float d=el(p-vec3(0,1.275,-.008),vec3(.142+.022*m+.045*w,.180,.094+.045*w));
+d=u(d,el(p-vec3(0,1.09,.004+.035*max(w,0.)),vec3(.112+.020*m+.095*w,.17,.082+.105*w)),.09);
+d=u(d,el(p-vec3(0,.950,-.008),vec3(.146+.016*s+.065*w,.120,.100+.06*w)),.08);
+d=u(d,el(p-vec3(.068,.905,-.055),vec3(.082+.02*w,.088,.070+.03*w)),.045);
+d=u(d,li(p,vec3(0,1.425,-.012),vec3(.150+.02*m,1.402,-.014),.050,.048,0.),.07);
+d=u(d,li(p,vec3(.02,1.500,-.022),vec3(.125,1.425,-.022),.030+.008*m,.030,.0),.05);
+d=u(d,el(p-vec3(.105+.018*m+.03*w,1.235,-.035),vec3(.055,.125,.060)),.06);
+d=u(d,el(p-vec3(.0,1.298,.056+.03*w),vec3(.128,.070,.046+.016*s)),mix(.05,.08,s));
+d=u(d,el(p-vec3(.066,1.325,.066+.03*w),vec3(.070,.050,.030)*mix(1.,.6,s)),.03);
+d=u(d,li(p,vec3(0,1.42,-.014),vec3(0,1.56,.002),.050+.007*m+.012*w,.044+.007*m+.01*w,0.),.045);
+d=u(d,el(p-vec3(0,1.665,-.004),vec3(.074,.088,.092)),.02);d=u(d,el(p-vec3(0,1.600,.022),vec3(.054+.006*m+.010*w,.066,.066)),.035);
+d=u(d,li(p,vec3(0,1.548,.062),vec3(.012,1.550,.058),.020+.003*m,.018,0.),.03);
+d=cut(d,el(p-vec3(.034,1.655,.094),vec3(.019,.011,.014)),.012);
+d=u(d,li(p,vec3(0,1.672,.084),vec3(0,1.622,.099),.009,.011,0.),.016);
+d=u(d,li(p,vec3(.012,1.684,.080),vec3(.040,1.680,.066),.004,.003,0.),.030);
+d=u(d,li(p,vec3(0,1.585,.082),vec3(.016,1.584,.077),.006,.004,0.),.012);
+d=u(d,el(p-vec3(.076,1.635,-.004),vec3(.010,.027,.018)),.012);
+d+=.0035*m*mu*(exp(-pow(p.x/.012,2.))+.8*exp(-pow((fract((p.y-1.0)/.062)-.5)*5.,2.))*smoothstep(.07,.05,p.x))*smoothstep(1.0,1.04,p.y)*smoothstep(1.22,1.19,p.y)*step(0.,p.z);
+vec3 S=vec3(.172+.026*m+.03*w,1.385,-.01),G=normalize(A-E);
+d=u(d,el(p-S,vec3(.055+.012*m,.066,.058+.004*m)*(1.+.2*w)),.045);
+d=u(d,li(p,S+vec3(.008,-.01,0),E,.040*l+.004*m,.033*l,.006+.005*m),.035);d=u(d,li(p,E,A,.034*l,.021+.004*w,.005+.003*m),.014);
+vec3 O=A+G*.055;float h=li(p,A+G*.02,A+G*.075,.022,.025,0.);h=u(h,li(p,A+G*.075,A+G*mix(.150,.090,gr),.021,mix(.011,.022,gr),0.),.016);h=u(h,li(p,A+G*.030,O+vec3(-.006,0.,.040)+G*.035,.011,.009,0.),.014);
+return u(d,h,.016);}
+float legs(vec3 q){vec3 p=vec3(abs(q.x),q.yz);float w=max(f,-.35),m=1.-s,l=1.+.40*w;
+float d=li(p,J,K,.080*l,.048*(1.+.25*w),.010);d=u(d,li(p,K,vec3(.100+.008*w,.09,-.02),.046*(1.+.25*w),.030+.004*w,.004),.016);
+vec3 C=mix(K,vec3(.100,.09,-.02),.32);d=u(d,el(p-C-vec3(.002,0,-.022),vec3(.043,.105,.044)*(1.+.25*w)),.035);d=u(d,el(p-K-vec3(0,.004,.020),vec3(.030,.034,.026)*(1.+.2*w)),.03);
+d=u(d,li(p,vec3(.098,.040,-.045),vec3(.104,.034,.030),.032,.030,0.),.03);return u(d,li(p,vec3(.104,.034,.030),vec3(.122,.022,.118),.030,.021,0.),.02);}
+vec2 map(vec3 p){vec3 q=p/k,z=up(q);float d=top(z);d=u(d,legs(q),.05);if(cu>.01)d=max(d,cu-q.y);vec2 r=vec2(d,0.);
+if(B.x<5.){vec3 b=vec3(abs(z.x),z.y-B.x,z.z-B.y);float e=length(vec2(max(b.x-.64,0.),length(b.yz)))-.013;if(P.x>0.)e=min(e,disc(b,.44,P.x));if(P.y>0.)e=min(e,disc(b,.482,P.y));if(P.z>0.)e=min(e,disc(b,.524,P.z));if(e<r.x)r=vec2(e,1.);}
+if(dr<5.){float e=el(q-vec3(0,dr,.01),vec3(.034,.05,.034));float j=u(d,e,.07);r=vec2(min(j,r.x),e<d?2.:r.y);}
+r.x*=k;return r;}
+vec3 nr(vec3 p){vec2 e=vec2(.0011,-.0011);return normalize(e.xyy*map(p+e.xyy).x+e.yyx*map(p+e.yyx).x+e.yxy*map(p+e.yxy).x+e.xxx*map(p+e.xxx).x);}
+void main(){vec2 px=gl_FragCoord.xy/D;px.y=850.-px.y;vec2 v=vec2(px.x-V.x,V.y-px.y)/V.z;if(v.y>2.4||v.y<-.25||abs(v.x)>.8){gl_FragColor=vec4(0);return;}
+float c=cos(a),n=sin(a);mat3 M=mat3(c,0,n,0,1,0,-n,0,c);vec3 rd=normalize(vec3(0,-.09,-1.)),ro=vec3(v,0.)-rd*2.;vec3 wd=rd;ro=M*ro;rd=M*rd;
+float t=1.05,mn=9.,mt=0.,cv=1.;vec2 h;bool ok=false;for(int i=0;i<84;i++){h=map(ro+rd*t);if(h.x<.0010){ok=true;break;}if(h.x<mn){mn=h.x;mt=t;}t+=h.x*.86;if(t>2.9)break;}
+float pix=1.3/(V.z*D);if(!ok&&mn<pix){ok=true;t=mt;h=map(ro+rd*t);cv=1.-mn/pix;}
+if(!ok){float o=exp(-(v.x*v.x*9.+pow((v.y+.012)*16.,2.)))*.30;gl_FragColor=vec4(vec3(0),o*(1.-dk));return;}
+vec3 p=ro+rd*t,N=nr(p),q=p/k,L=normalize(M*vec3(-.6,.8,.5));vec3 Nw=N*M,R=reflect(wd,Nw);
+float ao=clamp(.30+map(p+N*.04).x*10.+map(p+N*.12).x*2.2,0.,1.),sh=1.,y=.03;for(int i=0;i<12;i++){float z=map(p+L*y).x;sh=min(sh,8.*z/y);y+=clamp(z,.02,.10);}sh=clamp(sh,0.,1.);
+float df=max(dot(N,L),0.)*mix(.2,1.,sh),fr=pow(1.-max(dot(N,-rd),0.),3.),e=env(R);
+float wave=(sin(q.x*26.+tm*7.)*.008+sin(q.x*11.-tm*5.)*.010)*sl+sin(q.x*14.+tm*1.6)*.0018;float lq=h.y>1.5?1.:h.y>.5?0.:smoothstep(.0025,-.0025,q.y-lv*1.75-wave);
+if(X.w>0.&&h.y<.5){float b=length(q-X.xyz)+.012*sin(q.y*60.+tm*3.)+.010*sin(q.x*70.-tm*2.);lq=max(lq,smoothstep(.004,-.004,b-X.w));}
+float stone=.19*ao+.87*df+.10*max(Nw.x,0.)*ao+.04*e,obs=.034+.13*df*ao+e*.42*ao+fr*.45*ao,oil=.012+e*.85*mix(.5,1.,ao)+fr*.10,milk=(.34*ao+.66*df)+.10*e+.06;
+float body=mix(stone,obs,dk),fil=mix(oil,milk,dk);if(h.y>.5&&h.y<1.5)body=mix(.03+e*.6+df*.08,.10+df*.35+e*.6,dk);
+gl_FragColor=vec4(vec3(1.,.985,.975)*pow(clamp(mix(body,fil,lq),0.,1.),.80),1.)*cv;}`;
+const st=prog($('#st'),FS,['D','V','E','A','P','T','J','K','X','B','a','k','f','s','lv','tm','sl','dk','dr','gr','cu']);
+const go=prog($('#goo'),GS,['D','p','t','z','al','C','ar']);st.f('D',DPR);go.f('D',DPR);
+const goo=(p,t,z=1,al=1,C=[348,40],ar=[1.42,.21])=>{go.f('C',...C);go.f('ar',...ar);go.f('p',p);go.f('t',t);go.f('z',z);go.f('al',al);go.draw()};
+/* ---------- screens: where the statue stands (x, feet y, size, turn) and what the liquid does ---------- */
+const V={open:[195,650,260,-.3,''],you:[288,548,255,-.4,'About you'],food:[298,564,285,-.42,'Wed 30 Dec'],find:[600,564,285,-.42,'Add food','food'],plan:[288,600,300,-.42,'This week'],gym:[195,520,205,-.12,''],win:[195,672,240,0,'Shoulder press'],body:[296,560,262,-.42,'Weight'],check:[288,596,300,0,'How are you?','body'],coach:[195,1118,600,-.3,'Coach']};
+const EX=[['Shoulder press','press',-.12],['Squat','squat',-.75],['Curl','curl',-.55],['Deadlift','dead',-.85]];
+const goal={x:195,y:650,z:260,k:.943,f:.05,s:1,bar:1,lv:1,ang:-.3,gr:0,pr:0,rep:0,cu:0},now={...goal,lv:-.05},vel={};for(const n in goal)vel[n]=0;
+let view='open',night=false,busy=false,extra=0,last=0,dropAt=-9,add=0,spin=2,slosh=1,kg=40,repAt=-9,eaten=1087,pro=46,hist=[],ex=0,done=0,drag=null,odd=false,burst=-9,energy=3,painAt=null,range=0;
+const cur={E:null,A:null,B:[1.5,0],T:[0,0,0]};
+const plates=()=>{let r=(kg-20)/2,o=[];for(const [w,s] of [[10,.17],[5,.135],[2.5,.10]])while(r>=w&&o.length<3){o.push(s);r-=w}return [...o,0,0,0].slice(0,3)};
+const ik=(S,T,h,l)=>{const d=T.map((v,i)=>v-S[i]),D=Math.max(Math.hypot(...d),.01),q=d.map(v=>v/D),c=h[0]*q[0]+h[1]*q[1]+h[2]*q[2],n=h.map((v,i)=>v-q[i]*c),m=Math.hypot(...n)||1,b=Math.sqrt(Math.max(l*l-D*D/4,0));return S.map((v,i)=>v+d[i]/2+n[i]/m*b)};
+const down=(p,T)=>{const c=Math.cos(T[2]),n=Math.sin(T[2]),y=p[1]-.93+T[0],z=p[2]-T[1];return[p[0],c*y+n*z+.93,-n*y+c*z]},upw=(p,T)=>{const c=Math.cos(T[2]),n=Math.sin(T[2]),y=p[1]-.93;return[p[0],c*y-n*p[2]+.93-T[0],n*y+c*p[2]+T[1]]};
+const pose=r=>{const w=Math.max(now.f,-.35),S=[.172+.026*(1-now.s)+.03*w,1.385,-.01],n=view==='gym'?EX[ex][1]:view==='win'?'win':'idle';let E=[S[0]+.070,1.115,-.02],A=[S[0]+.100,.880,.035],B,T=[0,0,0];
+ if(n==='press'){A=[mix(.285,.25,r),1.44+.42*r,.13-.12*r];E=ik(S,A,[.55,-.8,.15],.267)}
+ if(n==='squat'){T=[.40*r,-.25*r,.62*r];A=[.315,1.415,-.085];E=ik(S,A,[.3,-1,-.25],.267);B=[1.455,-.098-.03*w]}
+ if(n==='curl'){const q=mix(.55+.3*Math.max(w,0),2.35,r);E=[S[0]+.030,1.120,.015+.05*Math.max(w,0)];A=[E[0]-.01,E[1]-.245*Math.cos(q),E[2]+.245*Math.sin(q)]}
+ if(n==='dead'){T=[.29*r,-.29*r,1.18*r];A=down([S[0]+.03,mix(.850,.30,r),mix(.145+.09*Math.max(w,0),.15,r)],T);E=ik(S,A,[.6,0,-1],.267)}
+ if(n==='win'){A=[.40,1.83,.02];E=ik(S,A,[.5,-.6,.1],.267)}
+ if(view==='check')T=[0,0,(3-energy)*.075];
+ const g=A.map((v,i)=>v-E[i]),l=Math.hypot(...g);B=B||A.map((v,i)=>v+g[i]/l*.075).slice(1);
+ return{E,A,B,T}};
+const fmt=n=>Math.round(n).toLocaleString('en');
+/* weight chart: the surface of the liquid is the trend line */
+const RG=[['4 weeks','2 Dec',1.7,[70.4,70.32,70.3,70.18,70.11,69.93,69.82,69.64,69.53,69.32,69.21,69.01,68.88,68.7]],['3 months','30 Sep',4.4,[73.1,72.9,72.4,72.3,71.8,71.9,71.4,71.0,70.8,70.4,70.3,69.8,69.3,68.7]],['1 year','30 Dec 2025',7.3,[76,75.8,76.1,75.2,74.9,75,74.1,73.5,73.4,72.6,71.7,70.9,69.9,68.7]]];
+let surf=RG[0][3].map(()=>0);const level=()=>{const d=RG[range][3],hi=Math.max(...d),lo=Math.min(...d);return d.map(v=>500-(v-lo)/(hi-lo)*90)};
+const water=(t,dt)=>{const g=view==='body'?level():surf.map(()=>900);surf=surf.map((v,i)=>calm?g[i]:v+(g[i]-v)*(1-Math.exp(-5*dt)));if(view!=='body'&&surf[0]>880)return;const P=surf.map((v,i)=>[i*30,v+Math.sin(i*.9+t*2.2)*2.2]);let s=`M0 850L0 ${P[0][1]}`;for(let i=1;i<P.length;i++){const m=(P[i-1][0]+P[i][0])/2;s+=`C${m} ${P[i-1][1]} ${m} ${P[i][1]} ${P[i][0]} ${P[i][1]}`}$('#chart path').setAttribute('d',s+'L390 850Z')};
+/* if this phone is slow, draw the statue with a little less detail; if it is fast, with more */
+let q0=DPR,avg=16,seen=0;const tune=d=>{avg+=(d-avg)*.08;if(++seen<25)return;const n=avg>21?Math.max(q0*.86,.8):avg<12?Math.min(q0*1.1,DPR):q0;if(Math.abs(n-q0)>.02){q0=n;st.size(n);seen=0}};
+const frame=ms=>{if(last&&ms/1000-last<.2&&!busy)tune(ms-last*1000);const t=ms/1000,dt=Math.min(t-last||0,.04);last=t;const r=(t-repAt)/2.1;goal.rep=view==='gym'&&r>=0&&r<1?Math.sin(Math.PI*sm(0,1,r))**.8:0;
+ for(const n in goal){if(calm){now[n]=goal[n];continue}const K=n==='rep'?260:n==='lv'?38:n==='pr'?120:70,c=n==='rep'?30:n==='lv'?7:n==='pr'?14:15;vel[n]+=((goal[n]-now[n])*K-vel[n]*c)*dt;now[n]+=vel[n]*dt}
+ slosh=Math.max(cl(Math.abs(vel.lv)*7+Math.abs(vel.x)/260),slosh*Math.exp(-1.6*dt));const turn=view==='you'||view==='open'||view==='win';if(!drag){extra+=(spin+(turn&&!calm?(view==='win'?1.4:.4):0))*dt;spin*=Math.exp(-2.4*dt);if(!turn)extra-=Math.atan2(Math.sin(extra),Math.cos(extra))*(1-Math.exp(-4*dt))}
+ const o=pose(cl(now.rep,0,1.05)),m=calm||!cur.E?1:1-Math.exp(-13*dt);cur.E=cur.E||o.E;cur.A=cur.A||o.A;for(const n in cur)cur[n]=cur[n].map((v,i)=>mix(v,o[n][i],m));
+ const w=Math.max(now.f,-.35),J=upw([.084+.012*w,.90,0],cur.T),K=ik(J,[.100+.008*w,.09,-.02],[.28,0,1],.408);
+ if(!busy||(odd=!odd)){st.f('V',now.x,now.y,now.z);st.f('E',...cur.E);st.f('A',...cur.A);st.f('T',...cur.T);st.f('J',...J);st.f('K',...K);st.f('P',...plates());st.f('B',now.bar>.97?9:cur.B[0]+now.bar*1.1,cur.B[1]);st.f('X',...(painAt||[0,0,0]),Math.max(now.pr,0));st.f('gr',cl(now.gr));st.f('cu',now.cu);st.f('a',now.ang+extra);st.f('k',now.k);st.f('f',now.f);st.f('s',now.s);st.f('lv',cl(now.lv,-.06,1.05));st.f('tm',t);st.f('sl',slosh);st.f('dk',night?1:0);
+ const q=(t-dropAt)/.42;st.f('dr',q>=0&&q<1?2.15-.42*q*q:9);if(q>=1&&add){goal.lv=cl(eaten/1800);add=0;vel.lv+=.35}st.draw()}
+ water(t,dt);const b=(t-burst)/1.7;if(b>=0&&!busy){const C=[195,470],B=[-.35,.42];if(b<1&&!calm){$('#goo').style.visibility='visible';$('#goo').className='behind';goo(b<.3?.40*(1-(1-b/.3)**3):.40*(1-sm(.42,1,b)),t,1,1,C,B)}else{burst=1e9;clear()}}
+ if(view!=='food')return;const ly=now.y-cl(now.lv)*1.75*now.k*now.z,low=ly>430,u=Math.max(ly-96,72);$('#line').style.transform=`translateY(${Math.max(ly,0).toFixed(1)}px)`;$('#above').style.transform=`translateY(${u.toFixed(1)}px)`;$('#below').style.transform=`translateY(${(low?u-136:Math.max(ly+8,u+96)).toFixed(1)}px)`;$('#below').style.opacity=cl(Math.abs(ly-430)/14);
+ const e=Math.abs(goal.lv-now.lv)<.002&&!add?eaten:Math.min(cl(now.lv)*1800,eaten),l=1800-e;$('#left').textContent=fmt(Math.abs(l));$('#lw').textContent=l<0?'kcal over':'kcal left';$('#eaten').textContent=fmt(e)+' eaten'};
+const loop=ms=>{frame(ms);requestAnimationFrame(loop)};
+const head=()=>{$('#ttl').textContent=view==='gym'?EX[ex][0]:view==='win'?EX[ex][0]:V[view][4];$('#back').hidden=!V[view][5]};
+const tab=n=>{view=n;const v=V[n];goal.x=v[0];goal.y=v[1];goal.z=n==='you'?v[2]:v[2]*.943/goal.k;if(n==='coach')goal.y=190+1.60*goal.k*goal.z;goal.ang=n==='gym'?EX[ex][2]:v[3];goal.lv=n==='food'||n==='find'?cl(eaten/1800):n==='open'||n==='win'?1:-.05;goal.bar=n==='gym'?0:1;if(n!=='gym'){now.bar=1;vel.bar=0}goal.cu=n==='coach'?1.335:0;goal.gr=n==='gym'||n==='win'?1:0;goal.pr=n==='check'&&painAt?.055:0;
+ $$('section').forEach(s=>s.classList.toggle('on',s.id===n));app.classList.toggle('bare',n==='open'||n==='you'&&!tab.known);app.classList.toggle('sunk',n==='body');const m={find:'food',gym:'plan',win:'plan',check:'body',you:'body'}[n]||n;$$('nav button').forEach(b=>b.dataset.go===m?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(n==='win')burst=performance.now()/1000+.15;if(n==='find'){$('#q').value='';find()}if(n!=='open'&&n!=='you')tab.known=true;head();say()};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)tab(b.dataset.go)});$('#back').onclick=()=>tab(V[view][5]);
+/* food */
+const F=[['Roti',119,4,'1 medium'],['Daal chana',210,12,'1 bowl'],['Chai',90,3,'1 cup'],['Chicken biryani',480,24,'1 plate'],['Nihari',390,31,'1 bowl'],['Boiled egg',78,6,'1 egg'],['Aloo paratha',290,6,'1 piece'],['Banana',105,1,'1 medium']];
+const row=(f,i)=>`<button type="button" class="row" data-i="${i}" aria-label="Add ${f[0]}, ${f[1]} kcal"><span>${f[0]} <span class="l">${f[3]}</span></span><span>+${f[1]}</span></button>`;$('#quick').innerHTML=F.slice(0,3).map(row).join('');
+const say=()=>{$('#pro').textContent=pro+' of 112 g protein';$('#undo').style.visibility=hist.length&&view==='food'?'visible':'hidden'};
+const eat=e=>{const b=e.target.closest('[data-i]');if(!b)return;const [,k,g]=F[b.dataset.i],was=view;hist.push([k,g]);eaten+=k;pro+=g;if(was==='find'){const h=goal.lv;tab('food');goal.lv=h}add=1;dropAt=calm?-9:performance.now()/1000+(was==='find'?.45:0);say()};$('#quick').onclick=$('#res').onclick=eat;
+$('#undo').onclick=()=>{const [k,g]=hist.pop();eaten-=k;pro-=g;goal.lv=cl(eaten/1800);say()};
+const find=()=>{const q=$('#q').value.trim().toLowerCase(),r=F.map((f,i)=>[f,i]).filter(x=>x[0][0].toLowerCase().includes(q));$('#res').innerHTML=r.map(x=>row(...x)).join('')||'<p>No food with that name yet.</p>'};$('#q').oninput=find;
+/* gym */
+const DAYS=[['Mon','Legs, done'],['Tue','Missed'],['Wed','Push'],['Thu','Rest'],['Fri','Pull'],['Sat','Rest'],['Sun','Rest']];$('#days').innerHTML=DAYS.map(([d,x])=>`<div class="day ${d==='Wed'?'now':''}"><span>${d}</span><span>${x}</span></div>`).join('');
+const gym=()=>{$('#kg').textContent=kg;$('#next').textContent='Change to '+EX[(ex+1)%4][0].toLowerCase();$('#set').textContent=`Finish set ${Math.min(done+1,4)}`;$$('#sets div').forEach((d,i)=>d.classList.toggle('on',i<done));if(view==='gym'||view==='win')head()};
+$('#sets').innerHTML=[1,2,3,4].map(i=>`<div><svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12Q12 2 25 12T50 12T75 12T100 12T125 12T150 12T175 12T200 12V100H0Z"/></svg><b>8 reps</b></div>`).join('');
+const swap=()=>{ex=(ex+1)%4;done=0;repAt=-9;goal.ang=EX[ex][2];spin=0;gym()};$('#next').onclick=swap;$('#more').onclick=()=>{swap();tab('gym')};
+let lock=false;$('#set').onclick=()=>{if(lock||done>=4)return;done++;repAt=performance.now()/1000;gym();if(done===4){lock=true;$('#vol').textContent=fmt(32*kg)+' kg lifted';setTimeout(()=>{lock=false;if(view==='gym')tab('win')},calm?300:1900)}};
+$$('[data-d]').forEach(b=>b.onclick=()=>{kg=cl(kg+ +b.dataset.d,20,70);vel.bar+=1.2;gym()});gym();
+/* you: the number you touch becomes the headline */
+let big='h';const read=()=>{const h=+$('#h').value,w=+$('#w').value;goal.k=h/175;goal.f=cl((w/(h/100)**2-22)/15,-.35,1.25);$('#yh').textContent=big==='h'?h:w;$('#yl').innerHTML=big==='h'?`cm tall<br><span class="l">${w} kg</span>`:`kg<br><span class="l">${h} cm tall</span>`;$('#hr').style.transform=`translateX(${(165-h)*10-5}px)`;$('#wr').style.transform=`translateX(${(62-w)*5-5}px)`};
+for(const id of ['h','w']){const i=$('#'+id),step=id==='h'?10:5;let x=null,v0;i.oninput=()=>{big=id;read()};i.onpointerdown=e=>{e.preventDefault();i.focus();big=id;read();x=e.clientX;v0=+i.value;i.setPointerCapture(e.pointerId)};i.onpointermove=e=>{if(x!==null){i.value=v0-(e.clientX-x)/step;read()}};i.onpointerup=i.onpointercancel=()=>x=null}read();
+$$('[data-s]').forEach(b=>b.onclick=()=>{goal.s=+b.dataset.s;spin=5;$$('[data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+/* a button that tells what is happening: normal, saving, saved, or no internet */
+const work=(b,wait,ok,then)=>{const was=b.dataset.t=b.dataset.t||b.textContent;if(b.dataset.is==='wait')return;b.dataset.is='wait';b.textContent=wait;b.setAttribute('aria-live','polite');setTimeout(()=>{if(!navigator.onLine){b.dataset.is='bad';b.textContent='No internet. Try again';return}b.dataset.is='ok';b.textContent=ok;setTimeout(()=>{b.dataset.is='';b.textContent=was;then()},700)},900)};
+$('#ready').onclick=e=>work(e.currentTarget,'Saving','Saved',()=>tab(tab.known?'body':'food'));$('#save').onclick=e=>work(e.currentTarget,'Saving','Saved',()=>tab('body'));$('#weigh').onclick=()=>{big='w';read();tab('you')};
+/* body */
+const rng=()=>{$('#ranges').innerHTML=RG.map((r,i)=>`<button type="button" class="link pick" data-r="${i}" aria-pressed="${i===range}">${r[0]}</button>`).join('');$('#chg').textContent=`kg, ${RG[range][2]} less`;$('#from').textContent=RG[range][1];$('#chart').setAttribute('aria-label',`Weight went from ${RG[range][3][0]} to 68.7 kg in ${RG[range][0]}`)};$('#ranges').onclick=e=>{const b=e.target.closest('[data-r]');if(b){range=+b.dataset.r;rng();$(`[data-r="${range}"]`).focus({preventScroll:true})}};rng();
+/* check-in */
+const RT=[['Energy',['Empty','Low','OK','Good','Great'],3],['Sleep',['Awful','Bad','OK','Good','Great'],2],['Mood',['Down','Low','OK','Good','Great'],3]];
+$('#rates').innerHTML=RT.map((r,i)=>`<label class="rate"><span><span class="l">${r[0]}</span><span class="wd"></span></span><i aria-hidden="true"><u></u><u></u><u></u><u></u><u></u></i><input type="range" min="0" max="4" value="${r[2]}" data-q="${i}" aria-label="${r[0]}"></label>`).join('');
+const rate=(el,lead)=>{const r=RT[el.dataset.q],v=+el.value,l=el.parentNode;l.querySelector('.wd').textContent=r[1][v];el.setAttribute('aria-valuetext',r[1][v]);[...l.querySelectorAll('u')].forEach((u,i)=>u.classList.toggle('f',i<=v));if(r[0]==='Energy')energy=v;if(lead){$('#feel').textContent=r[1][v];$('#what').textContent=r[0]}};$$('[data-q]').forEach((e,i)=>{e.oninput=()=>rate(e,1);rate(e,i===0)});
+$('#dig').innerHTML=['Normal','Bloated','Heartburn'].map((x,i)=>`<button type="button" class="link pick" aria-pressed="${!i}">${x}</button>`).join('');$('#dig').onclick=e=>{const b=e.target.closest('button');if(b)$$('#dig button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+const PT=[['Head',0,1.66,.09],['Neck',0,1.50,.05],['Shoulder',.19,1.39,.045],['Chest',0,1.30,.10],['Elbow',.245,1.11,.01],['Belly',0,1.08,.10],['Wrist',.275,.87,.04],['Hip',.10,.94,.08],['Thigh',.09,.70,.07],['Knee',.095,.50,.055],['Shin',.10,.30,.03],['Foot',.11,.05,.06]];
+const hurt=(x,y)=>{const u=(x-now.x)/now.z/now.k,v=(now.y-y)/now.z/now.k;let b=null,d=.14;for(const p of PT)for(const s of p[1]?[1,-1]:[1]){const q=Math.hypot(u-p[1]*s,v-p[2]);if(q<d){d=q;b=[p,s]}}if(!b)return;const [p,s]=b;painAt=[p[1]*s,p[2],p[3]];now.pr=0;goal.pr=.055;$('#pain').textContent=(p[1]?(s>0?'Left ':'Right ')+p[0].toLowerCase():p[0])};
+/* coach */
+const QA=[['Why am I hungry at night?','Lunch','You had 502 kcal and only 21 g of protein by the afternoon. A bigger lunch can help.'],['What can I eat for dinner?','Daal','You have 713 kcal left. Daal chana with two roti is 448 kcal and has 20 g of protein.'],['Is my protein enough?','Not yet','You had 46 of 112 g today. Eggs, daal or chicken at dinner would bring you closer.']];
+const ask=i=>{const [,h,w]=QA[i];spin=1.1;$('#ans').textContent='…';$('#why').textContent='';$('#based').textContent='Reading your day';setTimeout(()=>{$('#ans').textContent=h;const W=w.split(' ');let n=0;const s=()=>{$('#why').textContent=W.slice(0,++n).join(' ');if(n<W.length)setTimeout(s,45);else $('#based').textContent='Based on: your food today. Not medical advice.'};if(calm){n=W.length-1}s();$('#qs').innerHTML=QA.map((q,j)=>j===i?'':`<button type="button" class="row" data-a="${j}">${q[0]}</button>`).join('')},calm?0:650)};
+$('#qs').innerHTML=QA.slice(0,2).map((q,j)=>`<button type="button" class="row" data-a="${j}">${q[0]}</button>`).join('');$('#qs').onclick=e=>{const b=e.target.closest('[data-a]');if(b)ask(+b.dataset.a)};$('#form').onsubmit=e=>{e.preventDefault();ask(/protein/i.test($('.ask').value)?2:/eat|dinner|food/i.test($('.ask').value)?1:0);$('.ask').value=''};
+/* touch the statue: turn it, or show where it hurts */
+app.addEventListener('pointerdown',e=>{if(e.target.closest('button,input,label,form'))return;const r=app.getBoundingClientRect();if(view==='check')return hurt(e.clientX-r.left,e.clientY-r.top);drag={x:e.clientX}});addEventListener('pointermove',e=>{if(drag){const d=(e.clientX-drag.x)*.012;extra-=d;spin=-d*25;drag.x=e.clientX}});addEventListener('pointerup',()=>drag=null);
+/* theme */
+const theme=n=>{night=n;app.classList.toggle('dark',n);$('#sw').setAttribute('aria-pressed',n)};
+const clear=()=>{goo(0,0,1,0);$('#goo').style.visibility='hidden';$('#goo').className='';busy=false};
+$('#sw').onclick=()=>{if(busy)return;const to=!night;if(calm)return theme(to);busy=true;burst=1e9;$('#goo').className='';$('#goo').style.visibility='visible';let t0=0;const step=ms=>{t0=t0||ms;const q=(ms-t0)/1000,t=ms/1000;$('#sw').classList.toggle('sq',q<.16);
+ if(to){if(q>1.35&&!night)theme(true);goo(cl(q/1.35),t,1-sm(1.35,1.85,q),1-sm(1.6,2.05,q));if(q<2.05)return requestAnimationFrame(step)}
+ else{if(q>.4&&night)theme(false);const b=cl((q-.45)/1.25);goo(1-b*b*(3-2*b),t,sm(.1,.5,q),sm(0,.35,q));if(q<1.72)return requestAnimationFrame(step)}clear()};requestAnimationFrame(step)};
+/* opening: letters come in once; without scripts the plain word stays */
+$('#ltr').innerHTML=[...'EasyFıt'].map((c,i)=>`<span aria-hidden="true" style="--i:${i}" class="${c==='ı'?'i':''}">${c}${c==='ı'?'<b class="blob"></b>':''}</span>`).join('');$('#ltr').setAttribute('role','heading');$('#ltr').setAttribute('aria-level','2');
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='g'&&!/^(q|)$/.test(e.target.type==='text'?'q':'x'))$('#grid').classList.toggle('on')});
+if(innerWidth<=430){app.style.height='850px'}
+clear();tab('open');requestAnimationFrame(loop);
+window.demo={q:()=>q0.toFixed(2),tab,theme,done:()=>{$('#vol').textContent=fmt(32*kg)+' kg lifted';tab('win')},eat:n=>{eaten=n;goal.lv=n/1800},hurt:(x,y)=>hurt(x,y),ex:n=>{while(ex!==n)swap()},rep:()=>{repAt=performance.now()/1000}};
+}
+</script>
+</body>
+</html>

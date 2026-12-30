@@ -14,3 +14,7 @@ supabase/.temp/
 # Hand-written documents owned by the project owner: keep their formatting as written.
 CLAUDE.md
 docs/srs/phase-0.md
+
+# The body model (packed numbers) and the approved design pages.
+apps/mobile/src/body/body-data.json
+design/
