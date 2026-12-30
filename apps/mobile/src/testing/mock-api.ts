@@ -1,6 +1,6 @@
 // A stand-in for the backend client (src/lib/api.ts), used in every test instead of real
 // network calls. Tests set what each call answers; by default the user has finished onboarding.
-import { meals, nutrientsFor, sumNutrients } from '@easyfit/shared';
+import { DEFAULT_WATER_GOAL, meals, nutrientsFor, sumNutrients } from '@easyfit/shared';
 import type {
   DayResponse,
   Entry,
@@ -73,6 +73,7 @@ export const fullProfile: Profile = {
   onboardingCompletedAt: '2026-12-01T10:00:00Z',
   termsAcceptedAt: '2026-12-01T09:00:00Z',
   disclaimerAcceptedAt: '2026-12-01T10:00:00Z',
+  weightDisplay: 'number',
 };
 
 export const fullGym: Gym = {
@@ -131,6 +132,7 @@ export function meAtStep(step: number, gym: Gym | null = step > 5 ? fullGym : nu
       onboardingStep: step,
       onboardingCompletedAt: null,
       disclaimerAcceptedAt: null,
+      weightDisplay: 'number',
     },
     currentWeight: step > 2 ? { entryDate: '2026-12-01', weightKg: 70 } : null,
     gym,
@@ -194,6 +196,8 @@ export function dayWith(date: string, entries: Entry[] = []): DayResponse {
       const ofMeal = entries.filter((entry) => entry.meal === meal);
       return { meal, totals: sumNutrients(ofMeal), entries: ofMeal };
     }),
+    checkedIn: false,
+    water: { glasses: 0, goalGlasses: DEFAULT_WATER_GOAL },
   };
 }
 

@@ -4,7 +4,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import postgres from 'postgres';
 import { afterAll, describe, expect, it } from 'vitest';
-import { ageOn } from '@easyfit/shared';
+import { ageOn, mondayOf } from '@easyfit/shared';
 import { calculateTargets } from '../src/targets/targets.ts';
 import { makeIndex, searchIndex } from '../../../../apps/mobile/src/food/search.ts';
 
@@ -96,6 +96,9 @@ async function rowsOwnedBy(userId: string) {
       exercises: number;
       plans: number;
       workouts: number;
+      checkIns: number;
+      measurements: number;
+      water: number;
     }[]
   >`
     select
@@ -109,7 +112,10 @@ async function rowsOwnedBy(userId: string) {
       (select count(*)::int from public.favourite_foods where user_id = ${userId}) as favourites,
       (select count(*)::int from public.exercises where owner_id = ${userId}) as exercises,
       (select count(*)::int from public.plans where user_id = ${userId}) as plans,
-      (select count(*)::int from public.workout_sessions where user_id = ${userId}) as workouts`;
+      (select count(*)::int from public.workout_sessions where user_id = ${userId}) as workouts,
+      (select count(*)::int from public.check_ins where user_id = ${userId}) as "checkIns",
+      (select count(*)::int from public.measurements where user_id = ${userId}) as measurements,
+      (select count(*)::int from public.water_logs where user_id = ${userId}) as water`;
   if (!counts) throw new Error('The count query returned no row');
   return counts;
 }
@@ -592,6 +598,61 @@ describe('API tests on a real Supabase stack', () => {
       expect((await b.db.from(table).select('*')).data, table).toEqual([]);
   });
 
+  it('Phase 3: check-in, measurements, water, weights, streaks and the summary', async () => {
+    const send = (method: string, path: string, body: object) =>
+      api(method, path, { token: a.token, body: { today, ...body } });
+    const get = async (path: string) => (await api('GET', path, { token: a.token })).body;
+
+    const answers = {
+      energy: 4,
+      sleepHours: 7.5,
+      sleepQuality: 3,
+      mood: 5,
+      note: 'Good day',
+      symptoms: [{ symptom: 'bloating', severity: 'mild' }],
+      pains: [
+        { bodyPart: 'knee', side: 'left', level: 8, duringWorkout: true, sessionId: workoutId },
+      ],
+    };
+    const saved = { status: 200, body: { checkIn: { date: today, ...answers }, seeDoctor: true } };
+    expect(await send('PUT', `/check-ins/${today}`, answers)).toEqual(saved);
+    expect(await send('PUT', `/check-ins/${today}`, answers)).toEqual(saved); // T3-8
+    expect((await get(`/check-ins?from=${today}&to=${today}`)).checkIns).toHaveLength(1);
+
+    const none = { hips: null, chest: null, neck: null, arm: null, thigh: null };
+    const measured = await send('POST', '/measurements', { date: today, waist: 81.3, ...none });
+    expect(measured.body.measurements).toEqual([{ date: today, waist: 81.3, ...none }]);
+
+    await send('PUT', `/water/${today}`, { glasses: 2, goalGlasses: 10 });
+    const day = await get(`/days/${today}`);
+    expect(day).toMatchObject({ checkedIn: true, water: { glasses: 2, goalGlasses: 10 } });
+
+    expect((await get('/progress/weight')).weights.at(-1).date).toBe(today);
+    const streaks = await get(`/streaks?today=${today}`);
+    expect(streaks.checkIn).toEqual({ current: 1, longest: 1 });
+
+    const monday = mondayOf(today);
+    const { summary } = await get(`/summaries/weekly?today=${today}&week=${monday}`);
+    expect(summary).toMatchObject({ week: monday, checkIns: 1, commonSymptom: 'bloating' });
+    expect(summary.daysLogged).toBeGreaterThan(0);
+    expect(summary.workoutsPlanned).not.toBeNull();
+    expect((await get(`/summaries/weekly?today=${today}`)).weeks).not.toContain(monday);
+  });
+
+  it("Phase 3 T3-9: user B can't reach user A's check-ins and measurements", async () => {
+    const range = `/check-ins?from=${today}&to=${today}`;
+    expect((await api('GET', range, { token: b.token })).body.checkIns).toEqual([]);
+    expect((await api('GET', '/measurements', { token: b.token })).body.measurements).toEqual([]);
+    for (const table of [
+      'check_ins',
+      'check_in_symptoms',
+      'check_in_pain',
+      'measurements',
+      'water_logs',
+    ])
+      expect((await b.db.from(table).select('*')).data, table).toEqual([]);
+  });
+
   it('T-4: an under-15 date stops at Step 1 with nothing saved, and "OK" deletes the sign-in', async () => {
     const c = await newUser('c');
     const young = `${year - 15}-01-01`;
@@ -622,6 +683,9 @@ describe('API tests on a real Supabase stack', () => {
       exercises: 1,
       plans: 1,
       workouts: 2,
+      checkIns: 1,
+      measurements: 1,
+      water: 1,
     });
     expect((await rowsOwnedBy(a.id)).entries).toBeGreaterThan(0);
 
@@ -640,6 +704,9 @@ describe('API tests on a real Supabase stack', () => {
       exercises: 0,
       plans: 0,
       workouts: 0,
+      checkIns: 0,
+      measurements: 0,
+      water: 0,
     });
     expect((await api('GET', `/me?today=${today}`, { token: a.token })).status).toBe(401);
 

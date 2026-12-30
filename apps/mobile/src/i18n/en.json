@@ -94,6 +94,7 @@
     "under16": "EasyFit is for people aged 16 and over, so this date of birth can't be saved.",
     "customMustBeReplaced": "Your own target would be outside the safe range after this change, so it has to be replaced.",
     "dateTooFar": "You can log food up to tomorrow, not later.",
+    "checkInTooOld": "You can change check-ins from the last 7 days only.",
     "foodNotFound": "This food isn't there any more.",
     "entryNotFound": "This entry isn't there any more.",
     "gymAnswersMissing": "Please answer the training questions first.",

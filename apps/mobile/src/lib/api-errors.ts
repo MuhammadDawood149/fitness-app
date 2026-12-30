@@ -13,6 +13,7 @@ const keyByCode: Partial<Record<ApiError['code'], TranslationKey>> = {
   UNDER_16: 'errors.under16',
   CUSTOM_TARGET_MUST_BE_REPLACED: 'errors.customMustBeReplaced',
   DATE_TOO_FAR: 'errors.dateTooFar',
+  CHECK_IN_TOO_OLD: 'errors.checkInTooOld',
   FOOD_NOT_FOUND: 'errors.foodNotFound',
   ENTRY_NOT_FOUND: 'errors.entryNotFound',
   GYM_ANSWERS_MISSING: 'errors.gymAnswersMissing',

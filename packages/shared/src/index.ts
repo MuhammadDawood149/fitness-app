@@ -7,6 +7,7 @@ export * from './food.ts';
 export * from './gym.ts';
 export * from './gym-api.ts';
 export * from './nutrition.ts';
+export * from './progress.ts';
 export * from './requests.ts';
 export * from './responses.ts';
 export * from './units.ts';

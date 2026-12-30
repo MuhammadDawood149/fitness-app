@@ -16,6 +16,7 @@ export type HealthResponse = z.infer<typeof healthResponseSchema>;
  * - BELOW_MINIMUM, TOO_FAR_BELOW_TDEE, ABOVE_MAXIMUM: 422, a custom target was refused
  *   (`limitKcal` is the number to show, FR-0.16).
  * - DATE_TOO_FAR: 422, a day after tomorrow can't be logged (FR-1.30).
+ * - CHECK_IN_TOO_OLD: 422, a check-in of more than 7 days ago can't be changed (FR-3.12).
  * - FORBIDDEN: 403, only admins may do this (FR-1.6).
  * - GYM_ANSWERS_MISSING: 409, a plan can't be suggested before the gym questions (FR-2.6).
  * - FOOD_NOT_FOUND, ENTRY_NOT_FOUND, EXERCISE_NOT_FOUND, TEMPLATE_NOT_FOUND, PLAN_NOT_FOUND,
@@ -36,6 +37,7 @@ export const apiErrorCodes = [
   'TOO_FAR_BELOW_TDEE',
   'ABOVE_MAXIMUM',
   'DATE_TOO_FAR',
+  'CHECK_IN_TOO_OLD',
   'FORBIDDEN',
   'FOOD_NOT_FOUND',
   'ENTRY_NOT_FOUND',

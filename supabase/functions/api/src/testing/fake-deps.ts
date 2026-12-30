@@ -12,6 +12,7 @@ import type {
 } from '../deps.ts';
 import { FakeFoods, fakeFoodStore, type FoodData } from './fake-food-store.ts';
 import { FakeGym, fakeGymStore, type GymData } from './fake-gym-store.ts';
+import { fakeProgressStore, type ProgressData } from './fake-progress-store.ts';
 
 export interface UserData {
   profile: ProfileRow | null;
@@ -20,6 +21,7 @@ export interface UserData {
   gym: GymRow | null;
   food: FoodData;
   workouts: GymData;
+  progress: ProgressData;
 }
 
 const copy = <T>(value: T): T => structuredClone(value);
@@ -28,6 +30,7 @@ function fakeStore(data: UserData, user: AuthUser, foods: FakeFoods, gym: FakeGy
   return {
     ...fakeFoodStore(data.food, user, foods),
     ...fakeGymStore(data.workouts, user, gym),
+    ...fakeProgressStore(data),
     getProfile: async () => copy(data.profile),
     insertProfile: async (profile) => {
       if (data.profile) throw new Error('duplicate key value violates unique constraint');
@@ -41,6 +44,7 @@ function fakeStore(data: UserData, user: AuthUser, foods: FakeFoods, gym: FakeGy
         targetWeightKg: null,
         onboardingCompletedAt: null,
         disclaimerAcceptedAt: null,
+        weightDisplay: 'number',
       };
     },
     updateProfile: async (changes) => {
@@ -98,6 +102,7 @@ export function createFakeDeps() {
         gym: null,
         food: { entries: [], favourites: [] },
         workouts: { plan: null, workouts: [] },
+        progress: { checkIns: [], measurements: [], water: [] },
       };
       users.set(userId, data);
     }

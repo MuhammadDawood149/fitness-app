@@ -1,7 +1,7 @@
 -- Deleting a user removes every row they own (FR-0.24, T-13 database half).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(20);
+select plan(25);
 
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000d', 'd@test.local');
 insert into public.profiles (user_id, display_name, sex, date_of_birth, terms_accepted_at) values
@@ -37,6 +37,16 @@ insert into public.workout_sessions (id, user_id, plan_day_id, name, session_dat
 insert into public.session_sets (id, session_id, exercise_id, set_number, reps, completed_at) values
   (gen_random_uuid(), '60000000-0000-0000-0000-00000000000d', '40000000-0000-0000-0000-00000000000d', 1, 8, now());
 
+-- Phase 3: a check-in with a symptom and pain from that workout, a measurement and water.
+insert into public.check_ins (user_id, check_date, energy, sleep_hours, sleep_quality, mood) values
+  ('00000000-0000-0000-0000-00000000000d', '2026-12-28', 3, 7.5, 3, 3);
+insert into public.check_in_symptoms (user_id, check_date, symptom, severity) values
+  ('00000000-0000-0000-0000-00000000000d', '2026-12-28', 'bloating', 'mild');
+insert into public.check_in_pain (user_id, check_date, body_part, level, during_workout, session_id) values
+  ('00000000-0000-0000-0000-00000000000d', '2026-12-28', 'knee', 3, true, '60000000-0000-0000-0000-00000000000d');
+insert into public.measurements (user_id, measured_on, waist_cm) values ('00000000-0000-0000-0000-00000000000d', '2026-12-28', 81.3);
+insert into public.water_logs (user_id, log_date, glasses, goal_glasses) values ('00000000-0000-0000-0000-00000000000d', '2026-12-28', 3, 8);
+
 -- Before: one row in each table.
 select results_eq($$ select count(*)::int from public.profiles where user_id = '00000000-0000-0000-0000-00000000000d' $$, array[1], 'D has a profile');
 select results_eq($$ select count(*)::int from public.weight_entries where user_id = '00000000-0000-0000-0000-00000000000d' $$, array[1], 'D has a weight entry');
@@ -65,6 +75,11 @@ select is_empty($$ select 1 from public.plan_days where id = '53000000-0000-0000
 select is_empty($$ select 1 from public.plan_exercises where plan_day_id = '53000000-0000-0000-0000-00000000000d' $$, 'and their exercises');
 select is_empty($$ select 1 from public.workout_sessions where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s workouts are gone');
 select is_empty($$ select 1 from public.session_sets where session_id = '60000000-0000-0000-0000-00000000000d' $$, 'and their sets');
+select is_empty($ select 1 from public.measurements where user_id = '00000000-0000-0000-0000-00000000000d' $, 'D''s measurements are gone');
+select is_empty($ select 1 from public.check_ins where user_id = '00000000-0000-0000-0000-00000000000d' $, 'D''s check_ins are gone');
+select is_empty($ select 1 from public.check_in_symptoms where user_id = '00000000-0000-0000-0000-00000000000d' $, 'D''s check_in_symptoms are gone');
+select is_empty($ select 1 from public.check_in_pain where user_id = '00000000-0000-0000-0000-00000000000d' $, 'D''s check_in_pain are gone');
+select is_empty($ select 1 from public.water_logs where user_id = '00000000-0000-0000-0000-00000000000d' $, 'D''s water_logs are gone');
 
 select * from finish();
 rollback;

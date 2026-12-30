@@ -39,3 +39,8 @@ export type Equipment = z.infer<typeof equipmentSchema>;
 /** FR-0.20: "I'll pick a template myself" or "Suggest one for me". */
 export const planChoiceSchema = z.enum(['template', 'suggest']);
 export type PlanChoice = z.infer<typeof planChoiceSchema>;
+
+/** What Home shows of the weight (FR-3.4). */
+export const weightDisplays = ['number', 'trend', 'hidden'] as const;
+export const weightDisplaySchema = z.enum(weightDisplays);
+export type WeightDisplay = z.infer<typeof weightDisplaySchema>;

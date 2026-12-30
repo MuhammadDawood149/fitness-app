@@ -25,6 +25,7 @@ const workedExample = {
   onboardingCompletedAt: '2026-12-01T10:00:00Z',
   termsAcceptedAt: '2026-12-01T09:00:00Z',
   disclaimerAcceptedAt: '2026-12-01T10:00:00Z',
+  weightDisplay: 'number' as const,
 };
 
 describe('GET /me', () => {

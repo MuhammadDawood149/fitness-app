@@ -5,7 +5,6 @@ import {
   copyMealRequestSchema,
   entryPatchRequestSchema,
   gramsOf,
-  isoDateSchema,
   MAX_ENTRY_GRAMS,
   meals,
   newEntryRequestSchema,
@@ -21,25 +20,15 @@ import {
 } from '@easyfit/shared';
 import type { App, Env } from '../env.ts';
 import { ApiFailure } from '../errors.ts';
-import { idParam, readBody } from '../validate.ts';
+import { dateParam, idParam, readBody } from '../validate.ts';
 import { findFood } from './foods.ts';
+import { waterOn } from './progress.ts';
 
 /** How long a deleted entry can be restored, and when it is removed for good (P1-D-2). */
 const RESTORE_MS = 10 * 60 * 1000;
 const PURGE_MS = 24 * 60 * 60 * 1000;
 
 const entryNotFound = () => new ApiFailure(404, 'ENTRY_NOT_FOUND', 'This entry does not exist.');
-
-/** The date in the path, or 400. */
-function dateParam(c: Context<Env>): string {
-  const result = isoDateSchema.safeParse(c.req.param('date'));
-  if (!result.success) {
-    throw new ApiFailure(400, 'VALIDATION', 'date: Must be a real date as YYYY-MM-DD', {
-      field: 'date',
-    });
-  }
-  return result.data;
-}
 
 /** FR-1.30: tomorrow is the last day that can be logged (P1-D-11). */
 function checkNotTooFar(date: string, today: string) {
@@ -83,10 +72,12 @@ export function entryRoutes(app: App) {
   app.get('/days/:date', async (c) => {
     const date = dateParam(c);
     const { store } = c.var;
-    const [entries, target] = await Promise.all([
+    const [entries, target, checkIns, water] = await Promise.all([
       store.entriesOn(date),
       // A day before the first target shows that first target (P1-D-10).
       store.currentTarget(date).then((row) => row ?? store.firstTarget()),
+      store.checkInsBetween(date, date),
+      waterOn(store, date),
     ]);
 
     return c.json<DayResponse>({
@@ -102,6 +93,8 @@ export function entryRoutes(app: App) {
         const ofMeal = entries.filter((entry) => entry.meal === meal);
         return { meal, totals: sumNutrients(ofMeal), entries: ofMeal };
       }),
+      checkedIn: checkIns.length > 0,
+      water,
     });
   });
 

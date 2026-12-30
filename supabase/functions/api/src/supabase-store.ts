@@ -17,6 +17,7 @@ import type {
 } from './deps.ts';
 import { supabaseFoodStore } from './food/supabase-food-store.ts';
 import { supabaseGymStore } from './gym/supabase-gym-store.ts';
+import { supabaseProgressStore } from './progress/supabase-progress-store.ts';
 
 export interface SupabaseConfig {
   url: string;
@@ -42,6 +43,7 @@ interface ProfileDb {
   onboarding_completed_at: string | null;
   terms_accepted_at: string;
   disclaimer_accepted_at: string | null;
+  weight_display: ProfileRow['weightDisplay'];
 }
 
 const PROFILE_COLUMNS: Record<keyof ProfileRow, keyof ProfileDb> = {
@@ -58,6 +60,7 @@ const PROFILE_COLUMNS: Record<keyof ProfileRow, keyof ProfileDb> = {
   onboardingCompletedAt: 'onboarding_completed_at',
   termsAcceptedAt: 'terms_accepted_at',
   disclaimerAcceptedAt: 'disclaimer_accepted_at',
+  weightDisplay: 'weight_display',
 };
 
 function profileToDb(profile: Partial<ProfileRow>): Partial<ProfileDb> {
@@ -83,6 +86,7 @@ function profileFromDb(row: ProfileDb): ProfileRow {
     onboardingCompletedAt: row.onboarding_completed_at,
     termsAcceptedAt: row.terms_accepted_at,
     disclaimerAcceptedAt: row.disclaimer_accepted_at,
+    weightDisplay: row.weight_display,
   };
 }
 
@@ -116,6 +120,7 @@ export function supabaseStore(db: SupabaseClient, userId: string): Store {
   return {
     ...supabaseFoodStore(db, userId),
     ...supabaseGymStore(db, userId),
+    ...supabaseProgressStore(db, userId),
 
     async getProfile() {
       const row = check(
