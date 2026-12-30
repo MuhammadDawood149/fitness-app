@@ -629,5 +629,19 @@
       "addSetTo": "Add a set to {{name}}",
       "removeSetOf": "Remove last set of {{name}}"
     }
+  },
+  "bodyTest": {
+    "open": "Test the 3D body",
+    "speed": "{{perSecond}} pictures a second, {{picture}} ms each. Ready after {{ready}} ms.",
+    "stand": "Stand",
+    "half": "Half full",
+    "full": "Full",
+    "slices": "Slices",
+    "close": "Close up",
+    "press": "Shoulder press",
+    "squat": "Squat",
+    "curl": "Curl",
+    "deadlift": "Deadlift",
+    "liquid": "Liquid"
   }
 }

@@ -10,6 +10,8 @@ import { Stack, router, useRootNavigationState, useSegments } from 'expo-router'
 import { StatusBar } from 'expo-status-bar';
 import { QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
+import { BodyStage } from '@/body/BodyStage';
+import { BODY_TEST } from '@/body/speed';
 import { useOffline } from '@/food/offline';
 import { forgetDraft } from '@/gym/draft';
 import { useKeepPlan } from '@/gym/queries';
@@ -62,6 +64,7 @@ function useRedirect() {
     if (loading || !navigationReady) return;
     // Email links are handled by their own screen, which moves on when it is done.
     if (current === 'auth-callback') return;
+    if (current === 'body-test' && BODY_TEST) return;
 
     let target: string;
     let allowed: string[];
@@ -113,6 +116,14 @@ function RootNavigator() {
       <Stack.Screen name="index" />
       <Stack.Screen name="auth-callback" />
 
+      <Stack.Protected guard={BODY_TEST}>
+        {/* No background, so the body behind it shows. */}
+        <Stack.Screen
+          name="body-test"
+          options={{ contentStyle: { backgroundColor: 'transparent' }, animation: 'fade' }}
+        />
+      </Stack.Protected>
+
       <Stack.Protected guard={session === null}>
         <Stack.Screen name="welcome" />
         <Stack.Screen name="email" />
@@ -162,6 +173,7 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <StatusBar style="dark" />
+        <BodyStage />
         <RootNavigator />
       </AuthProvider>
     </QueryClientProvider>

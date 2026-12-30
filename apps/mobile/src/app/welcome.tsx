@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { Trans, useTranslation } from 'react-i18next';
+import { BODY_TEST } from '@/body/speed';
 import { Button } from '@/components/Button';
 import { Checkbox } from '@/components/Checkbox';
 import { Notice } from '@/components/Notice';
@@ -78,6 +79,13 @@ export default function Welcome() {
           disabled={!accepted || googleBusy}
         />
         {!accepted ? <Text style={styles.hint}>{t('welcome.termsHint')}</Text> : null}
+        {BODY_TEST ? (
+          <Button
+            label={t('bodyTest.open')}
+            variant="link"
+            onPress={() => router.push('/body-test' as never)}
+          />
+        ) : null}
       </View>
     </Screen>
   );

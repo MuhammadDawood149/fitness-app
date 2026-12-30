@@ -1,0 +1,98 @@
+// The one body of the app. It stands behind all screens; a screen without its own background
+// shows it, and says with useBody(...) what it should do.
+import { useEffect, useRef, useState } from 'react';
+import { AppState, PixelRatio, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { GLView, type ExpoWebGLRenderingContext } from 'expo-gl';
+import { createAnimation } from './animate';
+import { countPicture, speed } from './speed';
+import { bodyFailed, getStage, useStage } from './stage';
+import { useCalm } from './use-calm';
+
+/** Sharper than this can't be seen, but costs time and battery. */
+const MOST_DOTS_PER_POINT = 2;
+
+type Animate = ReturnType<typeof createAnimation>;
+
+export function BodyStage() {
+  const { wish, person, failed } = useStage();
+  const { width, height } = useWindowDimensions();
+  const calm = useCalm();
+  const [drawer, setDrawer] = useState<{ gl: ExpoWebGLRenderingContext; animate: Animate }>();
+  const [awake, setAwake] = useState(true);
+  // Created when a screen asks for the body for the first time, and kept from then on.
+  const [wanted, setWanted] = useState(false);
+  if (wish && !wanted) setWanted(true);
+  const visible = wish !== null;
+  const lastPicture = useRef(0);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (s) => setAwake(s === 'active'));
+    return () => subscription.remove();
+  }, []);
+
+  useEffect(() => {
+    if (!drawer || !visible || !awake) return;
+    const { gl, animate } = drawer;
+    let next = 0;
+    const draw = (time: number) => {
+      const stage = getStage();
+      if (!stage.wish) return;
+      const started = performance.now();
+      const seconds = time / 1000;
+      const moving = animate(
+        stage.wish,
+        stage.person,
+        seconds,
+        seconds - lastPicture.current,
+        calm,
+      );
+      lastPicture.current = seconds;
+      gl.endFrameEXP();
+      countPicture(started, () => gl.getError());
+      if (moving) next = requestAnimationFrame(draw);
+    };
+    next = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(next);
+    // wish and person: with less movement the drawing stops, and starts again for a change.
+  }, [drawer, visible, awake, calm, wish, person]);
+
+  if (!wanted || failed) return null;
+
+  async function start(gl: ExpoWebGLRenderingContext) {
+    const started = performance.now();
+    try {
+      // Loaded only now, so the body model doesn't slow down the start of the app.
+      const { createBodyRenderer } = await import('./renderer');
+      const screen = { width, height };
+      setDrawer({ gl, animate: createAnimation(createBodyRenderer(gl, screen), screen) });
+      speed.ready = performance.now() - started;
+    } catch (error) {
+      speed.problem = String(error);
+      bodyFailed(); // an old graphics chip: the app works without the body
+    }
+  }
+
+  const shrink = Math.min(MOST_DOTS_PER_POINT / PixelRatio.get(), 1);
+  return (
+    <View
+      style={[StyleSheet.absoluteFill, !visible && styles.hidden]}
+      pointerEvents="none"
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+    >
+      <GLView
+        style={{
+          width: width * shrink,
+          height: height * shrink,
+          transformOrigin: 'top left',
+          transform: [{ scale: 1 / shrink }],
+        }}
+        onContextCreate={(gl) => void start(gl)}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  hidden: { opacity: 0 },
+});

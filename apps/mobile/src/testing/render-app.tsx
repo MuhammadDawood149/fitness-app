@@ -3,6 +3,7 @@ import { renderRouter } from 'expo-router/testing-library';
 import RootLayout from '@/app/_layout';
 import Index from '@/app/index';
 import AuthCallback from '@/app/auth-callback';
+import BodyTest from '@/app/body-test';
 import Welcome from '@/app/welcome';
 import EmailScreen from '@/app/email';
 import Verify from '@/app/verify';
@@ -53,6 +54,7 @@ export function renderApp(initialUrl = '/') {
       _layout: RootLayout,
       index: Index,
       'auth-callback': AuthCallback,
+      'body-test': BodyTest,
       welcome: Welcome,
       email: EmailScreen,
       verify: Verify,

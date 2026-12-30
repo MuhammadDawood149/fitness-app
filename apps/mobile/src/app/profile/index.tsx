@@ -3,6 +3,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { BODY_TEST } from '@/body/speed';
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import { useMe } from '@/lib/queries';
@@ -53,6 +54,13 @@ export default function Profile() {
         variant="link"
         onPress={() => router.push('/profile/delete-account')}
       />
+      {BODY_TEST ? (
+        <Button
+          label={t('bodyTest.open')}
+          variant="link"
+          onPress={() => router.push('/body-test' as never)}
+        />
+      ) : null}
     </Screen>
   );
 }
