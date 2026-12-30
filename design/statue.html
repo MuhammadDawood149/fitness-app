@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EasyFit statue</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#B9BBBB;min-height:100vh;display:grid;place-items:center;padding:20px 0;font-family:Bahnschrift,"DIN Alternate","Barlow",system-ui,sans-serif}
+#app{--bg:#E4E5E5;--ink:#070707;--soft:#55585A;--hair:#07070733;position:relative;width:390px;height:850px;overflow:hidden;background:var(--bg);color:var(--ink);border-radius:44px;font-size:17px;line-height:1.25;user-select:none}
+#app.dark{--bg:#070707;--ink:#F1F1EF;--soft:#A5A8A8;--hair:#F1F1EF3d}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#goo{z-index:5}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:start}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.big{font-stretch:75%;font-weight:700;line-height:.8;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+header{position:absolute;left:24px;top:22px;font-size:22px;font-weight:600;line-height:48px;z-index:2}
+#sw{position:absolute;right:14px;top:18px;width:56px;height:56px;z-index:6;display:grid;place-items:center}
+#sw i{width:26px;height:26px;background:var(--ink);border-radius:50%;animation:b 3s infinite ease-in-out;transition:transform .2s}
+#sw.sq i{transform:scale(1.5,.5)}
+@keyframes b{0%,100%{border-radius:58% 42% 46% 54%/50% 58% 42% 50%}50%{border-radius:42% 58% 60% 40%/58% 44% 56% 42%}}
+section{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+section.on{opacity:1;visibility:visible;transition-delay:.18s}
+.s{color:var(--soft)}
+#line{position:absolute;left:24px;width:178px;height:2px;background:var(--ink);top:0}
+#above,#below{position:absolute;left:24px;top:0}
+#above .big{font-size:132px;display:block;white-space:nowrap}#above .long{font-size:96px;padding-top:30px}
+#below p{margin-top:14px}#below b{font-size:30px;font-stretch:75%;display:block;line-height:1}
+.list{position:absolute;left:24px;right:24px;bottom:60px}
+.list button{display:flex;justify-content:space-between;align-items:center;width:100%;height:50px;border-top:1px solid var(--hair);font-size:22px;font-weight:600}
+.list button span{font-stretch:75%;font-size:26px}.list button:active{padding-left:10px}
+nav{position:absolute;left:24px;right:24px;bottom:6px;display:flex;gap:30px;z-index:2}
+nav button{height:50px;font-size:20px;font-weight:600;color:var(--soft)}nav button[aria-current]{color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+#undo{position:absolute;right:24px;bottom:6px;height:50px;font-size:18px;z-index:3;visibility:hidden}
+.load{position:absolute;left:24px;right:24px;top:542px;display:flex;align-items:flex-end;justify-content:space-between}
+.load .big{font-size:128px}.load small{font-size:22px;font-weight:600;margin-left:8px}
+.pm{display:flex;gap:4px}.pm button{width:64px;height:72px;font-size:62px;line-height:62px;text-align:center;font-weight:300}
+#sets{position:absolute;left:0;right:0;top:666px;height:122px;display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--hair)}
+#sets button{position:relative;overflow:hidden;text-align:center;display:grid;place-content:center;gap:9px}#sets button+button{border-left:1px solid var(--hair)}
+#sets svg{position:absolute;left:0;bottom:0;width:200%;height:118%;fill:var(--ink);transform:translateY(104%);transition:transform .9s cubic-bezier(.3,1.25,.5,1)}
+#sets .on svg{transform:none;animation:w 1.1s linear 1}@keyframes w{from{margin-left:-100%}to{margin-left:0}}
+#sets div{position:relative;transition:color .35s .1s}#sets .on div{color:var(--bg)}#sets .big{font-size:60px;display:block;margin-bottom:9px}
+.who{position:absolute;left:24px;top:92px;display:grid}.who button{height:52px;font-size:34px;font-weight:700;font-stretch:75%;color:var(--soft)}.who button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+.nums{position:absolute;left:24px;top:270px;display:grid;gap:34px}.nums .big{font-size:104px;display:block;margin-bottom:12px}
+.rule{position:absolute;left:0;right:0;height:72px;overflow:hidden;border-top:1px solid var(--hair)}
+.rule i{position:absolute;inset:0;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 10px) 0 0/100% 18px no-repeat,repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 50px) 0 0/100% 34px no-repeat;left:-600px;right:-600px}
+.rule::after{content:"";position:absolute;left:50%;margin-left:-2px;top:0;width:5px;height:50px;background:var(--ink)}
+.rule span{position:absolute;left:24px;bottom:2px;font-size:16px;background:var(--bg);padding-right:8px;z-index:1}
+.rule input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0;touch-action:none}
+.rule:focus-within{outline:2px solid var(--ink);outline-offset:-3px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app">
+<canvas id="st" role="img" aria-label="Statue filled with liquid up to what you have eaten today"></canvas>
+<header id="ttl">Wed 30 Dec</header>
+<button type="button" id="sw" aria-label="Dark mode" aria-pressed="false"><i></i></button>
+<section id="food" class="on">
+ <div id="above"><span class="big" id="left"></span></div><div id="line"></div>
+ <div id="below"><p style="margin-top:0"><b id="eaten"></b><span class="s">kcal eaten</span></p><p><b id="pro"></b><span class="s">protein of 112 g</span></p></div>
+ <div class="list" id="list"></div><button type="button" id="undo">Undo</button>
+</section>
+<section id="gym"><div class="load"><div><span class="big" id="kg">40</span><small>kg</small></div><div class="pm"><button type="button" data-d="-5" aria-label="5 kg less">−</button><button type="button" data-d="5" aria-label="5 kg more">+</button></div></div><div id="sets"></div></section>
+<section id="you"><div class="who"><button type="button" data-s="1" aria-pressed="true">Woman</button><button type="button" data-s="0" aria-pressed="false">Man</button></div>
+ <div class="nums"><div><span class="big" id="hv"></span><span class="s">cm tall</span></div><div><span class="big" id="wv"></span><span class="s">kg</span></div></div>
+ <label class="rule" style="top:640px"><i id="hr"></i><span>Height</span><input id="h" type="range" min="140" max="205" value="165"></label>
+ <label class="rule" style="top:714px"><i id="wr"></i><span>Weight</span><input id="w" type="range" min="40" max="140" value="62"></label></section>
+<nav><button type="button" data-go="food" aria-current="page">Food</button><button type="button" data-go="gym">Gym</button><button type="button" data-go="you">You</button></nav>
+<canvas id="goo"></canvas>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],app=$('#app');
+let calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,sm=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
+const W=390,H=850,DPR=Math.min(Math.max(devicePixelRatio||1,1.5),2);
+const prog=(cv,fs,names)=>{const g=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true});cv.width=W*DPR;cv.height=H*DPR;g.viewport(0,0,cv.width,cv.height);const p=g.createProgram();
+ for(const [t,s] of [[g.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}'],[g.FRAGMENT_SHADER,'precision highp float;uniform float D;\n'+fs]]){const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))console.error(g.getShaderInfoLog(x));g.attachShader(p,x)}
+ g.bindAttribLocation(p,0,'p');g.linkProgram(p);g.useProgram(p);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);
+ const u={};for(const n of names)u[n]=g.getUniformLocation(p,n);return{f:(n,...v)=>g['uniform'+v.length+'f'](u[n],...v),draw(){g.drawArrays(g.TRIANGLES,0,3)}}};
+/* studio light that shiny things reflect */
+const ENV=`float env(vec3 r){float a=smoothstep(.25,.95,r.y)*.55;a+=smoothstep(.24,.05,abs(r.x+.62))*smoothstep(-.6,.3,r.y)*.95;a+=smoothstep(.12,.0,abs(r.x-.80))*smoothstep(-.8,.1,r.y)*.7;a+=smoothstep(.3,.0,abs(r.y+.35))*.07;return a;}`;
+const FS=ENV+`uniform vec3 V,E,A,P;uniform vec2 B;uniform float a,k,f,s,lv,tm,sl,dk,dr;
+float el(vec3 p,vec3 r){float q=length(p/r);return q*(q-1.)/length(p/(r*r));}
+float li(vec3 p,vec3 a,vec3 b,float r,float t){vec3 x=p-a,y=b-a;float h=clamp(dot(x,y)/dot(y,y),0.,1.);return length(x-y*h)-mix(r,t,h);}
+float u(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
+float disc(vec3 p,float x,float r){vec2 e=vec2(length(p.yz)-r,abs(p.x-x)-.013);return min(max(e.x,e.y),0.)+length(max(e,0.))-.005;}
+float man(vec3 q){vec3 p=vec3(sqrt(q.x*q.x+.0009)-.012,q.yz);float w=max(f,-.35),m=1.-s,l=1.+.42*w;
+float d=el(p-vec3(0,1.285,-.005),vec3(.150+.022*m+.045*w,.185,.100+.045*w));
+d=u(d,el(p-vec3(0,1.09,.004+.035*max(w,0.)),vec3(.116+.018*m+.095*w,.17,.084+.105*w)),.09);
+d=u(d,el(p-vec3(0,.945,-.005),vec3(.150+.016*s+.065*w,.125,.105+.06*w)),.08);
+d=u(d,el(p-vec3(.07,.90,-.055),vec3(.085+.02*w,.09,.072+.03*w)),.05);
+d=u(d,li(p,vec3(0,1.425,-.01),vec3(.145+.02*m,1.405,-.012),.052,.05),.07);
+d=u(d,el(p-vec3(.0,1.300-.012*s,.058+.012*s+.03*w),vec3(.132,.072,.050+.012*s)),.08);
+d=u(d,li(p,vec3(0,1.42,-.012),vec3(0,1.56,.005),.053+.006*m+.012*w,.046+.006*m+.01*w),.05);
+d=u(d,el(p-vec3(0,1.645,.012),vec3(.073,.105,.092)),.03);d=u(d,el(p-vec3(0,1.585,.03),vec3(.052+.006*m+.008*w,.05,.056)),.04);
+vec3 S=vec3(.172+.026*m+.03*w,1.385,-.01),G=normalize(A-E);
+d=u(d,el(p-S,vec3(.056+.010*m,.064,.058)*(1.+.2*w)),.05);
+d=u(d,li(p,S+vec3(.010,-.01,0),E,.044*l+.004*m,.035*l),.035);d=u(d,li(p,E,A,.035*l,.023+.004*w),.014);d=u(d,li(p,A+G*.03,A+G*.10,.029,.021),.018);
+d=u(d,li(p,vec3(.083+.012*w,.89,0.),vec3(.092+.012*w,.50,.008),.083*l,.052*(1.+.25*w)),.05);
+d=u(d,li(p,vec3(.092+.012*w,.50,.008),vec3(.098+.008*w,.09,-.02),.050*(1.+.25*w),.033+.004*w),.016);
+d=u(d,el(p-vec3(.097+.01*w,.36,-.025),vec3(.046,.11,.048)*(1.+.25*w)),.04);
+return u(d,li(p,vec3(.098,.036,-.035),vec3(.122,.024,.125),.036,.026),.04);}
+vec2 map(vec3 p){vec3 q=p/k;float d=man(q);vec2 r=vec2(d,0.);
+if(B.x<5.){vec3 b=vec3(abs(q.x),q.y-B.x,q.z-B.y);float e=length(vec2(max(b.x-.64,0.),length(b.yz)))-.013;if(P.x>0.)e=min(e,disc(b,.44,P.x));if(P.y>0.)e=min(e,disc(b,.482,P.y));if(P.z>0.)e=min(e,disc(b,.524,P.z));if(e<r.x)r=vec2(e,1.);}
+if(dr<5.){float e=el(q-vec3(0,dr,.01),vec3(.034,.05,.034));float j=u(d,e,.07);r=vec2(min(j,r.x),e<d?2.:r.y);}
+r.x*=k;return r;}
+vec3 nr(vec3 p){vec2 e=vec2(.0012,-.0012);return normalize(e.xyy*map(p+e.xyy).x+e.yyx*map(p+e.yyx).x+e.yxy*map(p+e.yxy).x+e.xxx*map(p+e.xxx).x);}
+void main(){vec2 px=vec2(gl_FragCoord.x,gl_FragCoord.y)/D;px.y=850.-px.y;vec2 v=vec2(px.x-V.x,V.y-px.y)/V.z;
+float c=cos(a),n=sin(a);mat3 M=mat3(c,0,n,0,1,0,-n,0,c);vec3 rd=normalize(vec3(0,-.09,-1.)),ro=vec3(v,0.)-rd*2.;vec3 wd=rd;ro=M*ro;rd=M*rd;
+if(v.y>2.35||v.y<-.25){gl_FragColor=vec4(0);return;}
+float t=1.1,mn=9.,mt=0.,cv=1.;vec2 h;bool ok=false;for(int i=0;i<84;i++){h=map(ro+rd*t);if(h.x<.0011){ok=true;break;}if(h.x<mn){mn=h.x;mt=t;}t+=h.x*.88;if(t>2.9)break;}
+float pix=1.3/(V.z*D);if(!ok&&mn<pix){ok=true;t=mt;h=map(ro+rd*t);cv=1.-mn/pix;}
+if(!ok){float o=exp(-(v.x*v.x*9.+pow((v.y+.012)*16.,2.)))*.30;gl_FragColor=vec4(vec3(0),o*(1.-dk));return;}
+vec3 p=ro+rd*t,N=nr(p),q=p/k,L=normalize(M*vec3(-.6,.8,.5));vec3 Nw=N*M,R=reflect(wd,Nw);
+float ao=clamp(.35+map(p+N*.05).x*9.+map(p+N*.12).x*2.,0.,1.),sh=1.,y=.03;for(int i=0;i<14;i++){float z=map(p+L*y).x;sh=min(sh,8.*z/y);y+=clamp(z,.02,.09);}sh=clamp(sh,0.,1.);
+float df=max(dot(N,L),0.)*mix(.2,1.,sh),fr=pow(1.-max(dot(N,-rd),0.),3.),e=env(R);
+float wave=(sin(q.x*26.+tm*7.)*.008+sin(q.x*11.-tm*5.)*.010)*sl+sin(q.x*14.+tm*1.6)*.0018;float lq=h.y>1.5?1.:h.y>.5?0.:smoothstep(.0025,-.0025,q.y-lv*1.75-wave);
+float stone=(.20*ao+.86*df+.10*max(Nw.x,0.)*ao)+.04*e;
+float obs=.030+.12*df*ao+e*.40*ao+fr*.45*ao;
+float oil=.012+e*.85*mix(.5,1.,ao)+fr*.10;float milk=(.34*ao+.66*df)+.10*e+.06;
+float body=mix(stone,obs,dk),fil=mix(oil,milk,dk);if(h.y>.5&&h.y<1.5){body=mix(.03+e*.6+df*.08,.10+df*.35+e*.6,dk);}
+gl_FragColor=vec4(vec3(pow(clamp(mix(body,fil,lq),0.,1.),.80)),1.)*cv;}`;
+const st=prog($('#st'),FS,['D','V','E','A','P','B','a','k','f','s','lv','tm','sl','dk','dr']);
+/* the liquid that leaves the button: arms melted together, with real reflections */
+const GS=ENV+`uniform float p,t,z,al;const vec2 C=vec2(348.,46.);
+float u(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}float r1(float n){return fract(sin(n*91.7)*4375.5);}
+float fld(vec2 q){q-=C;float co=11.+980.*pow(clamp((p-.22)/.78,0.,1.),2.2);float d=length(q)-co;
+for(int i=0;i<10;i++){float n=float(i),an=1.42+n*.21+(r1(n+1.)-.5)*.13,g=clamp((p-r1(n+9.)*.12)/.66,0.,1.);float L=co*.6+1000.*(.62+.5*r1(n+4.))*pow(g,1.7);
+vec2 e=vec2(cos(an),sin(an));vec2 o=vec2(dot(q,e),q.y*e.x-q.x*e.y);float w=clamp(o.x/max(L,1.),0.,1.);
+o.y-=(r1(n+6.)-.5)*150.*w*sin(w*4.+n+t*2.2)*min(L/500.,1.)+sin(o.x*.022-t*6.+n)*4.*w;
+float th=(10.+16.*r1(n+3.))*(1.+p)*mix(1.,.24,smoothstep(0.,.8,w))+7.*exp(-pow((w-1.)/.07,2.));float a=length(vec2(o.x-clamp(o.x,0.,L),o.y))-th*min(L/60.,1.);d=u(d,a,34.);
+float dl=length(vec2(o.x-L-34.-20.*r1(n+7.),o.y))-(3.+5.*r1(n+2.))*step(60.,L);d=u(d,dl,16.);}return d;}
+float hgt(vec2 q){float d=clamp(-fld(q)/24.,0.,1.);return sqrt(1.-(1.-d)*(1.-d))*24.+(sin(q.x*.021+q.y*.013+t*3.)+sin(q.y*.027-q.x*.017-t*2.3))*5.*d;}
+void main(){vec2 q=gl_FragCoord.xy/D;q.y=850.-q.y;float d=fld(q);if(d>1.){float s=exp(-d/9.)*.28*(1.-step(.99,p));gl_FragColor=vec4(0,0,0,s*al);return;}
+float h=hgt(q);vec3 N=normalize(vec3(h-hgt(q+vec2(1.5,0)),-(h-hgt(q+vec2(0,1.5))),1.9));vec3 R=reflect(vec3(0,0,-1),N);float v=pow(.012+env(R)*.95+pow(1.-N.z,3.)*.08,.8);
+gl_FragColor=vec4(mix(vec3(.0275),vec3(v),z),1.)*smoothstep(1.,-.5,d)*al;}`;
+const go=prog($('#goo'),GS,['D','p','t','z','al']);st.f('D',DPR);go.f('D',DPR);
+const goo=(p,t,z=1,al=1)=>{go.f('p',p);go.f('t',t);go.f('z',z);go.f('al',al);go.draw()};
+/* ---- state: every value glides to its goal ---- */
+const V={food:[298,600,330],gym:[195,528,232],you:[294,606,285]};
+const goal={x:298,y:600,z:330,k:.943,f:.05,s:1,pose:0,rep:0,bar:1,lv:.604,ang:-.42},now={...goal,lv:.45},vel={};for(const n in goal)vel[n]=0;
+let view='food',night=false,busy=false,extra=0,last=0,dropAt=-9,add=0,spin=0,slosh=1,kg=40,repAt=-9,eaten=1087,pro=46,hist=[];
+const plates=()=>{let r=(kg-20)/2,o=[];for(const [w,s] of [[10,.17],[5,.135],[2.5,.10]])while(r>=w&&o.length<3){o.push(s);r-=w}return [...o,0,0,0].slice(0,3)};
+const arm=()=>{const m=1-now.s,w=Math.max(now.f,-.35),S=[.172+.026*m+.03*w,1.385,-.01],h=[[S[0]+.075,1.11,-.02],[S[0]+.112,.875,.035]],T=[mix(.285,.25,now.rep),1.44+.44*now.rep,.13-.12*now.rep];
+ const d=T.map((v,i)=>v-S[i]),D=Math.hypot(...d),q=d.map(v=>v/D),o=[.55,-.8,.15],c=o[0]*q[0]+o[1]*q[1]+o[2]*q[2],n=o.map((v,i)=>v-q[i]*c),nl=Math.hypot(...n)||1,b=Math.sqrt(Math.max(.0712-D*D/4,0)),e=S.map((v,i)=>v+d[i]/2+n[i]/nl*b);
+ const E=h[0].map((v,i)=>mix(v,e[i],now.pose)),A=h[1].map((v,i)=>mix(v,T[i],now.pose)),g=A.map((v,i)=>v-E[i]),gl=Math.hypot(...g);return{E,A,H:A.map((v,i)=>v+g[i]/gl*.065)}};
+const fmt=n=>Math.round(n).toLocaleString('en');
+const frame=ms=>{const t=ms/1000,dt=Math.min(t-last||0,.04);last=t;
+ const r=(t-repAt)/2.1;goal.rep=view==='gym'&&r>=0&&r<1?Math.sin(Math.PI*sm(0,1,r))**.8:0;
+ for(const n in goal){if(calm){now[n]=goal[n];continue}const K=n==='rep'?260:n==='lv'?38:n==='pose'?60:70,c=n==='rep'?30:n==='lv'?7:n==='pose'?13:15;vel[n]+=((goal[n]-now[n])*K-vel[n]*c)*dt;now[n]+=vel[n]*dt}
+ slosh=Math.max(cl(Math.abs(vel.lv)*7+Math.abs(vel.x)/260),slosh*Math.exp(-1.6*dt));if(!drag){extra+=(spin+(view==='you'&&!calm?.45:0))*dt;spin*=Math.exp(-2.4*dt);if(view!=='you')extra-=Math.atan2(Math.sin(extra),Math.cos(extra))*(1-Math.exp(-4*dt))}
+ const a=arm();st.f('V',now.x,now.y,now.z);st.f('E',...a.E);st.f('A',...a.A);st.f('P',...plates());st.f('B',now.bar>.97?9:a.H[1]+now.bar*1.1,a.H[2]);st.f('a',now.ang+extra);
+ st.f('k',now.k);st.f('f',now.f);st.f('s',now.s);st.f('lv',cl(now.lv,-.05,1.05));st.f('tm',t);st.f('sl',slosh);st.f('dk',night?1:0);const q=(t-dropAt)/.42;st.f('dr',q>=0&&q<1?2.15-.42*q*q:9);if(q>=1&&add){goal.lv=cl(eaten/1800);add=0;vel.lv+=.35}if(!busy||(odd=!odd))st.draw();
+ const low=n=>n>480,ly=now.y-cl(now.lv)*1.75*now.k*now.z,up=Math.max(ly-122,82),sh=Math.max(ly,0);$('#line').style.transform=`translateY(${sh.toFixed(1)}px)`;$('#above').style.transform=`translateY(${up.toFixed(1)}px)`;$('#below').style.transform=`translateY(${(low(ly)?up-130:Math.max(sh+14,up+122)).toFixed(1)}px)`;$('#below').style.opacity=cl(Math.abs(ly-480)/14);
+ const e=Math.abs(goal.lv-now.lv)<.002&&!add||view!=='food'?eaten:Math.min(now.lv*1800,eaten),l=1800-e;$('#left').textContent=fmt(Math.abs(l));$('#left').classList.toggle('long',Math.abs(l)>=999.5);$('#eaten').textContent=fmt(e)};
+let drag=null,odd=false;const loop=ms=>{frame(ms);requestAnimationFrame(loop)};
+const tab=n=>{view=n;[goal.x,goal.y,goal.z]=V[n];if(n!=='you')goal.z=Math.min(goal.z,(n==='gym'?203:311)/goal.k);goal.lv=n==='food'?cl(eaten/1800):-.03;goal.pose=n==='gym'?1:0;goal.bar=n==='gym'?0:1;goal.ang=n==='gym'?-.12:-.42;$$('section').forEach(s=>s.classList.toggle('on',s.id===n));$$('nav button').forEach(b=>b.dataset.go===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('#ttl').textContent={food:'Wed 30 Dec',gym:'Shoulder press',you:'About you'}[n]};
+$$('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.go));
+/* food */
+const F=[['Roti',119,4],['Daal chana',210,12],['Chai',90,3]];$('#list').innerHTML=F.map(([n,k],i)=>`<button type="button" data-i="${i}" aria-label="Add ${n}, ${k} kcal">${n}<span class="big">+${k}</span></button>`).join('');
+const say=()=>{$('#pro').textContent=pro+' g';$('#undo').style.visibility=hist.length&&view==='food'?'':'hidden'};
+$('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const [,k,g]=F[b.dataset.i];hist.push([k,g]);eaten+=k;pro+=g;add=1;dropAt=calm?-9:performance.now()/1000;say();$('#undo').style.visibility='visible'};
+$('#undo').onclick=()=>{const [k,g]=hist.pop();eaten-=k;pro-=g;goal.lv=cl(eaten/1800);say();$('#undo').style.visibility=hist.length?'visible':'hidden'};say();
+/* gym */
+$('#sets').innerHTML=[8,8,8].map((r,i)=>`<button type="button" aria-pressed="false" aria-label="Set ${i+1}, 8 reps"><svg viewBox="0 0 200 100" preserveAspectRatio="none"><path d="M0 12Q12 2 25 12T50 12T75 12T100 12T125 12T150 12T175 12T200 12V100H0Z"/></svg><div><span class="big">${r}</span>set ${i+1}</div></button>`).join('');
+$$('#sets button').forEach(b=>b.onclick=()=>{const on=b.classList.toggle('on');b.setAttribute('aria-pressed',on);if(on)repAt=performance.now()/1000});
+$$('[data-d]').forEach(b=>b.onclick=()=>{kg=cl(kg+ +b.dataset.d,20,70);$('#kg').textContent=kg;vel.bar+=1.2});
+/* you */
+const read=()=>{const h=+$('#h').value,w=+$('#w').value;goal.k=h/175;goal.f=cl((w/(h/100)**2-22)/15,-.35,1.25);$('#hv').textContent=h;$('#wv').textContent=w;$('#hr').style.transform=`translateX(${(165-h)*10-5}px)`;$('#wr').style.transform=`translateX(${(62-w)*5-5}px)`};$('#h').oninput=$('#w').oninput=read;read();
+$$('.rule').forEach(r=>{const i=r.querySelector('input'),step=i.id==='h'?10:5;let x=null,v0;i.onpointerdown=e=>{e.preventDefault();i.focus();x=e.clientX;v0=+i.value;i.setPointerCapture(e.pointerId)};i.onpointermove=e=>{if(x!==null){i.value=v0-(e.clientX-x)/step;read()}};i.onpointerup=i.onpointercancel=()=>x=null});
+$$('[data-s]').forEach(b=>b.onclick=()=>{goal.s=+b.dataset.s;spin=5;$$('[data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+app.addEventListener('pointerdown',e=>{if(!e.target.closest('button,input,label'))drag={x:e.clientX}});addEventListener('pointermove',e=>{if(drag){const d=(e.clientX-drag.x)*.012;extra-=d;spin=-d*25;drag.x=e.clientX}});addEventListener('pointerup',()=>drag=null);
+/* theme */
+const theme=n=>{night=n;app.classList.toggle('dark',n);$('#sw').setAttribute('aria-pressed',n)};
+const clear=()=>{goo(0,0,1,0);$('#goo').style.visibility='hidden';busy=false};
+$('#sw').onclick=()=>{if(busy)return;const to=!night;if(calm)return theme(to);busy=true;$('#sw').classList.add('sq');$('#goo').style.visibility='visible';let t0=0;const step=ms=>{t0=t0||ms;const q=(ms-t0)/1000,t=ms/1000;$('#sw').classList.toggle('sq',q<.16);
+ if(to){if(q>1.35&&!night)theme(true);goo(cl(q/1.35),t,1-sm(1.35,1.85,q),1-sm(1.6,2.05,q));if(q<2.05)return requestAnimationFrame(step)}
+ else{if(q>.4&&night)theme(false);const b=cl((q-.45)/1.25);goo(1-b*b*(3-2*b),t,sm(.1,.5,q),sm(0,.35,q));if(q<1.72)return requestAnimationFrame(step)}clear()};requestAnimationFrame(step)};
+clear();requestAnimationFrame(loop);
+window.demo={goo:(p,z=1,al=1)=>{$('#goo').style.visibility='visible';goo(p,1.3,z,al)},theme,tab,still:()=>{calm=true},eat:n=>{eaten=n;goal.lv=n/1800}};
+}
+</script>
+</body>
+</html>
