@@ -90,11 +90,11 @@ select is_empty($$ select 1 from public.check_ins where user_id = '00000000-0000
 select is_empty($$ select 1 from public.check_in_symptoms where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s check_in_symptoms are gone');
 select is_empty($$ select 1 from public.check_in_pain where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s check_in_pain are gone');
 select is_empty($$ select 1 from public.water_logs where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s water_logs are gone');
-select is_empty($$$$ select 1 from public.patterns where user_id = '00000000-0000-0000-0000-00000000000d' $$$$, 'D''s patterns are gone');
-select is_empty($$$$ select 1 from public.proposals where user_id = '00000000-0000-0000-0000-00000000000d' $$$$, 'D''s proposals are gone');
-select is_empty($$$$ select 1 from public.change_history where user_id = '00000000-0000-0000-0000-00000000000d' $$$$, 'D''s change_history are gone');
-select is_empty($$$$ select 1 from public.watched_foods where user_id = '00000000-0000-0000-0000-00000000000d' $$$$, 'D''s watched_foods are gone');
-select is_empty($$$$ select 1 from public.suggestion_settings where user_id = '00000000-0000-0000-0000-00000000000d' $$$$, 'D''s suggestion_settings are gone');
+select is_empty($$ select 1 from public.patterns where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s patterns are gone');
+select is_empty($$ select 1 from public.proposals where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s proposals are gone');
+select is_empty($$ select 1 from public.change_history where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s change_history are gone');
+select is_empty($$ select 1 from public.watched_foods where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s watched_foods are gone');
+select is_empty($$ select 1 from public.suggestion_settings where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s suggestion_settings are gone');
 
 select * from finish();
 rollback;
