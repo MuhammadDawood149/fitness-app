@@ -31,3 +31,6 @@ a screen must do still comes from the SRS files.
   the wrong form.
 - DS-12: Without an answer to "woman or man" ("Prefer not to say"), the body is halfway between.
 - DS-13: The app icon is the same figure on the orange of the app.
+- DS-14: `app.json` tells Android's code shrinker to keep the constructors of Expo's native views.
+  Without it the 3D view (`expo-gl` 58.0.4) is broken in installed builds and the app closes at once.
+  It can be removed when `expo-gl` has this rule itself.
