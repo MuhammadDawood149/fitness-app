@@ -4,3 +4,4 @@ const LEGAL_BASE = 'https://muhammaddawood149.github.io/fitness-app/legal';
 
 export const TERMS_URL = `${LEGAL_BASE}/terms`;
 export const PRIVACY_URL = `${LEGAL_BASE}/privacy`;
+export const STORE_URL = 'https://play.google.com/store/apps/details?id=com.easyfitapp.mobile';

@@ -15,6 +15,11 @@ const app = createApp(
     url: env('SUPABASE_URL'),
     anonKey: env('SUPABASE_ANON_KEY'),
     serviceRoleKey: env('SUPABASE_SERVICE_ROLE_KEY'),
+    // Optional, so they can be changed without a new deploy (FR-6.17).
+    app: {
+      minimumVersion: Deno.env.get('MINIMUM_APP_VERSION') ?? '0.1.0',
+      maintenance: Deno.env.get('MAINTENANCE') === 'on',
+    },
   }),
 );
 

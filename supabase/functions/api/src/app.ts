@@ -1,7 +1,7 @@
 // The Hono backend. This file builds the app but does not start a server,
 // so the same code runs on Deno (Edge Functions) and in Vitest (Node).
 import { Hono } from 'hono';
-import type { ApiError, HealthResponse } from '@easyfit/shared';
+import type { ApiError, ConfigResponse, HealthResponse } from '@easyfit/shared';
 import type { AppDeps } from './deps.ts';
 import type { Env } from './env.ts';
 import { ApiFailure } from './errors.ts';
@@ -9,6 +9,7 @@ import { accountRoutes } from './routes/account.ts';
 import { entryRoutes } from './routes/entries.ts';
 import { foodRoutes } from './routes/foods.ts';
 import { gymRoutes } from './routes/gym.ts';
+import { launchRoutes } from './routes/launch.ts';
 import { meRoutes } from './routes/me.ts';
 import { onboardingRoutes } from './routes/onboarding.ts';
 import { profileRoutes } from './routes/profile.ts';
@@ -24,6 +25,9 @@ export function createApp(deps: AppDeps) {
   // Registered before the sign-in check, and it answers without calling next(), so the check
   // below never runs for it.
   app.get('/health', (c) => c.json<HealthResponse>({ ok: true }));
+
+  // GET /config – the oldest app that still works (FR-6.17). Also without sign-in.
+  app.get('/config', (c) => c.json<ConfigResponse>(deps.config));
 
   // Every other route needs a valid sign-in token: "Authorization: Bearer <token>".
   app.use('*', async (c, next) => {
@@ -48,6 +52,7 @@ export function createApp(deps: AppDeps) {
   gymRoutes(app);
   progressRoutes(app);
   suggestionRoutes(app);
+  launchRoutes(app);
 
   // Unknown routes and crashes still answer in the one error shape (SRS section 6).
   app.notFound((c) =>

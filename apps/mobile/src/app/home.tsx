@@ -31,6 +31,7 @@ import {
   WaterCard,
   WeightCard,
 } from '@/progress/HomeCards';
+import { useAppConfig } from '@/launch/UpdateGate';
 import { useDayProgress } from '@/progress/queries';
 import { HomeSuggestion } from '@/suggestions/HomeSuggestion';
 import { fontSize, spacing, themed, useColors } from '@/theme';
@@ -47,6 +48,7 @@ export default function Home() {
   const styles = useStyles();
   const colors = useColors();
   const { t } = useTranslation();
+  const maintenance = useAppConfig()?.maintenance === true;
   const me = useMe().data;
   const today = useToday();
   // Empty means "today", so the app moves on by itself when a new day starts.
@@ -163,6 +165,7 @@ export default function Home() {
       ) : null}
       {progress && date <= today ? <WaterCard date={date} water={progress.water} /> : null}
 
+      {maintenance ? <Notice kind="success" message={t('update.maintenance')} /> : null}
       {day.offline && day.data ? <Text style={styles.offline}>{t('offline.note')}</Text> : null}
       {refused.map(({ body, food }) => (
         <View key={body.id} style={styles.refused}>

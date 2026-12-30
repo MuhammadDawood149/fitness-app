@@ -3,8 +3,11 @@
 // fake (testing/fake-deps.ts). The routes never know which one they are talking to.
 import type {
   ActivityLevel,
+  ConfigResponse,
   Equipment,
   Experience,
+  ExportResponse,
+  FeedbackRequest,
   Goal,
   Pace,
   PlanChoice,
@@ -99,6 +102,10 @@ export interface Store extends FoodStore, GymStore, ProgressStore, SuggestionSto
 
   getGym(): Promise<GymRow | null>;
   saveGym(gym: GymRow): Promise<void>;
+
+  saveFeedback(feedback: FeedbackRequest): Promise<void>;
+  /** Every row of the user (FR-6.13). */
+  exportData(): Promise<ExportResponse['tables']>;
 }
 
 /** Things only the service-role key can do. Used by DELETE /account and the under-16 stop (D-4). */
@@ -113,6 +120,7 @@ export interface AppDeps {
   /** A store that acts as this user. */
   storeFor(token: string, user: AuthUser): Store;
   admin: Admin;
+  config: ConfigResponse;
   /** The server's clock, replaceable in tests (D-35). */
   now(): Date;
 }

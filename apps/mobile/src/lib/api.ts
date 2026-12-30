@@ -38,8 +38,11 @@ import {
   weeksResponseSchema,
   weightsResponseSchema,
   suggestionsResponseSchema,
+  configResponseSchema,
+  exportResponseSchema,
 } from '@easyfit/shared';
 import type {
+  FeedbackRequest,
   SuggestionSettings,
   Symptom,
   ApiErrorCode,
@@ -155,6 +158,11 @@ const suggestion = (method: Method, path: string, body: object = {}) =>
   request(method, path, suggestionsResponseSchema, { ...body, today: localToday() });
 
 export const api = {
+  /** The oldest app that still works (FR-6.17). Also works without a sign-in. */
+  config: () => request('GET', '/config', configResponseSchema),
+  sendFeedback: (body: FeedbackRequest) => request('POST', '/feedback', doneResponseSchema, body),
+  exportData: () => request('GET', '/export', exportResponseSchema, undefined, 60 * 1000),
+
   me: () => request('GET', `/me?today=${localToday()}`, meResponseSchema),
 
   saveStep: (body: WithoutToday<OnboardingStepRequest>) =>

@@ -74,6 +74,9 @@ export const api = {
   weeks: jest.fn(),
   weekSummary: jest.fn(),
   runSuggestions: jest.fn(),
+  config: jest.fn(),
+  sendFeedback: jest.fn(),
+  exportData: jest.fn(),
   answerProposal: jest.fn(),
   undoProposal: jest.fn(),
   dismissPattern: jest.fn(),
@@ -264,4 +267,5 @@ export function resetMockApi() {
   api.streaks.mockResolvedValue({ food: none, checkIn: none });
   api.weeks.mockResolvedValue({ weeks: [] });
   api.runSuggestions.mockResolvedValue(noSuggestions);
+  api.config.mockResolvedValue({ minimumVersion: '0.0.1', maintenance: false });
 }

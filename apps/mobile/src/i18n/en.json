@@ -269,7 +269,15 @@
       "calculatedNote": "This is calculated from your answers.",
       "saveOwn": "Save my own target",
       "useCalculated": "Use the calculated target"
-    }
+    },
+    "reminders": "Reminders",
+    "remindersOff": "Off",
+    "remindersOn_one": "{{count}} on",
+    "remindersOn_other": "{{count}} on",
+    "exportData": "Export my data",
+    "exportHint": "Save a copy of everything",
+    "feedback": "Send feedback",
+    "feedbackHint": "Tell us what to make better"
   },
   "deleteAccount": {
     "title": "Delete your account",
@@ -916,5 +924,52 @@
         "adjust_calories": "Change the calorie target"
       }
     }
+  },
+  "reminders": {
+    "title": "Reminders",
+    "about": "Never more than {{count}} a day, and none in your quiet hours. Reminders never say anything about your weight, food or health.",
+    "refused": "Your phone does not allow EasyFit to show notifications. You can change that in the settings of your phone.",
+    "openSettings": "Open settings",
+    "time": "Time",
+    "inQuiet": "This time is in your quiet hours, so it won't come.",
+    "quiet": "Quiet hours",
+    "quietAbout": "No reminders between these times.",
+    "quietFrom": "From",
+    "quietUntil": "Until",
+    "kinds": {
+      "workout": "Workout, on the days of your plan",
+      "checkIn": "Daily check-in",
+      "summary": "Weekly summary, on Monday",
+      "lunch": "Log lunch",
+      "dinner": "Log dinner"
+    },
+    "texts": {
+      "workout": "Today is a workout day",
+      "checkIn": "Time for your check-in",
+      "summary": "Your weekly summary is ready",
+      "lunch": "Time to fill in your diary",
+      "dinner": "Time to fill in your diary"
+    }
+  },
+  "exportData": {
+    "title": "Export my data",
+    "about": "This makes one ZIP file with everything EasyFit has saved about you, as tables for a spreadsheet (CSV) and as JSON. You choose the folder.",
+    "careful": "The file has your health information and has no password, so keep it somewhere safe.",
+    "button": "Choose a folder",
+    "done": "Saved in the folder you chose.",
+    "failed": "The file couldn't be saved. Try another folder."
+  },
+  "feedback": {
+    "title": "Send feedback",
+    "about": "What works well, and what should be better? The team reads every message. Please leave out health details.",
+    "label": "Your message",
+    "send": "Send",
+    "thanks": "Thank you! Your message was sent."
+  },
+  "update": {
+    "title": "Please update EasyFit",
+    "text": "This version is too old to work with EasyFit now. Your data is safe and will be there after the update.",
+    "button": "Open Google Play",
+    "maintenance": "We are working on EasyFit right now. Some things may not work for a while."
   }
 }

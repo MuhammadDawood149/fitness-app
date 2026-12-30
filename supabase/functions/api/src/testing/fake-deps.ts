@@ -1,6 +1,7 @@
 // An in-memory stand-in for Supabase, for route tests on Node (no network, no Docker).
 // It keeps each user's rows apart the way RLS does. The real database rules are tested
 // separately: pgTAP in "Database tests", the real routes in "API tests".
+import type { FeedbackRequest } from '@easyfit/shared';
 import type {
   AppDeps,
   AuthUser,
@@ -28,6 +29,7 @@ export interface UserData {
   workouts: GymData;
   progress: ProgressData;
   suggestions: SuggestionData;
+  feedback: FeedbackRequest[];
 }
 
 const copy = <T>(value: T): T => structuredClone(value);
@@ -85,6 +87,8 @@ function fakeStore(data: UserData, user: AuthUser, foods: FakeFoods, gym: FakeGy
     saveGym: async (gym) => {
       data.gym = copy(gym);
     },
+    saveFeedback: async (feedback) => void data.feedback.push(copy(feedback)),
+    exportData: async () => ({ profiles: data.profile ? [{ ...data.profile }] : [] }),
   };
 }
 
@@ -111,6 +115,7 @@ export function createFakeDeps() {
         workouts: { plan: null, workouts: [] },
         progress: { checkIns: [], measurements: [], water: [] },
         suggestions: noSuggestions(),
+        feedback: [],
       };
       users.set(userId, data);
     }
@@ -118,6 +123,7 @@ export function createFakeDeps() {
   };
 
   const deps: AppDeps = {
+    config: { minimumVersion: '0.1.0', maintenance: false },
     authenticate: async (token) => tokens.get(token) ?? null,
     storeFor: (_token, user) => fakeStore(dataFor(user.id), user, foods, gym),
     admin: {
