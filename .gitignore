@@ -5,5 +5,8 @@ node_modules/
 .expo/
 dist/
 build/
+.next/
+out/
+next-env.d.ts
 *.log
 .DS_Store
