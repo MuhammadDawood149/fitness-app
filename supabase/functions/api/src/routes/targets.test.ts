@@ -152,6 +152,7 @@ describe('POST /targets/preview (FR-0.15)', () => {
       workouts: { plan: null, workouts: [] },
       progress: { checkIns: [], measurements: [], water: [] },
       suggestions: noSuggestions(),
+      feedback: [],
     });
   });
 

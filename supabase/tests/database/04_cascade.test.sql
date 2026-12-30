@@ -1,7 +1,7 @@
 -- Deleting a user removes every row they own (FR-0.24, T-13 database half).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(30);
+select plan(32);
 
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000d', 'd@test.local');
 insert into public.profiles (user_id, display_name, sex, date_of_birth, terms_accepted_at) values
@@ -57,6 +57,23 @@ insert into public.watched_foods (user_id, food_id, symptom, started_on, try_unt
   ('00000000-0000-0000-0000-00000000000d', '10000000-0000-0000-0000-00000000000d', 'bloating', '2026-12-28', '2027-01-03');
 insert into public.suggestion_settings (user_id) values ('00000000-0000-0000-0000-00000000000d');
 
+-- Phase 6: a message to the team.
+insert into public.feedback (user_id, message, app_version) values
+  ('00000000-0000-0000-0000-00000000000d', 'Nice', '0.1.0');
+
+-- T6-10: the export has the rows of every table, except the templates, which are nobody's.
+-- A new table that is forgotten in the export fails here.
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "00000000-0000-0000-0000-00000000000d", "role": "authenticated"}';
+create temp table exported as select key, value from jsonb_each(public.export_my_data());
+reset role;
+select set_eq(
+  $$ select key from exported where jsonb_array_length(value) > 0 $$,
+  $$ select tablename::text from pg_tables where schemaname = 'public'
+     and tablename not in ('workout_templates', 'template_days', 'template_exercises') $$,
+  'T6-10: every table is in the export'
+);
+
 -- Before: one row in each table.
 select results_eq($$ select count(*)::int from public.profiles where user_id = '00000000-0000-0000-0000-00000000000d' $$, array[1], 'D has a profile');
 select results_eq($$ select count(*)::int from public.weight_entries where user_id = '00000000-0000-0000-0000-00000000000d' $$, array[1], 'D has a weight entry');
@@ -95,6 +112,7 @@ select is_empty($$ select 1 from public.proposals where user_id = '00000000-0000
 select is_empty($$ select 1 from public.change_history where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s change_history are gone');
 select is_empty($$ select 1 from public.watched_foods where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s watched_foods are gone');
 select is_empty($$ select 1 from public.suggestion_settings where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s suggestion_settings are gone');
+select is_empty($$ select 1 from public.feedback where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s feedback is gone');
 
 select * from finish();
 rollback;

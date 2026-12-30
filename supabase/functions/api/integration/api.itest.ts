@@ -752,6 +752,19 @@ describe('API tests on a real Supabase stack', () => {
     expect((await rowsOwnedBy(c.id)).users).toBe(0);
   });
 
+  it('Phase 6: the version check, feedback, and an export with only the own data', async () => {
+    const config = await api('GET', '/config');
+    expect(config).toMatchObject({ status: 200, body: { maintenance: false } });
+    const body = { message: 'Nice app', appVersion: '0.1.0' };
+    expect((await api('POST', '/feedback', { token: a.token, body })).status).toBe(200);
+    const { tables } = (await api('GET', '/export', { token: a.token })).body;
+    expect(tables.feedback).toMatchObject([{ user_id: a.id, message: 'Nice app' }]);
+    expect(tables.profiles).toHaveLength(1);
+    // T6-10: B's export has nothing of A.
+    const other = JSON.stringify((await api('GET', '/export', { token: b.token })).body);
+    expect(other).not.toContain(a.id);
+  });
+
   it('T-13: DELETE /account removes the sign-in and every row; signing in again fails', async () => {
     expect(await rowsOwnedBy(a.id)).toMatchObject({
       users: 1,

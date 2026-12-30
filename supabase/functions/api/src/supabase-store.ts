@@ -2,6 +2,7 @@
 // User data is always read and written AS THE USER (their token + the public key), so RLS
 // decides which rows are reachable (NFR-0.3). Only `admin` uses the service-role key (D-4).
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { ConfigResponse, ExportResponse, FeedbackRequest } from '@easyfit/shared';
 import { check } from './check.ts';
 import type {
   Admin,
@@ -24,6 +25,7 @@ export interface SupabaseConfig {
   url: string;
   anonKey: string;
   serviceRoleKey: string;
+  app: ConfigResponse;
 }
 
 const NO_SESSION = { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false };
@@ -236,6 +238,16 @@ export function supabaseStore(db: SupabaseClient, userId: string): Store {
         : null;
     },
 
+    async saveFeedback({ message, appVersion }: FeedbackRequest) {
+      check(
+        await db.from('feedback').insert({ user_id: userId, message, app_version: appVersion }),
+      );
+    },
+
+    async exportData() {
+      return check(await db.rpc('export_my_data')) as ExportResponse['tables'];
+    },
+
     async saveGym(gym: GymRow) {
       check(
         await db.from('gym_preferences').upsert(
@@ -290,6 +302,7 @@ export function supabaseDeps(config: SupabaseConfig): AppDeps {
     },
 
     admin,
+    config: config.app,
     now: () => new Date(),
   };
 }

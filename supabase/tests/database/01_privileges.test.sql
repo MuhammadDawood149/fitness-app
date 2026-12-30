@@ -2,7 +2,7 @@
 -- Fails if any grant is missing or extra, or if RLS is off on any table.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(128);
+select plan(132);
 
 -- Exactly these tables: a new table must arrive with its own grants, policies and tests.
 select tables_are(
@@ -13,9 +13,10 @@ select tables_are(
     'exercises', 'workout_templates', 'template_days', 'template_exercises',
     'plans', 'plan_days', 'plan_exercises', 'workout_sessions', 'session_sets',
     'measurements', 'check_ins', 'check_in_symptoms', 'check_in_pain', 'water_logs',
-    'patterns', 'proposals', 'change_history', 'watched_foods', 'suggestion_settings'
+    'patterns', 'proposals', 'change_history', 'watched_foods', 'suggestion_settings',
+    'feedback'
   ],
-  'public has exactly the tables of Phases 0 to 3 and 5'
+  'public has exactly the tables of Phases 0 to 3, 5 and 6'
 );
 
 -- RLS is on for every table (NFR-0.3).
@@ -165,6 +166,12 @@ select throws_ok('select * from public.profiles', '42501', null, 'anon is refuse
 select throws_ok('select * from public.weight_entries', '42501', null, 'anon is refused on weight_entries');
 select throws_ok('select * from public.daily_targets', '42501', null, 'anon is refused on daily_targets');
 select throws_ok('select * from public.gym_preferences', '42501', null, 'anon is refused on gym_preferences');
+
+-- Phase 6: feedback is sent and read, never changed.
+select ok((select relrowsecurity from pg_class where oid = 'public.feedback'::regclass), 'RLS is on for feedback');
+select table_privs_are('public', 'feedback', 'authenticated', array['INSERT', 'SELECT'], 'authenticated: insert, select on feedback');
+select table_privs_are('public', 'feedback', 'anon', array[]::text[], 'anon: no access to feedback');
+select table_privs_are('public', 'feedback', 'service_role', array[]::text[], 'service_role: no access to feedback');
 
 select * from finish();
 rollback;
