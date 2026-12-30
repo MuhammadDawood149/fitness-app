@@ -10,9 +10,11 @@ import type {
   PlanChoice,
   Sex,
   UnitSystem,
+  WeightDisplay,
 } from '@easyfit/shared';
 import type { FoodStore } from './food/food-store.ts';
 import type { GymStore } from './gym/gym-store.ts';
+import type { ProgressStore } from './progress/progress-store.ts';
 
 /** The signed-in user, as Supabase Auth reports them. */
 export interface AuthUser {
@@ -39,6 +41,7 @@ export interface ProfileRow {
   onboardingCompletedAt: string | null;
   termsAcceptedAt: string;
   disclaimerAcceptedAt: string | null;
+  weightDisplay: WeightDisplay;
 }
 
 export type NewProfile = Pick<
@@ -76,7 +79,7 @@ export interface GymRow {
  * Reads and writes the signed-in user's own rows. The real store talks to the database AS the
  * user, so RLS applies: it cannot reach anyone else's rows even if a route had a bug.
  */
-export interface Store extends FoodStore, GymStore {
+export interface Store extends FoodStore, GymStore, ProgressStore {
   getProfile(): Promise<ProfileRow | null>;
   insertProfile(profile: NewProfile): Promise<void>;
   updateProfile(changes: ProfileChanges): Promise<void>;

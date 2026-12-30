@@ -44,6 +44,12 @@ These can't be decided or done by code alone. None of them blocks Phases 1 to 3.
 - P3-D-4 (section 4): The `/photos` routes and the `progress_photos` table are not built. Photos stay on the phone.
 - P3-D-5 (FR-3.17): "Planned" workouts come from the plan that was active that week, with its weekdays as they are now. Old weekday changes are not kept.
 - P3-D-6 (FR-3.15): A new day's water goal starts as the last one the user chose.
+- P3-D-7 (FR-3.17): Plan days without a fixed weekday count as planned once a week. In the week a plan was made, days that were already over don't count.
+- P3-D-8 (`/progress/weight`): The route has no `range`. The trend depends on every weight since the first, so the phone gets them all, works out the trend with the shared formula, and shows the chosen range. This also works offline.
+- P3-D-9 (FR-3.16): A streak counts the days that were done; the free day keeps it but adds nothing.
+- P3-D-10 (NFR-3.3): `POST /weights` accepts the `date` of the weigh-in, so a weight that waited for internet lands on its own day. An older one never changes the target.
+- P3-D-11 (FR-3.10): The side of a pain is left out for parts without sides, such as the neck.
+- P3-D-12 (section 4): `measurements` has no separate id: the user and the day are the key.
 
 ## Phase 4: AI coach
 

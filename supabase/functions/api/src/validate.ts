@@ -2,6 +2,7 @@
 // the field"). If the input has a `today`, it is also checked against the server's clock (D-35),
 // so no route can forget to.
 import type { Context } from 'hono';
+import { isoDateSchema } from '@easyfit/shared';
 import { z } from 'zod';
 import type { Env } from './env.ts';
 import { ApiFailure } from './errors.ts';
@@ -55,4 +56,15 @@ const uuidSchema = z.uuid();
 export function idParam(c: Context<Env>, name: string): string | null {
   const result = uuidSchema.safeParse(c.req.param(name));
   return result.success ? result.data : null;
+}
+
+/** The date in the path, or 400. */
+export function dateParam(c: Context<Env>): string {
+  const result = isoDateSchema.safeParse(c.req.param('date'));
+  if (!result.success) {
+    throw new ApiFailure(400, 'VALIDATION', 'date: Must be a real date as YYYY-MM-DD', {
+      field: 'date',
+    });
+  }
+  return result.data;
 }

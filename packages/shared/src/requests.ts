@@ -12,6 +12,7 @@ import {
   planChoiceSchema,
   sexSchema,
   unitSystemSchema,
+  weightDisplaySchema,
 } from './enums.ts';
 
 // ---- Single fields -----------------------------------------------------------------------
@@ -164,6 +165,7 @@ export const profilePatchRequestSchema = z
     goal: goalSchema.optional(),
     pace: paceSchema.nullable().optional(),
     targetWeightKg: weightKgSchema.nullable().optional(),
+    weightDisplay: weightDisplaySchema.optional(), // FR-3.4
   })
   .refine(
     (body) => Object.keys(body).some((key) => key !== 'today' && key !== 'confirmReplaceCustom'),
@@ -171,12 +173,22 @@ export const profilePatchRequestSchema = z
   );
 export type ProfilePatchRequest = z.infer<typeof profilePatchRequestSchema>;
 
-/** POST /weights: today's weight; same ask-first rule as PATCH /profile (D-13, D-33). */
-export const weightRequestSchema = z.object({
-  today: todaySchema,
-  weightKg: weightKgSchema,
-  confirmReplaceCustom: z.boolean().optional(),
-});
+/**
+ * POST /weights: a weight; same ask-first rule as PATCH /profile (D-13, D-33). `date` is the day it
+ * was logged, if that isn't today: it may have waited on the phone for internet (NFR-3.3).
+ */
+export const weightRequestSchema = z
+  .object({
+    today: todaySchema,
+    date: isoDateSchema.optional(),
+    weightKg: weightKgSchema,
+    confirmReplaceCustom: z.boolean().optional(),
+  })
+  .refine(({ today, date }) => date === undefined || date <= today, {
+    path: ['date'],
+    message: 'Must not be after today',
+  });
+export type WeightRequest = z.infer<typeof weightRequestSchema>;
 
 /** PUT /targets/custom: the safety limits are checked by the backend (FR-0.16). */
 export const customTargetRequestSchema = z.object({

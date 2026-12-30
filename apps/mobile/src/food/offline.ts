@@ -7,7 +7,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
-import { addDays, gramsOf, meals, nutrientsFor, sumNutrients } from '@easyfit/shared';
+import {
+  addDays,
+  DEFAULT_WATER_GOAL,
+  gramsOf,
+  meals,
+  nutrientsFor,
+  sumNutrients,
+} from '@easyfit/shared';
 import type { DayResponse, Entry, Nutrients } from '@easyfit/shared';
 import { useAuth } from '@/auth/AuthProvider';
 import { api, ApiError } from '@/lib/api';
@@ -67,7 +74,14 @@ export function entryOfWaiting({ body, food }: WaitingEntry): Entry {
 
 export function emptyDay(date: string, target: Nutrients | null): DayResponse {
   const totals = sumNutrients([]);
-  return { date, target, totals, meals: meals.map((meal) => ({ meal, totals, entries: [] })) };
+  return {
+    date,
+    target,
+    totals,
+    meals: meals.map((meal) => ({ meal, totals, entries: [] })),
+    checkedIn: false,
+    water: { glasses: 0, goalGlasses: DEFAULT_WATER_GOAL },
+  };
 }
 
 /** The waiting list; null while it is being read or if this phone can't keep one. */

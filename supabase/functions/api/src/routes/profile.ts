@@ -145,20 +145,27 @@ export function profileRoutes(app: App) {
     return c.json<ChangeResponse>(result);
   });
 
-  // POST /weights – adds or replaces today's weight (FR-0.23) and recalculates (FR-0.17, T-9).
+  // POST /weights – adds or replaces a day's weight (FR-0.23, FR-3.1) and recalculates the target
+  // if it is the newest one (FR-0.17, T-9).
   app.post('/weights', async (c) => {
-    const body = await readBody(c, weightRequestSchema);
+    const {
+      today,
+      date = today,
+      weightKg,
+      confirmReplaceCustom,
+    } = await readBody(c, weightRequestSchema);
     const store = c.var.store;
     const profile = await finishedProfile(store);
-    const before = await store.latestWeight(body.today);
+    const before = await store.latestWeight(today);
+    const isNewest = !before || date >= before.entryDate;
 
     const result = await saveChange({
       store,
-      today: body.today,
+      today,
       before: { profile, weightKg: before?.weightKg ?? null },
-      after: { profile, weightKg: body.weightKg },
-      confirmReplaceCustom: body.confirmReplaceCustom,
-      saveAnswers: () => store.saveWeight({ entryDate: body.today, weightKg: body.weightKg }),
+      after: { profile, weightKg: isNewest ? weightKg : before.weightKg },
+      confirmReplaceCustom,
+      saveAnswers: () => store.saveWeight({ entryDate: date, weightKg }),
     });
     return c.json<ChangeResponse>(result);
   });

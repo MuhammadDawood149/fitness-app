@@ -9,6 +9,7 @@ import {
   planChoiceSchema,
   sexSchema,
   unitSystemSchema,
+  weightDisplaySchema,
 } from './enums.ts';
 
 /**
@@ -42,6 +43,8 @@ export const profileSchema = z.object({
   onboardingCompletedAt: z.string().nullable(),
   termsAcceptedAt: z.string(),
   disclaimerAcceptedAt: z.string().nullable(),
+  /** A default, for copies the app saved before this field existed. */
+  weightDisplay: weightDisplaySchema.default('number'),
 });
 export type Profile = z.infer<typeof profileSchema>;
 

@@ -2,7 +2,7 @@
 -- Fails if any grant is missing or extra, or if RLS is off on any table.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(81);
+select plan(104);
 
 -- Exactly these tables: a new table must arrive with its own grants, policies and tests.
 select tables_are(
@@ -11,9 +11,10 @@ select tables_are(
     'daily_targets', 'gym_preferences', 'profiles', 'weight_entries',
     'favourite_foods', 'food_servings', 'foods', 'log_entries',
     'exercises', 'workout_templates', 'template_days', 'template_exercises',
-    'plans', 'plan_days', 'plan_exercises', 'workout_sessions', 'session_sets'
+    'plans', 'plan_days', 'plan_exercises', 'workout_sessions', 'session_sets',
+    'measurements', 'check_ins', 'check_in_symptoms', 'check_in_pain', 'water_logs'
   ],
-  'public has exactly the tables of Phases 0 to 2'
+  'public has exactly the tables of Phases 0 to 3'
 );
 
 -- RLS is on for every table (NFR-0.3).
@@ -96,6 +97,28 @@ select table_privs_are('public', 'session_sets', 'authenticated', array['DELETE'
 select table_privs_are('public', 'session_sets', 'anon', array[]::text[], 'anon: no access to session_sets');
 select table_privs_are('public', 'session_sets', 'service_role', array[]::text[], 'service_role: no access to session_sets');
 
+-- Phase 3: measurements, check-ins and water.
+select ok((select relrowsecurity from pg_class where oid = 'public.measurements'::regclass), 'RLS is on for measurements');
+select table_privs_are('public', 'measurements', 'authenticated', array['DELETE', 'INSERT', 'SELECT', 'UPDATE'], 'authenticated: delete, insert, select, update on measurements');
+select table_privs_are('public', 'measurements', 'anon', array[]::text[], 'anon: no access to measurements');
+select table_privs_are('public', 'measurements', 'service_role', array[]::text[], 'service_role: no access to measurements');
+select ok((select relrowsecurity from pg_class where oid = 'public.check_ins'::regclass), 'RLS is on for check_ins');
+select table_privs_are('public', 'check_ins', 'authenticated', array['DELETE', 'INSERT', 'SELECT', 'UPDATE'], 'authenticated: delete, insert, select, update on check_ins');
+select table_privs_are('public', 'check_ins', 'anon', array[]::text[], 'anon: no access to check_ins');
+select table_privs_are('public', 'check_ins', 'service_role', array[]::text[], 'service_role: no access to check_ins');
+select ok((select relrowsecurity from pg_class where oid = 'public.check_in_symptoms'::regclass), 'RLS is on for check_in_symptoms');
+select table_privs_are('public', 'check_in_symptoms', 'authenticated', array['DELETE', 'INSERT', 'SELECT', 'UPDATE'], 'authenticated: delete, insert, select, update on check_in_symptoms');
+select table_privs_are('public', 'check_in_symptoms', 'anon', array[]::text[], 'anon: no access to check_in_symptoms');
+select table_privs_are('public', 'check_in_symptoms', 'service_role', array[]::text[], 'service_role: no access to check_in_symptoms');
+select ok((select relrowsecurity from pg_class where oid = 'public.check_in_pain'::regclass), 'RLS is on for check_in_pain');
+select table_privs_are('public', 'check_in_pain', 'authenticated', array['DELETE', 'INSERT', 'SELECT', 'UPDATE'], 'authenticated: delete, insert, select, update on check_in_pain');
+select table_privs_are('public', 'check_in_pain', 'anon', array[]::text[], 'anon: no access to check_in_pain');
+select table_privs_are('public', 'check_in_pain', 'service_role', array[]::text[], 'service_role: no access to check_in_pain');
+select ok((select relrowsecurity from pg_class where oid = 'public.water_logs'::regclass), 'RLS is on for water_logs');
+select table_privs_are('public', 'water_logs', 'authenticated', array['DELETE', 'INSERT', 'SELECT', 'UPDATE'], 'authenticated: delete, insert, select, update on water_logs');
+select table_privs_are('public', 'water_logs', 'anon', array[]::text[], 'anon: no access to water_logs');
+select table_privs_are('public', 'water_logs', 'service_role', array[]::text[], 'service_role: no access to water_logs');
+
 -- Functions: only signed-in users may call them.
 select function_privs_are('public', 'is_admin', array[]::text[], 'anon', array[]::text[], 'anon cannot call is_admin');
 select function_privs_are('public', 'search_foods', array['text', 'integer']::text[], 'anon', array[]::text[], 'anon cannot call search_foods');
@@ -105,6 +128,9 @@ select function_privs_are('public', 'create_plan', array['uuid', 'smallint[]']::
 select function_privs_are('public', 'save_plan', array['uuid', 'text', 'jsonb']::text[], 'anon', array[]::text[], 'anon cannot call save_plan');
 select function_privs_are('public', 'save_session', array['jsonb', 'jsonb']::text[], 'anon', array[]::text[], 'anon cannot call save_session');
 select function_privs_are('public', 'exercise_progress', array['timestamp with time zone']::text[], 'anon', array[]::text[], 'anon cannot call exercise_progress');
+select function_privs_are('public', 'save_check_in', array['date', 'jsonb', 'jsonb', 'jsonb']::text[], 'anon', array[]::text[], 'anon cannot call save_check_in');
+select function_privs_are('public', 'active_days', array[]::text[], 'anon', array[]::text[], 'anon cannot call active_days');
+select function_privs_are('public', 'all_weights', array[]::text[], 'anon', array[]::text[], 'anon cannot call all_weights');
 
 -- And in practice: a signed-out request is refused outright (42501 = permission denied).
 set local role anon;
