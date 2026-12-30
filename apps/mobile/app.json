@@ -6,12 +6,12 @@
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "android": {
       "package": "com.easyfitapp.mobile",
       "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"],
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#FF5A1F",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -28,6 +28,41 @@
         "expo-sqlite",
         {
           "useSQLCipher": true
+        }
+      ],
+      [
+        "expo-font",
+        {
+          "android": {
+            "fonts": [
+              {
+                "fontFamily": "Barlow",
+                "fontDefinitions": [
+                  {
+                    "path": "../../node_modules/@expo-google-fonts/barlow/400Regular/Barlow_400Regular.ttf",
+                    "weight": 400
+                  },
+                  {
+                    "path": "../../node_modules/@expo-google-fonts/barlow/600SemiBold/Barlow_600SemiBold.ttf",
+                    "weight": 600
+                  },
+                  {
+                    "path": "../../node_modules/@expo-google-fonts/barlow/700Bold/Barlow_700Bold.ttf",
+                    "weight": 700
+                  }
+                ]
+              },
+              {
+                "fontFamily": "Barlow Condensed",
+                "fontDefinitions": [
+                  {
+                    "path": "../../node_modules/@expo-google-fonts/barlow-condensed/700Bold/BarlowCondensed_700Bold.ttf",
+                    "weight": 700
+                  }
+                ]
+              }
+            ]
+          }
         }
       ]
     ],

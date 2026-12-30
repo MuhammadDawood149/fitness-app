@@ -1,12 +1,13 @@
 // A food in a list: its name, an amount with the calories (FR-1.9), and a "+" that logs exactly
 // that amount with one tap (NFR-1.3, FR-1.15). A tap on the row opens the food.
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { useTranslation } from 'react-i18next';
 import { nutrientsFor } from '@easyfit/shared';
 import type { Food } from '@easyfit/shared';
 import { IconButton } from '@/components/IconButton';
 import { formatNumber } from '@/lib/format';
-import { colors, fontSize, spacing, touchSize } from '@/theme';
+import { fontSize, spacing, touchSize, themed } from '@/theme';
 import { amountText } from './amount';
 import type { StartAmount } from './amount';
 
@@ -19,6 +20,7 @@ type Props = {
 };
 
 export function FoodRow({ food, start, onOpen, onAdd, adding }: Props) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const serving = food.servings.find((s) => s.id === start.servingId);
   const amount = amountText(t, {
@@ -53,17 +55,19 @@ export function FoodRow({ food, start, onOpen, onAdd, adding }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border,
-  },
-  open: { flex: 1, minHeight: touchSize, justifyContent: 'center', paddingVertical: spacing.sm },
-  pressed: { opacity: 0.6 },
-  name: { fontSize: fontSize.body, fontWeight: '600', color: colors.text },
-  line: { fontSize: fontSize.small, color: colors.text },
-  tag: { fontSize: fontSize.small, color: colors.textMuted },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.border,
+    },
+    open: { flex: 1, minHeight: touchSize, justifyContent: 'center', paddingVertical: spacing.sm },
+    pressed: { opacity: 0.6 },
+    name: { fontSize: fontSize.body, fontWeight: '600', color: colors.text },
+    line: { fontSize: fontSize.small, color: colors.text },
+    tag: { fontSize: fontSize.small, color: colors.textMuted },
+  }),
+);

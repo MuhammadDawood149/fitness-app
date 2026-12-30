@@ -1,12 +1,15 @@
 // Gym: the active plan with its week and days (FR-2.9, FR-2.10, FR-2.26), or the way to get one.
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { weekdayOf } from '@easyfit/shared';
 import type { Plan } from '@easyfit/shared';
 import { Button } from '@/components/Button';
-import { Screen } from '@/components/Screen';
+import { BUST, Screen, useHeroText } from '@/components/Screen';
 import { TabBar } from '@/components/TabBar';
+import { ThemeSwitch } from '@/components/ThemeSwitch';
+import type { BodyWish } from '@/body/stage';
 import { Notice } from '@/components/Notice';
 import { isOffline } from '@/food/offline';
 import { DayCard } from '@/gym/DayCard';
@@ -25,20 +28,44 @@ import { WeekStrip } from '@/gym/WeekStrip';
 import { dropFinished, keepFinished, useWorkouts } from '@/gym/workouts';
 import { useToday } from '@/lib/dates';
 import { formatDay, weekdayName } from '@/lib/format';
-import { colors, fontSize, radius, spacing } from '@/theme';
+import { fontSize, radius, spacing, themed } from '@/theme';
+
+const STANDING: BodyWish = { x: 306, feetY: 468, size: 232, turn: -0.42 };
 
 export default function Gym() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const trains = useGymAnswers()?.trains === true;
   const query = useActivePlan(trains);
   const plan = query.data?.plan;
-  useLoadWorkouts(useToday());
+  const date = useToday();
+  const week = useWeek(date);
+  const now = plan?.days.find((day) => day.weekday === weekdayOf(date));
+  const heroText = useHeroText();
+  useLoadWorkouts(date);
 
   return (
-    <Screen footer={<TabBar current="gym" />}>
-      <Text style={styles.title} accessibilityRole="header">
-        {t('gym.title')}
-      </Text>
+    <Screen
+      footer={<TabBar current="gym" />}
+      hero={{
+        top: (
+          <>
+            <Text style={heroText.small}>{plan?.name ?? ''}</Text>
+            <ThemeSwitch />
+          </>
+        ),
+        title: plan ? (now?.name ?? t('gym.restDay')) : t('gym.title'),
+        notes: plan ? (
+          <WeekStrip
+            days={plan.days}
+            today={weekdayOf(date)}
+            stateOf={(day) => dayState(day, plan, week, date)}
+          />
+        ) : null,
+        body: plan ? STANDING : BUST,
+        height: plan ? 484 : undefined,
+      }}
+    >
       <KeptWorkouts />
       {!trains ? (
         <Card title={t('gym.start.title')} body={t('gym.start.body')}>
@@ -68,6 +95,7 @@ export default function Gym() {
 }
 
 function PlanOverview({ plan }: { plan: Plan }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const limits = useGymAnswers()?.limitsNote;
   const exercises = useExercises();
@@ -85,13 +113,6 @@ function PlanOverview({ plan }: { plan: Plan }) {
 
   return (
     <>
-      <View>
-        <Text style={styles.plan}>{plan.name}</Text>
-        <Text style={styles.muted}>
-          {t('gym.todayIs', { workout: now?.name ?? t('gym.restDay') })}
-        </Text>
-      </View>
-      <WeekStrip days={plan.days} today={today} stateOf={stateOf} />
       {limits ? <Text style={styles.limits}>{t('gym.limits', { note: limits })}</Text> : null}
       <Loading of={[exercises]} />
       {exercises.list
@@ -131,6 +152,7 @@ function PlanOverview({ plan }: { plan: Plan }) {
 
 /** The workout that is going on, and finished ones that aren't sent yet. */
 function KeptWorkouts() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const { ongoing, finished } = useWorkouts();
   const refused = finished.filter((item) => item.refused);
@@ -176,6 +198,7 @@ function Card({
   body: string;
   children: React.ReactNode;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.card}>
       <Text style={styles.plan}>{title}</Text>
@@ -185,22 +208,23 @@ function Card({
   );
 }
 
-const styles = StyleSheet.create({
-  title: { fontSize: fontSize.title, fontWeight: '700', color: colors.text },
-  plan: { fontSize: 18, fontWeight: '700', color: colors.text },
-  body: { fontSize: fontSize.body, color: colors.text, lineHeight: 22 },
-  muted: { fontSize: fontSize.small, color: colors.textMuted },
-  card: {
-    gap: spacing.md,
-    padding: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
-  },
-  limits: {
-    fontSize: fontSize.small,
-    color: colors.text,
-    padding: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    plan: { fontSize: 18, fontWeight: '700', color: colors.text },
+    body: { fontSize: fontSize.body, color: colors.text, lineHeight: 22 },
+    muted: { fontSize: fontSize.small, color: colors.textMuted },
+    card: {
+      gap: spacing.md,
+      padding: spacing.md,
+      borderRadius: radius.md,
+      backgroundColor: colors.surface,
+    },
+    limits: {
+      fontSize: fontSize.small,
+      color: colors.text,
+      padding: spacing.md,
+      borderRadius: radius.md,
+      backgroundColor: colors.surface,
+    },
+  }),
+);

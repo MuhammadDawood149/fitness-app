@@ -1,7 +1,8 @@
 // A template with every day and exercise, the proposed weekdays, and "Use this plan" (FR-2.5,
 // FR-2.7, FR-2.10).
 import { useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { Text } from '@/components/Text';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { defaultWeekdays } from '@easyfit/shared';
@@ -15,7 +16,7 @@ import { setWeekday } from '@/gym/plan';
 import { useCreatePlan, useExercises, useKnownPlan, useTemplate } from '@/gym/queries';
 import { WeekdayPicker } from '@/gym/WeekdayPicker';
 import { apiErrorKey } from '@/lib/api-errors';
-import { colors, fontSize } from '@/theme';
+import { fontSize, themed } from '@/theme';
 
 export default function PlanPreview() {
   const { t } = useTranslation();
@@ -38,6 +39,7 @@ function Preview({
   template: TemplateResponse['template'];
   library: ReturnType<typeof useExercises>['byId'];
 }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const [days, setDays] = useState(() =>
     defaultWeekdays(template.days.length).map((weekday): { weekday: number | null } => ({
@@ -76,6 +78,8 @@ function Preview({
   );
 }
 
-const styles = StyleSheet.create({
-  text: { fontSize: fontSize.body, color: colors.text, lineHeight: 22 },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    text: { fontSize: fontSize.body, color: colors.text, lineHeight: 22 },
+  }),
+);

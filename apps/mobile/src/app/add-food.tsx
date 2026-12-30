@@ -1,7 +1,8 @@
 // Add food: search on top, below it the recent foods, favourites and the user's own foods
 // (FR-1.7 to FR-1.10, FR-1.15, FR-1.20, FR-1.21). "+" logs a food at once and stays here.
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import type { Food } from '@easyfit/shared';
@@ -24,7 +25,7 @@ import {
 } from '@/food/queries';
 import { TitledScreen } from '@/food/TitledScreen';
 import { apiErrorKey } from '@/lib/api-errors';
-import { colors, fontSize, spacing, touchSize } from '@/theme';
+import { fontSize, spacing, touchSize, themed, useColors } from '@/theme';
 
 const TABS = ['recent', 'favourites', 'mine'] as const;
 type Tab = (typeof TABS)[number];
@@ -38,6 +39,8 @@ type Item = { food: Food; start: StartAmount };
 const withDefault = (food: Food): Item => ({ food, start: defaultStart(food) });
 
 export default function AddFood() {
+  const styles = useStyles();
+  const colors = useColors();
   const { t } = useTranslation();
   const { date, meal } = useMealParams();
   const [typed, setTyped] = useState('');
@@ -162,18 +165,20 @@ export default function AddFood() {
   );
 }
 
-const styles = StyleSheet.create({
-  tabs: { flexDirection: 'row' },
-  tab: {
-    flex: 1,
-    minHeight: touchSize,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderBottomWidth: 2,
-    borderBottomColor: colors.border,
-  },
-  tabSelected: { borderBottomColor: colors.primary },
-  tabText: { fontSize: fontSize.small, fontWeight: '600', color: colors.textMuted },
-  tabTextSelected: { color: colors.success },
-  empty: { fontSize: fontSize.body, color: colors.textMuted, paddingVertical: spacing.sm },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    tabs: { flexDirection: 'row' },
+    tab: {
+      flex: 1,
+      minHeight: touchSize,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderBottomWidth: 2,
+      borderBottomColor: colors.border,
+    },
+    tabSelected: { borderBottomColor: colors.primary },
+    tabText: { fontSize: fontSize.small, fontWeight: '600', color: colors.textMuted },
+    tabTextSelected: { color: colors.text },
+    empty: { fontSize: fontSize.body, color: colors.textMuted, paddingVertical: spacing.sm },
+  }),
+);

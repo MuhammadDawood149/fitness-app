@@ -1,8 +1,9 @@
 // A small line chart, drawn with plain Views so that it needs no extra native package. Screen
 // readers hear the summary instead of the picture.
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { colors, fontSize, radius, spacing } from '@/theme';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
+import { fontSize, radius, spacing, themed } from '@/theme';
 
 const HEIGHT = 140;
 const DOT = 8;
@@ -19,6 +20,7 @@ type Props = {
 };
 
 export function LineChart({ points, formatY, from, to, summary }: Props) {
+  const styles = useStyles();
   const [width, setWidth] = useState(0);
   const xs = points.map(({ x }) => x);
   const ys = points.map(({ y }) => y);
@@ -63,6 +65,7 @@ type Place = { left: number; top: number };
 
 /** A thin box around the middle between both points, turned to run from one to the other. */
 function Line({ from, to }: { from: Place; to: Place }) {
+  const styles = useStyles();
   const across = to.left - from.left;
   const down = to.top - from.top;
   const length = Math.hypot(across, down);
@@ -81,22 +84,24 @@ function Line({ from, to }: { from: Place; to: Place }) {
   );
 }
 
-const styles = StyleSheet.create({
-  box: {
-    gap: spacing.xs,
-    padding: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
-  },
-  area: { height: HEIGHT },
-  dot: {
-    position: 'absolute',
-    width: DOT,
-    height: DOT,
-    borderRadius: DOT / 2,
-    backgroundColor: colors.primary,
-  },
-  line: { position: 'absolute', height: LINE, backgroundColor: colors.primary },
-  ends: { flexDirection: 'row', justifyContent: 'space-between' },
-  label: { fontSize: fontSize.small, color: colors.textMuted },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    box: {
+      gap: spacing.xs,
+      padding: spacing.md,
+      borderRadius: radius.md,
+      backgroundColor: colors.surface,
+    },
+    area: { height: HEIGHT },
+    dot: {
+      position: 'absolute',
+      width: DOT,
+      height: DOT,
+      borderRadius: DOT / 2,
+      backgroundColor: colors.primary,
+    },
+    line: { position: 'absolute', height: LINE, backgroundColor: colors.primary },
+    ends: { flexDirection: 'row', justifyContent: 'space-between' },
+    label: { fontSize: fontSize.small, color: colors.textMuted },
+  }),
+);

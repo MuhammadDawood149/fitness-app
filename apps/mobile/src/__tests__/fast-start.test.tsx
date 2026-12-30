@@ -111,7 +111,7 @@ it('deletes the saved copy on sign-out', async () => {
   await waitFor(() => expect(screen).toHavePathname('/home'));
   await waitFor(() => expect(store.get('easyfit.me.0')).toContain('"kcal":1800'));
 
-  await fireEvent.press(screen.getByRole('button', { name: 'Your profile' }));
+  await fireEvent.press(screen.getByRole('tab', { name: 'You' }));
   await waitFor(() => expect(screen).toHavePathname('/profile'));
   await fireEvent.press(screen.getByRole('button', { name: 'Sign out' }));
 

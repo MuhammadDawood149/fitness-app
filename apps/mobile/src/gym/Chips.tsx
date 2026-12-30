@@ -1,6 +1,7 @@
 // A row of small choices; exactly one is chosen.
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { colors, fontSize, radius, spacing, touchSize } from '@/theme';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
+import { fontSize, radius, spacing, touchSize, themed } from '@/theme';
 
 type Props<T> = {
   title: string;
@@ -18,6 +19,7 @@ export function Chips<T extends string | number | null>({
   onChange,
   oneLine = false,
 }: Props<T>) {
+  const styles = useStyles();
   const chips = choices.map((choice) => {
     const selected = choice.value === value;
     return (
@@ -56,24 +58,24 @@ export function Chips<T extends string | number | null>({
   );
 }
 
-const styles = StyleSheet.create({
-  group: { gap: spacing.sm },
-  title: { fontSize: fontSize.small, fontWeight: '600', color: colors.text },
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  line: { gap: spacing.sm },
-  chip: {
-    minHeight: touchSize,
-    minWidth: touchSize,
-    paddingHorizontal: spacing.sm + 4,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    borderRadius: radius.pill,
-    backgroundColor: colors.background,
-  },
-  selected: { borderColor: colors.primary, backgroundColor: colors.successSurface },
-  pressed: { opacity: 0.7 },
-  label: { fontSize: fontSize.small, fontWeight: '600', color: colors.text },
-  labelSelected: { color: colors.success },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    group: { gap: spacing.sm },
+    title: { fontSize: fontSize.small, fontWeight: '600', color: colors.text },
+    row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+    line: { gap: spacing.sm },
+    chip: {
+      minHeight: touchSize,
+      minWidth: touchSize,
+      paddingHorizontal: spacing.sm + 4,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.surface,
+      borderRadius: radius.pill,
+    },
+    selected: { borderColor: colors.primary, backgroundColor: colors.surface },
+    pressed: { opacity: 0.7 },
+    label: { fontSize: fontSize.small, fontWeight: '600', color: colors.text },
+    labelSelected: { color: colors.text },
+  }),
+);

@@ -1,7 +1,8 @@
 // Choosing a plan: the suggested one with its reason (FR-2.6), or any template, filtered by days
 // and equipment (FR-2.5).
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { equipmentSchema } from '@easyfit/shared';
@@ -11,11 +12,12 @@ import { Chips } from '@/gym/Chips';
 import { Loading } from '@/gym/Loading';
 import { closestDays } from '@/gym/plan';
 import { useGymAnswers, useSuggestion, useTemplates } from '@/gym/queries';
-import { colors, fontSize, radius, spacing } from '@/theme';
+import { fontSize, radius, spacing, themed } from '@/theme';
 
 const DAYS = [2, 3, 4, 5, 6];
 
 export default function ChoosePlan() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const gym = useGymAnswers();
   const suggestion = useSuggestion(gym);
@@ -94,6 +96,7 @@ export default function ChoosePlan() {
 }
 
 function TemplateRow({ template }: { template: Template }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const line = t('gym.choose.line', {
     days: template.daysPerWeek,
@@ -116,24 +119,24 @@ function TemplateRow({ template }: { template: Template }) {
   );
 }
 
-const styles = StyleSheet.create({
-  suggestion: {
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.successSurface,
-  },
-  heading: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
-  text: { fontSize: fontSize.small, color: colors.text, lineHeight: 20 },
-  template: {
-    gap: 2,
-    padding: spacing.md,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    backgroundColor: colors.background,
-  },
-  pressed: { opacity: 0.6 },
-  name: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
-  muted: { fontSize: fontSize.small, color: colors.textMuted },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    suggestion: {
+      gap: spacing.sm,
+      padding: spacing.md,
+      borderRadius: radius.md,
+      backgroundColor: colors.surface,
+    },
+    heading: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
+    text: { fontSize: fontSize.small, color: colors.text, lineHeight: 20 },
+    template: {
+      gap: 2,
+      padding: spacing.md,
+      backgroundColor: colors.surface,
+      borderRadius: radius.md,
+    },
+    pressed: { opacity: 0.6 },
+    name: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
+    muted: { fontSize: fontSize.small, color: colors.textMuted },
+  }),
+);

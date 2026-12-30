@@ -25,7 +25,7 @@ function imperialMe(heightCm: number, weightKg: number): MeResponse {
 async function openProfile() {
   await renderApp();
   await waitFor(() => expect(screen).toHavePathname('/home'));
-  await fireEvent.press(screen.getByRole('button', { name: 'Your profile' }));
+  await fireEvent.press(screen.getByRole('tab', { name: 'You' }));
   await waitFor(() => expect(screen).toHavePathname('/profile'));
 }
 

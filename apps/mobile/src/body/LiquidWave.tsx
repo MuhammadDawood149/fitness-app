@@ -8,6 +8,7 @@ import { clamp } from './vectors';
 
 /** Soft shapes don't need every dot of the screen. */
 const DOTS_PER_POINT = 1.25;
+const LONGEST_MS = 5000;
 const SOURCE = { fromRight: 42, y: 40, firstArm: 1.42, armStep: 0.21 };
 
 const smooth = (from: number, to: number, x: number) => {
@@ -78,6 +79,15 @@ export function LiquidWave({ toNight, onCovered, onDone }: Props) {
     next = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(next);
   }, [drawer, toNight]);
+
+  // If the graphics chip never answers, change the colours anyway.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      callbacks.current.onCovered();
+      callbacks.current.onDone();
+    }, LONGEST_MS);
+    return () => clearTimeout(timer);
+  }, []);
 
   async function start(gl: ExpoWebGLRenderingContext) {
     try {

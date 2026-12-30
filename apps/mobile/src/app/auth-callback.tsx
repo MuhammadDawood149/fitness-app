@@ -4,7 +4,8 @@
 // that phone kept a secret matching it (PKCE). A reset link also starts "recovery", which shows
 // "Choose a new password".
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, StyleSheet } from 'react-native';
+import { Text } from '@/components/Text';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/Button';
@@ -13,9 +14,11 @@ import { Screen } from '@/components/Screen';
 import { authErrorKey } from '@/lib/auth-errors';
 import { supabase } from '@/lib/supabase';
 import type { TranslationKey } from '@/i18n';
-import { colors, fontSize } from '@/theme';
+import { fontSize, themed, useColors } from '@/theme';
 
 export default function AuthCallback() {
+  const styles = useStyles();
+  const colors = useColors();
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ code?: string; error_code?: string }>();
   const [exchangeError, setExchangeError] = useState<TranslationKey | null>(null);
@@ -59,6 +62,8 @@ export default function AuthCallback() {
   );
 }
 
-const styles = StyleSheet.create({
-  text: { fontSize: fontSize.body, color: colors.textMuted, textAlign: 'center' },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    text: { fontSize: fontSize.body, color: colors.textMuted, textAlign: 'center' },
+  }),
+);

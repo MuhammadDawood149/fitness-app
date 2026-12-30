@@ -1,7 +1,8 @@
 // Editing one day of the plan: name, weekday, and its exercises with sets, reps and rest (FR-2.8,
 // FR-2.10). The changes go into the draft; the plan screen saves them.
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import type { PlanExercise } from '@easyfit/shared';
@@ -16,9 +17,10 @@ import { prescriptionText } from '@/gym/prescription';
 import { useExercises } from '@/gym/queries';
 import { Stepper } from '@/gym/Stepper';
 import { WeekdayPicker } from '@/gym/WeekdayPicker';
-import { colors, fontSize, radius, spacing, touchSize } from '@/theme';
+import { fontSize, radius, spacing, touchSize, themed } from '@/theme';
 
 export default function EditDay() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const index = Number(useLocalSearchParams<{ day?: string }>().day);
   const draft = useDraft();
@@ -162,19 +164,20 @@ export default function EditDay() {
   );
 }
 
-const styles = StyleSheet.create({
-  heading: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
-  exercise: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-  },
-  open: { minHeight: touchSize, justifyContent: 'center' },
-  pressed: { opacity: 0.6 },
-  name: { fontSize: fontSize.body, fontWeight: '600', color: colors.text },
-  muted: { fontSize: fontSize.small, color: colors.textMuted },
-  numbers: { gap: spacing.sm, paddingVertical: spacing.sm },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    heading: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
+    exercise: {
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.xs,
+      backgroundColor: colors.surface,
+      borderRadius: radius.md,
+    },
+    open: { minHeight: touchSize, justifyContent: 'center' },
+    pressed: { opacity: 0.6 },
+    name: { fontSize: fontSize.body, fontWeight: '600', color: colors.text },
+    muted: { fontSize: fontSize.small, color: colors.textMuted },
+    numbers: { gap: spacing.sm, paddingVertical: spacing.sm },
+    actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm },
+  }),
+);

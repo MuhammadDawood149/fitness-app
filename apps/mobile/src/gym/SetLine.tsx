@@ -1,12 +1,13 @@
 // One set of the workout: its numbers and the button that confirms it (FR-2.14, FR-2.15). A set
 // that is done is locked; tapping the button again opens it.
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { useTranslation } from 'react-i18next';
 import { shownWeight, storedWeight } from '@easyfit/shared';
 import type { SetNumbers, UnitSystem } from '@easyfit/shared';
 import { numberText, parseDecimal, parseWhole } from '@/lib/numbers';
-import { colors, fontSize, radius, spacing, workoutTouchSize } from '@/theme';
+import { font, fontSize, radius, spacing, workoutTouchSize, themed } from '@/theme';
 import { isComplete } from './workout';
 import type { SetRow, WorkoutItem } from './workout';
 
@@ -23,6 +24,7 @@ type Props = {
 };
 
 export function SetLine({ number, type, row, units, onChange, onToggle }: Props) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const done = onToggle !== undefined && row.completedAt !== null;
   const ready = done || isComplete(type, row);
@@ -102,6 +104,7 @@ type FieldProps = {
 };
 
 function NumberField({ label, value, decimal = false, locked, onChange }: FieldProps) {
+  const styles = useStyles();
   // While typing, the text stays as it was typed, such as "62." on the way to "62.5".
   const [typed, setTyped] = useState<string | null>(null);
   return (
@@ -122,44 +125,45 @@ function NumberField({ label, value, decimal = false, locked, onChange }: FieldP
   );
 }
 
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  number: { width: 24, fontSize: fontSize.body, fontWeight: '700', color: colors.textMuted },
-  input: {
-    flex: 1,
-    minWidth: 0,
-    minHeight: workoutTouchSize,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    textAlign: 'center',
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.text,
-    backgroundColor: colors.background,
-  },
-  locked: { borderColor: colors.successSurface, backgroundColor: colors.successSurface },
-  check: {
-    width: workoutTouchSize,
-    height: workoutTouchSize,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: colors.primary,
-    borderRadius: radius.md,
-  },
-  checkDone: { backgroundColor: colors.primary },
-  inactive: { opacity: 0.35 },
-  pressed: { opacity: 0.6 },
-  // Two borders of a turned box, so no text character is needed.
-  tick: {
-    width: 11,
-    height: 20,
-    marginTop: -5,
-    borderRightWidth: 3.5,
-    borderBottomWidth: 3.5,
-    borderColor: colors.primary,
-    transform: [{ rotate: '45deg' }],
-  },
-  tickDone: { borderColor: colors.onPrimary },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+    number: { width: 24, fontSize: fontSize.body, fontWeight: '700', color: colors.textMuted },
+    input: {
+      flex: 1,
+      minWidth: 0,
+      minHeight: workoutTouchSize,
+      borderRadius: radius.md,
+      textAlign: 'center',
+      fontSize: 20,
+      fontWeight: '700',
+      color: colors.text,
+      backgroundColor: colors.surface,
+      fontFamily: font.text,
+    },
+    locked: { backgroundColor: 'transparent' },
+    check: {
+      width: workoutTouchSize,
+      height: workoutTouchSize,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 2,
+      borderColor: colors.primary,
+      borderRadius: radius.md,
+    },
+    checkDone: { backgroundColor: colors.primary },
+    inactive: { opacity: 0.35 },
+    pressed: { opacity: 0.6 },
+    // Two borders of a turned box, so no text character is needed.
+    tick: {
+      width: 11,
+      height: 20,
+      marginTop: -5,
+      borderRightWidth: 3.5,
+      borderBottomWidth: 3.5,
+      borderColor: colors.primary,
+      transform: [{ rotate: '45deg' }],
+    },
+    tickDone: { borderColor: colors.onPrimary },
+  }),
+);

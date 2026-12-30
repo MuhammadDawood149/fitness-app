@@ -1,13 +1,17 @@
 // The frame of every Profile edit screen: Back, the title, the questions, an error box and Save.
 // While the "replace or keep your own target?" question is open, it replaces the Save button.
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/Button';
 import { Notice } from '@/components/Notice';
-import { Screen } from '@/components/Screen';
+import { IconButton } from '@/components/IconButton';
+import { BUST as FULL_BUST, Screen } from '@/components/Screen';
 import type { FrameProps } from '@/forms/frame';
-import { colors, fontSize, radius, spacing } from '@/theme';
+import { fontSize, radius, spacing, themed } from '@/theme';
 import { backToProfile, useChangeFlow } from './use-change';
+
+const BUST = { ...FULL_BUST, feetY: 646 };
 
 export function EditScreen({
   title,
@@ -18,17 +22,19 @@ export function EditScreen({
   busy = false,
   continueLabel,
 }: FrameProps) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const flow = useChangeFlow();
 
   return (
-    <Screen>
-      <View style={styles.top}>
-        <Button label={t('common.back')} variant="link" onPress={backToProfile} />
-      </View>
-      <Text style={styles.title} accessibilityRole="header">
-        {title}
-      </Text>
+    <Screen
+      hero={{
+        top: <IconButton icon="left" label={t('common.back')} onPress={backToProfile} />,
+        title,
+        body: BUST,
+        height: 230,
+      }}
+    >
       {children}
 
       {error ? <Notice kind="error" message={error} /> : null}
@@ -65,14 +71,14 @@ export function EditScreen({
   );
 }
 
-const styles = StyleSheet.create({
-  top: { flexDirection: 'row' },
-  title: { fontSize: fontSize.title, fontWeight: '700', color: colors.text },
-  ask: {
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
-  },
-  askText: { fontSize: fontSize.body, color: colors.text, lineHeight: 22 },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    ask: {
+      gap: spacing.sm,
+      padding: spacing.md,
+      borderRadius: radius.md,
+      backgroundColor: colors.surface,
+    },
+    askText: { fontSize: fontSize.body, color: colors.text, lineHeight: 22 },
+  }),
+);

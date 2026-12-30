@@ -1,10 +1,12 @@
 // A coloured box for an error or a success message. Screen readers announce it when it appears.
-import { StyleSheet, Text, View } from 'react-native';
-import { colors, fontSize, radius, spacing } from '@/theme';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
+import { fontSize, radius, spacing, themed } from '@/theme';
 
 type Props = { kind: 'error' | 'success'; message: string };
 
 export function Notice({ kind, message }: Props) {
+  const styles = useStyles();
   return (
     <View
       accessibilityLiveRegion="polite"
@@ -18,11 +20,13 @@ export function Notice({ kind, message }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  box: { borderRadius: radius.md, padding: spacing.md },
-  error: { backgroundColor: colors.dangerSurface },
-  success: { backgroundColor: colors.successSurface },
-  text: { fontSize: fontSize.body },
-  errorText: { color: colors.danger },
-  successText: { color: colors.success },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    box: { borderRadius: radius.md, padding: spacing.md },
+    error: { backgroundColor: colors.dangerSurface },
+    success: { backgroundColor: colors.surface },
+    text: { fontSize: fontSize.body },
+    errorText: { color: colors.danger },
+    successText: { color: colors.text },
+  }),
+);

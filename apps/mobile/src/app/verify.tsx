@@ -4,7 +4,8 @@
 // (auth-callback). Opened somewhere else, it still confirms the email, so "I've confirmed" signs
 // in with the password typed a moment ago (kept in memory only, D-38).
 import { useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { Text } from '@/components/Text';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/Button';
@@ -15,11 +16,12 @@ import { authErrorKey } from '@/lib/auth-errors';
 import { authRedirectUrl } from '@/lib/auth-links';
 import { supabase } from '@/lib/supabase';
 import type { TranslationKey } from '@/i18n';
-import { colors, fontSize } from '@/theme';
+import { font, fontSize, themed } from '@/theme';
 
 type Message = { kind: 'error' | 'success'; key: TranslationKey };
 
 export default function Verify() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const { email = '' } = useLocalSearchParams<{ email?: string }>();
   const { pendingSignUp } = useAuth();
@@ -95,8 +97,15 @@ export default function Verify() {
   );
 }
 
-const styles = StyleSheet.create({
-  title: { fontSize: fontSize.title, fontWeight: '700', color: colors.text },
-  body: { fontSize: fontSize.body, color: colors.text, lineHeight: 24 },
-  muted: { fontSize: fontSize.small, color: colors.textMuted },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    title: {
+      fontFamily: font.headline,
+      fontSize: fontSize.title,
+      fontWeight: '700',
+      color: colors.text,
+    },
+    body: { fontSize: fontSize.body, color: colors.text, lineHeight: 24 },
+    muted: { fontSize: fontSize.small, color: colors.textMuted },
+  }),
+);

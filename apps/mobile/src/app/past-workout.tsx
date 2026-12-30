@@ -1,6 +1,7 @@
 // One earlier workout: its numbers, records and sets, with Edit and Delete (FR-2.20).
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import type { UnitSystem } from '@easyfit/shared';
@@ -15,11 +16,12 @@ import { WorkoutFacts } from '@/gym/WorkoutFacts';
 import { apiErrorKey } from '@/lib/api-errors';
 import { formatDate } from '@/lib/format';
 import { useMe } from '@/lib/queries';
-import { colors, fontSize, spacing } from '@/theme';
+import { fontSize, spacing, themed } from '@/theme';
 
 const FEELS = [1, 2, 3, 4, 5] as const;
 
 export default function PastWorkout() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const { id = '' } = useLocalSearchParams<{ id?: string }>();
   const { query, workout, records } = usePastWorkout(id);
@@ -82,9 +84,11 @@ export default function PastWorkout() {
   );
 }
 
-const styles = StyleSheet.create({
-  name: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
-  text: { fontSize: fontSize.body, color: colors.text, lineHeight: 22 },
-  muted: { fontSize: fontSize.small, color: colors.textMuted },
-  question: { gap: spacing.sm },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    name: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
+    text: { fontSize: fontSize.body, color: colors.text, lineHeight: 22 },
+    muted: { fontSize: fontSize.small, color: colors.textMuted },
+    question: { gap: spacing.sm },
+  }),
+);

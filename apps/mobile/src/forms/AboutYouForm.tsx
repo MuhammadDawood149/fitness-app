@@ -1,13 +1,16 @@
 // Name, body type and date of birth (FR-0.8). Used by onboarding Step 1 and Profile.
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { useTranslation } from 'react-i18next';
 import { displayNameSchema, isoDateSchema } from '@easyfit/shared';
 import type { Sex } from '@easyfit/shared';
+import { setPerson } from '@/body/stage';
+import { womanFor } from '@/body/use-person';
 import { ChoiceGroup } from '@/components/ChoiceGroup';
 import { TextField } from '@/components/TextField';
 import { localToday } from '@/lib/dates';
-import { colors, fontSize, spacing } from '@/theme';
+import { fontSize, spacing, themed } from '@/theme';
 import type { FormProps } from './frame';
 
 export type AboutYouValues = { displayName: string; sex: Sex; dateOfBirth: string };
@@ -21,6 +24,7 @@ function toDateOfBirth(year: string, month: string, day: string): string | null 
 }
 
 export function AboutYouForm({ Frame, me, onSubmit, busy, error }: FormProps<AboutYouValues>) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const profile = me?.profile;
   const [birthYear, birthMonth, birthDay] = profile?.dateOfBirth.split('-') ?? [];
@@ -64,7 +68,10 @@ export function AboutYouForm({ Frame, me, onSubmit, busy, error }: FormProps<Abo
         title={t('onboarding.aboutYou.bodyType')}
         hint={t('onboarding.aboutYou.bodyTypeHint')}
         value={sex}
-        onChange={setSex}
+        onChange={(next) => {
+          setSex(next);
+          setPerson({ woman: womanFor(next) });
+        }}
         choices={[
           { value: 'male', label: t('onboarding.aboutYou.male') },
           { value: 'female', label: t('onboarding.aboutYou.female') },
@@ -112,11 +119,13 @@ export function AboutYouForm({ Frame, me, onSubmit, busy, error }: FormProps<Abo
   );
 }
 
-const styles = StyleSheet.create({
-  dob: { gap: spacing.xs },
-  label: { fontSize: fontSize.small, fontWeight: '600', color: colors.text },
-  dobRow: { flexDirection: 'row', gap: spacing.sm },
-  small: { flex: 1 },
-  large: { flex: 1.6 },
-  error: { fontSize: fontSize.small, color: colors.danger },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    dob: { gap: spacing.xs },
+    label: { fontSize: fontSize.small, fontWeight: '600', color: colors.text },
+    dobRow: { flexDirection: 'row', gap: spacing.sm },
+    small: { flex: 1 },
+    large: { flex: 1.6 },
+    error: { fontSize: fontSize.small, color: colors.danger },
+  }),
+);

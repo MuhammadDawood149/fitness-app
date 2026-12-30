@@ -1,6 +1,7 @@
 // An exercise's earlier workouts and the chart of its estimated one-rep max (FR-2.24).
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { bestsOf, shownWeight } from '@easyfit/shared';
@@ -9,7 +10,7 @@ import { Button } from '@/components/Button';
 import { LineChart } from '@/components/LineChart';
 import { formatDate } from '@/lib/format';
 import { useMe } from '@/lib/queries';
-import { colors, fontSize, spacing, touchSize } from '@/theme';
+import { fontSize, spacing, touchSize, themed } from '@/theme';
 import { Loading } from './Loading';
 import { useExerciseHistory } from './past';
 import { useProgress } from './queries';
@@ -18,6 +19,7 @@ import { setText, unitText, weightText } from './set-text';
 const PAGE = 10;
 
 export function ExerciseHistory({ exerciseId }: { exerciseId: string }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const units: UnitSystem = useMe().data?.profile?.unitSystem ?? 'metric';
   const [shown, setShown] = useState(PAGE);
@@ -60,6 +62,7 @@ export function ExerciseHistory({ exerciseId }: { exerciseId: string }) {
 type ChartProps = { workouts: ExerciseHistoryResponse['workouts']; units: UnitSystem };
 
 function OneRepMaxChart({ workouts, units }: ChartProps) {
+  const styles = useStyles();
   const { t } = useTranslation();
   // The backend sends the newest first.
   const best = [...workouts].reverse().flatMap(({ date, sets }) => {
@@ -91,17 +94,19 @@ function OneRepMaxChart({ workouts, units }: ChartProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  section: { gap: spacing.sm },
-  heading: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
-  text: { fontSize: fontSize.body, color: colors.text, lineHeight: 22 },
-  muted: { fontSize: fontSize.small, color: colors.textMuted },
-  row: {
-    minHeight: touchSize,
-    justifyContent: 'center',
-    paddingVertical: spacing.sm,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.border,
-  },
-  pressed: { opacity: 0.6 },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    section: { gap: spacing.sm },
+    heading: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
+    text: { fontSize: fontSize.body, color: colors.text, lineHeight: 22 },
+    muted: { fontSize: fontSize.small, color: colors.textMuted },
+    row: {
+      minHeight: touchSize,
+      justifyContent: 'center',
+      paddingVertical: spacing.sm,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.border,
+    },
+    pressed: { opacity: 0.6 },
+  }),
+);

@@ -1,7 +1,8 @@
 // The under-16 stop (FR-0.9, D-3): a kind message and one "OK" button. Nothing was saved; the
 // backend deletes the account and the app signs out.
 import { useEffect, useState } from 'react';
-import { BackHandler, StyleSheet, Text } from 'react-native';
+import { BackHandler, StyleSheet } from 'react-native';
+import { Text } from '@/components/Text';
 import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/Button';
@@ -11,9 +12,10 @@ import { api, ApiError } from '@/lib/api';
 import { apiErrorKey } from '@/lib/api-errors';
 import { supabase } from '@/lib/supabase';
 import type { TranslationKey } from '@/i18n';
-import { colors, fontSize } from '@/theme';
+import { font, fontSize, themed } from '@/theme';
 
 export default function UnderSixteen() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const { dob = '' } = useLocalSearchParams<{ dob?: string }>();
   const [busy, setBusy] = useState(false);
@@ -56,7 +58,14 @@ export default function UnderSixteen() {
   );
 }
 
-const styles = StyleSheet.create({
-  title: { fontSize: fontSize.title, fontWeight: '700', color: colors.text },
-  body: { fontSize: fontSize.body, color: colors.text, lineHeight: 24 },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    title: {
+      fontFamily: font.headline,
+      fontSize: fontSize.title,
+      fontWeight: '700',
+      color: colors.text,
+    },
+    body: { fontSize: fontSize.body, color: colors.text, lineHeight: 24 },
+  }),
+);

@@ -1,18 +1,20 @@
 // "Today's workout" or "Rest day" on Home (FR-2.11). It uses the plan that is on the phone, so it
 // is there without internet and costs no request (P2-D-34).
 // One tap starts the workout, or goes on with the one that was started.
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { weekdayOf } from '@easyfit/shared';
 import { Button } from '@/components/Button';
-import { colors, fontSize, radius, spacing, touchSize } from '@/theme';
+import { fontSize, radius, spacing, touchSize, themed } from '@/theme';
 import { dayState } from './progress';
 import { useGymAnswers, useKnownPlan, useWeek } from './queries';
 import { useStart } from './start';
 import { useWorkouts } from './workouts';
 
 export function TodayCard({ today }: { today: string }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const trains = useGymAnswers()?.trains === true;
   const plan = useKnownPlan();
@@ -70,17 +72,19 @@ export function TodayCard({ today }: { today: string }) {
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.successSurface,
-    gap: spacing.sm,
-  },
-  open: { flex: 1, minHeight: touchSize, justifyContent: 'center', gap: 2 },
-  pressed: { opacity: 0.6 },
-  title: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
-  muted: { fontSize: fontSize.small, color: colors.text },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    card: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      padding: spacing.md,
+      borderRadius: radius.md,
+      backgroundColor: colors.surface,
+      gap: spacing.sm,
+    },
+    open: { flex: 1, minHeight: touchSize, justifyContent: 'center', gap: 2 },
+    pressed: { opacity: 0.6 },
+    title: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
+    muted: { fontSize: fontSize.small, color: colors.text },
+  }),
+);

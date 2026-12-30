@@ -59,7 +59,7 @@ describe('Home', () => {
     expect(screen.getByText('533 kcal')).toBeOnTheScreen(); // eaten
     expect(screen.getByText('1,800 kcal')).toBeOnTheScreen(); // target
     expect(screen.getByText('1,267')).toBeOnTheScreen();
-    expect(screen.getByText('left')).toBeOnTheScreen();
+    expect(screen.getByText('kcal left')).toBeOnTheScreen();
     expect(screen.getByLabelText('Protein: 26.6 of 112 grams')).toBeOnTheScreen();
     expect(screen.getAllByText('480 kcal')).toHaveLength(2); // the entry and Lunch
     expect(screen.getAllByText('Chicken biryani')).toHaveLength(2);
@@ -69,7 +69,7 @@ describe('Home', () => {
     api.day.mockResolvedValue(dayWith(today, [entryOf({ kcal: 2100 })]));
     await openHome();
     expect(screen.getByText('300')).toBeOnTheScreen();
-    expect(screen.getByText('over')).toBeOnTheScreen();
+    expect(screen.getByText('kcal over')).toBeOnTheScreen();
     expect(screen.queryByRole('alert')).toBeNull();
   });
 

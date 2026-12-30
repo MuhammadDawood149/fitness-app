@@ -18,3 +18,16 @@ a screen must do still comes from the SRS files.
 - DS-6: Test builds have a screen "Test the 3D body" that measures the speed of the phone. The goal
   is 30 pictures a second or more on a cheap phone. The switch is `EXPO_PUBLIC_BODY_TEST` in
   `eas.json`; it is not set for the store version.
+- DS-7: The app uses its own fonts, Barlow and Barlow Condensed (free, Open Font License). They are
+  built into the app, so they also work offline. Urdu needs its own font in Phase 7.
+- DS-8: Light or dark follows the phone until the user chooses with the drop at the top right. The
+  choice is saved on the phone.
+- DS-9: The bar at the bottom has Food, Gym and You. The Body and Coach tabs from the design are
+  added in the phases that build them, so no tab leads to an empty screen.
+- DS-10: The top of a screen shows the headline and the body; everything else lies on a sheet that
+  slides over it. Lists and forms without a body keep a plain background, so they stay fast.
+- DS-11: The body shows a movement only for the overhead press, the back squat, the curl and the
+  deadlift with a barbell. For other exercises it just stands there: a similar movement would teach
+  the wrong form.
+- DS-12: Without an answer to "woman or man" ("Prefer not to say"), the body is halfway between.
+- DS-13: The app icon is the same figure on the orange of the app.

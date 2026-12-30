@@ -4,9 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 import { AppState, PixelRatio, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GLView, type ExpoWebGLRenderingContext } from 'expo-gl';
 import { createAnimation } from './animate';
+import { Studio } from './Studio';
 import { countPicture, speed } from './speed';
 import { bodyFailed, getStage, useStage } from './stage';
 import { useCalm } from './use-calm';
+import { useColors, useLook } from '@/theme';
 
 /** Sharper than this can't be seen, but costs time and battery. */
 const MOST_DOTS_PER_POINT = 2;
@@ -17,6 +19,8 @@ export function BodyStage() {
   const { wish, person, failed } = useStage();
   const { width, height } = useWindowDimensions();
   const calm = useCalm();
+  const look = useLook();
+  const colors = useColors();
   const [drawer, setDrawer] = useState<{ gl: ExpoWebGLRenderingContext; animate: Animate }>();
   const [awake, setAwake] = useState(true);
   // Created when a screen asks for the body for the first time, and kept from then on.
@@ -53,10 +57,12 @@ export function BodyStage() {
     };
     next = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(next);
-    // wish and person: with less movement the drawing stops, and starts again for a change.
-  }, [drawer, visible, awake, calm, wish, person]);
+    // wish, person and look: with less movement the drawing stops, and starts again for a change.
+  }, [drawer, visible, awake, calm, wish, person, look]);
 
-  if (!wanted || failed) return null;
+  // Behind everything, so screens without a background have one.
+  const background = { backgroundColor: colors.background };
+  if (!wanted || failed) return <View style={[StyleSheet.absoluteFill, background]} />;
 
   async function start(gl: ExpoWebGLRenderingContext) {
     const started = performance.now();
@@ -75,24 +81,22 @@ export function BodyStage() {
   const shrink = Math.min(MOST_DOTS_PER_POINT / PixelRatio.get(), 1);
   return (
     <View
-      style={[StyleSheet.absoluteFill, !visible && styles.hidden]}
+      style={[StyleSheet.absoluteFill, background]}
       pointerEvents="none"
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden
     >
+      {visible ? <Studio /> : null}
       <GLView
         style={{
           width: width * shrink,
           height: height * shrink,
           transformOrigin: 'top left',
           transform: [{ scale: 1 / shrink }],
+          opacity: visible ? 1 : 0,
         }}
         onContextCreate={(gl) => void start(gl)}
       />
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  hidden: { opacity: 0 },
-});

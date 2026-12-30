@@ -1,6 +1,7 @@
 // Only in test builds: shows the body in every pose and measures how fast this phone draws it.
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +9,7 @@ import { LiquidWave } from '@/body/LiquidWave';
 import { speed } from '@/body/speed';
 import { useBody, type BodyWish } from '@/body/stage';
 import { Button } from '@/components/Button';
-import { colors, fontSize, spacing } from '@/theme';
+import { fontSize, spacing, themed } from '@/theme';
 
 const STAND: BodyWish = { x: 250, feetY: 600, size: 285, turn: -0.42 };
 const LIFT: BodyWish = { x: 195, feetY: 560, size: 210, turn: -0.4, amount: 'loop', barKg: 60 };
@@ -27,6 +28,7 @@ type WishName = keyof typeof WISHES;
 const NAMES = Object.keys(WISHES) as WishName[];
 
 export default function BodyTest() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const [name, setName] = useState<WishName>('stand');
   const [night, setNight] = useState(false);
@@ -80,9 +82,11 @@ export default function BodyTest() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1 },
-  speed: { padding: spacing.md, fontSize: fontSize.body, color: colors.text },
-  space: { flex: 1 },
-  buttons: { flexDirection: 'row', gap: spacing.sm, padding: spacing.md },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    screen: { flex: 1 },
+    speed: { padding: spacing.md, fontSize: fontSize.body, color: colors.text },
+    space: { flex: 1 },
+    buttons: { flexDirection: 'row', gap: spacing.sm, padding: spacing.md },
+  }),
+);
