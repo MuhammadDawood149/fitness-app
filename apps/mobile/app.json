@@ -25,6 +25,14 @@
       "expo-notifications",
       "@react-native-google-signin/google-signin",
       [
+        "expo-build-properties",
+        {
+          "android": {
+            "extraProguardRules": "-keep class expo.modules.gl.** { *; }"
+          }
+        }
+      ],
+      [
         "expo-sqlite",
         {
           "useSQLCipher": true

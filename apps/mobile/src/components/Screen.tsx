@@ -12,7 +12,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DESIGN_SCREEN, useBody, useStage, type BodyWish } from '@/body/stage';
 import { fontSize, radius, spacing, themed } from '@/theme';
 import { Headline } from './Headline';
@@ -47,12 +47,15 @@ export function Screen({ children, centered = false, footer, hero }: Props) {
   const styles = useStyles();
   const { height } = useWindowDimensions();
   const { failed } = useStage();
+  const { bottom } = useSafeAreaInsets();
   useBody(hero?.body ?? null);
   const bodyShown = hero !== undefined && !failed;
   // Without the body there is no reason for a tall top.
   const heroHeight = failed ? SHORT_HERO * 0.7 : (hero?.height ?? SHORT_HERO);
   return (
     <SafeAreaView style={[styles.safe, bodyShown && styles.clear]}>
+      {/* The sheet goes on behind the phone's own bar, or the body's feet show there. */}
+      {hero ? <View style={[styles.below, { height: bottom }]} /> : null}
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -110,6 +113,13 @@ const useStyles = themed((colors) =>
       backgroundColor: colors.background,
     },
     footer: { backgroundColor: colors.background },
+    below: {
+      position: 'absolute',
+      bottom: 0,
+      left: 0,
+      right: 0,
+      backgroundColor: colors.background,
+    },
   }),
 );
 
