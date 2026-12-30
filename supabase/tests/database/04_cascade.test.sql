@@ -75,11 +75,11 @@ select is_empty($$ select 1 from public.plan_days where id = '53000000-0000-0000
 select is_empty($$ select 1 from public.plan_exercises where plan_day_id = '53000000-0000-0000-0000-00000000000d' $$, 'and their exercises');
 select is_empty($$ select 1 from public.workout_sessions where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s workouts are gone');
 select is_empty($$ select 1 from public.session_sets where session_id = '60000000-0000-0000-0000-00000000000d' $$, 'and their sets');
-select is_empty($ select 1 from public.measurements where user_id = '00000000-0000-0000-0000-00000000000d' $, 'D''s measurements are gone');
-select is_empty($ select 1 from public.check_ins where user_id = '00000000-0000-0000-0000-00000000000d' $, 'D''s check_ins are gone');
-select is_empty($ select 1 from public.check_in_symptoms where user_id = '00000000-0000-0000-0000-00000000000d' $, 'D''s check_in_symptoms are gone');
-select is_empty($ select 1 from public.check_in_pain where user_id = '00000000-0000-0000-0000-00000000000d' $, 'D''s check_in_pain are gone');
-select is_empty($ select 1 from public.water_logs where user_id = '00000000-0000-0000-0000-00000000000d' $, 'D''s water_logs are gone');
+select is_empty($$ select 1 from public.measurements where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s measurements are gone');
+select is_empty($$ select 1 from public.check_ins where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s check_ins are gone');
+select is_empty($$ select 1 from public.check_in_symptoms where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s check_in_symptoms are gone');
+select is_empty($$ select 1 from public.check_in_pain where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s check_in_pain are gone');
+select is_empty($$ select 1 from public.water_logs where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s water_logs are gone');
 
 select * from finish();
 rollback;
