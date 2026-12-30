@@ -99,6 +99,7 @@ async function rowsOwnedBy(userId: string) {
       checkIns: number;
       measurements: number;
       water: number;
+      suggestions: number;
     }[]
   >`
     select
@@ -115,7 +116,13 @@ async function rowsOwnedBy(userId: string) {
       (select count(*)::int from public.workout_sessions where user_id = ${userId}) as workouts,
       (select count(*)::int from public.check_ins where user_id = ${userId}) as "checkIns",
       (select count(*)::int from public.measurements where user_id = ${userId}) as measurements,
-      (select count(*)::int from public.water_logs where user_id = ${userId}) as water`;
+      (select count(*)::int from public.water_logs where user_id = ${userId}) as water,
+      (select count(*)::int from public.proposals where user_id = ${userId})
+        + (select count(*)::int from public.change_history where user_id = ${userId})
+        + (select count(*)::int from public.watched_foods where user_id = ${userId})
+        + (select count(*)::int from public.patterns where user_id = ${userId})
+        + (select count(*)::int from public.suggestion_settings where user_id = ${userId})
+        as suggestions`;
   if (!counts) throw new Error('The count query returned no row');
   return counts;
 }
@@ -526,7 +533,13 @@ describe('API tests on a real Supabase stack', () => {
     expect(changed.status, JSON.stringify(changed.body)).toBe(200);
     const { createdAt } = plan;
     expect(createdAt).toEqual(expect.any(String));
-    expect(changed.body.plan).toEqual({ id: plan.id, name: 'My plan', createdAt, days });
+    expect(changed.body.plan).toEqual({
+      id: plan.id,
+      name: 'My plan',
+      lightUntil: null,
+      createdAt,
+      days,
+    });
     expect((await api('GET', '/plans/active', { token: a.token })).body).toEqual(changed.body);
     planDay = changed.body.plan.days[1];
   });
@@ -653,6 +666,72 @@ describe('API tests on a real Supabase stack', () => {
       expect((await b.db.from(table).select('*')).data, table).toEqual([]);
   });
 
+  it('Phase 5: the daily run, a lighter week and a calorie change, applied and undone', async () => {
+    const send = (method: string, path: string, body: object = {}) =>
+      api(method, path, { token: a.token, body: { today, ...body } });
+    const view = () => api('GET', `/suggestions?today=${today}`, { token: a.token });
+    const plan = async () => (await api('GET', '/plans/active', { token: a.token })).body.plan;
+    const target = async () =>
+      (await api('GET', `/me?today=${today}`, { token: a.token })).body.target;
+    // What the daily run would propose with weeks of data, saved the way the backend saves it.
+    const propose = async (change: { type: string } & Record<string, unknown>) => {
+      const row = {
+        user_id: a.id,
+        type: change.type,
+        change,
+        created_on: today,
+        expires_on: today,
+      };
+      const saved = await a.db.from('proposals').insert(row).select('id').single();
+      if (saved.error) throw saved.error;
+      return (saved.data as { id: string }).id;
+    };
+
+    const run = await send('POST', '/suggestions/run');
+    expect(run.status, JSON.stringify(run.body)).toBe(200);
+    expect(run.body.settings.enabled).toBe(true);
+    // The knee pain of level 8 may show as a pattern, but never as a proposal (T5-5).
+    expect(run.body.open).toEqual([]);
+
+    const before = await plan();
+    const light = await propose({
+      type: 'lighter_week',
+      evidence: { sessions: 3, hardSessions: 2, averageEnergy: 2 },
+    });
+    expect((await view()).body.open).toHaveLength(1);
+    expect((await plan()).lightUntil).toBeNull(); // FR-5.6
+    const approved = await send('POST', `/proposals/${light}/approve`);
+    expect(approved.body.decided[0]).toMatchObject({ status: 'applied', canUndo: true });
+    expect((await plan()).lightUntil).not.toBeNull();
+    expect((await send('POST', `/proposals/${light}/undo`)).status).toBe(200);
+    expect(await plan()).toEqual(before);
+
+    const old = await target();
+    const { goal } = (await api('GET', `/me?today=${today}`, { token: a.token })).body.profile;
+    const calories = await propose({
+      type: 'adjust_calories',
+      fromKcal: old.kcal,
+      toKcal: old.kcal + 100,
+      evidence: { goal, trendChangeKg: 0, daysLogged: 20 },
+    });
+    await send('POST', `/proposals/${calories}/approve`);
+    expect(await target()).toMatchObject({ kcal: old.kcal + 100, isCustom: true });
+    await send('POST', `/proposals/${calories}/undo`);
+    expect(await target()).toMatchObject({ kcal: old.kcal, isCustom: old.isCustom });
+
+    const { foods } = (await api('GET', '/foods/mine', { token: a.token })).body;
+    const watched = await send('PUT', `/watched-foods/${foods[0].id}`, { symptom: 'bloating' });
+    expect(watched.body.watched).toHaveLength(1);
+    const off = await send('PUT', '/suggestions/settings', { enabled: false, types: [] });
+    expect(off.body.settings).toEqual({ enabled: false, types: [] });
+
+    // T5-15
+    const other = await api('GET', `/suggestions?today=${today}`, { token: b.token });
+    expect(other.body).toMatchObject({ open: [], decided: [], patterns: [], watched: [] });
+    for (const table of ['patterns', 'proposals', 'change_history', 'watched_foods'])
+      expect((await b.db.from(table).select('*')).data, table).toEqual([]);
+  });
+
   it('T-4: an under-15 date stops at Step 1 with nothing saved, and "OK" deletes the sign-in', async () => {
     const c = await newUser('c');
     const young = `${year - 15}-01-01`;
@@ -688,6 +767,7 @@ describe('API tests on a real Supabase stack', () => {
       water: 1,
     });
     expect((await rowsOwnedBy(a.id)).entries).toBeGreaterThan(0);
+    expect((await rowsOwnedBy(a.id)).suggestions).toBeGreaterThan(0);
 
     const res = await api('DELETE', '/account', { token: a.token, body: { confirm: 'DELETE' } });
     expect(res).toEqual({ status: 200, body: { deleted: true } });
@@ -707,6 +787,7 @@ describe('API tests on a real Supabase stack', () => {
       checkIns: 0,
       measurements: 0,
       water: 0,
+      suggestions: 0,
     });
     expect((await api('GET', `/me?today=${today}`, { token: a.token })).status).toBe(401);
 

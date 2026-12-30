@@ -1,7 +1,7 @@
 -- Deleting a user removes every row they own (FR-0.24, T-13 database half).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(25);
+select plan(30);
 
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000d', 'd@test.local');
 insert into public.profiles (user_id, display_name, sex, date_of_birth, terms_accepted_at) values
@@ -47,6 +47,16 @@ insert into public.check_in_pain (user_id, check_date, body_part, level, during_
 insert into public.measurements (user_id, measured_on, waist_cm) values ('00000000-0000-0000-0000-00000000000d', '2026-12-28', 81.3);
 insert into public.water_logs (user_id, log_date, glasses, goal_glasses) values ('00000000-0000-0000-0000-00000000000d', '2026-12-28', 3, 8);
 
+-- Phase 5: a pattern, an applied proposal with its history, a watched food and settings.
+insert into public.patterns (user_id, food_id, symptom, finding, found_on) values ('00000000-0000-0000-0000-00000000000d', '10000000-0000-0000-0000-00000000000d', 'bloating', '{}', '2026-12-28');
+insert into public.proposals (id, user_id, type, change, status, created_on, expires_on, decided_on) values
+  ('70000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-00000000000d', 'lighter_week', '{"type": "lighter_week"}', 'applied', '2026-12-28', '2027-01-11', '2026-12-28');
+insert into public.change_history (proposal_id, user_id, before, after, applied_on) values
+  ('70000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-00000000000d', '{}', '{}', '2026-12-28');
+insert into public.watched_foods (user_id, food_id, symptom, started_on, try_until) values
+  ('00000000-0000-0000-0000-00000000000d', '10000000-0000-0000-0000-00000000000d', 'bloating', '2026-12-28', '2027-01-03');
+insert into public.suggestion_settings (user_id) values ('00000000-0000-0000-0000-00000000000d');
+
 -- Before: one row in each table.
 select results_eq($$ select count(*)::int from public.profiles where user_id = '00000000-0000-0000-0000-00000000000d' $$, array[1], 'D has a profile');
 select results_eq($$ select count(*)::int from public.weight_entries where user_id = '00000000-0000-0000-0000-00000000000d' $$, array[1], 'D has a weight entry');
@@ -80,6 +90,11 @@ select is_empty($$ select 1 from public.check_ins where user_id = '00000000-0000
 select is_empty($$ select 1 from public.check_in_symptoms where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s check_in_symptoms are gone');
 select is_empty($$ select 1 from public.check_in_pain where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s check_in_pain are gone');
 select is_empty($$ select 1 from public.water_logs where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s water_logs are gone');
+select is_empty($$ select 1 from public.patterns where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s patterns are gone');
+select is_empty($$ select 1 from public.proposals where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s proposals are gone');
+select is_empty($$ select 1 from public.change_history where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s change_history are gone');
+select is_empty($$ select 1 from public.watched_foods where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s watched_foods are gone');
+select is_empty($$ select 1 from public.suggestion_settings where user_id = '00000000-0000-0000-0000-00000000000d' $$, 'D''s suggestion_settings are gone');
 
 select * from finish();
 rollback;

@@ -197,6 +197,8 @@ export const planSchema = z.object({
   name: z.string(),
   /** Days from before this don't count as missed. */
   createdAt: momentSchema,
+  /** The last day of a lighter week (FR-5.4). The default is for copies saved before Phase 5. */
+  lightUntil: z.string().nullable().default(null),
   days: z.array(
     z.object({
       id: z.string(),

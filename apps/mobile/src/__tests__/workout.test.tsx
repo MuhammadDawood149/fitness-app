@@ -66,6 +66,7 @@ const plan: Plan = {
   id: id(8),
   name: 'Full body',
   createdAt: '2026-01-01T08:00:00Z',
+  lightUntil: null,
   days: [day],
 };
 const sets = (weightKg: number, ...reps: number[]): SetNumbers[] =>

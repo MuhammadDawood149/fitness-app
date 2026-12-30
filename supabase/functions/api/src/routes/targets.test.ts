@@ -3,6 +3,7 @@ import { targetsPreviewResponseSchema } from '@easyfit/shared';
 import { createApp } from '../app.ts';
 import { call } from '../testing/call.ts';
 import { TODAY, createFakeDeps } from '../testing/fake-deps.ts';
+import { noSuggestions } from '../testing/fake-suggestion-store.ts';
 import { finishedProfile, giveFinishedProfile } from '../testing/fixtures.ts';
 
 function setup() {
@@ -150,6 +151,7 @@ describe('POST /targets/preview (FR-0.15)', () => {
       food: { entries: [], favourites: [] },
       workouts: { plan: null, workouts: [] },
       progress: { checkIns: [], measurements: [], water: [] },
+      suggestions: noSuggestions(),
     });
   });
 

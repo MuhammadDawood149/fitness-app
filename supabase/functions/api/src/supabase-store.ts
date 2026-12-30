@@ -18,6 +18,7 @@ import type {
 import { supabaseFoodStore } from './food/supabase-food-store.ts';
 import { supabaseGymStore } from './gym/supabase-gym-store.ts';
 import { supabaseProgressStore } from './progress/supabase-progress-store.ts';
+import { supabaseSuggestionStore } from './suggestions/supabase-suggestion-store.ts';
 
 export interface SupabaseConfig {
   url: string;
@@ -121,6 +122,7 @@ export function supabaseStore(db: SupabaseClient, userId: string): Store {
     ...supabaseFoodStore(db, userId),
     ...supabaseGymStore(db, userId),
     ...supabaseProgressStore(db, userId),
+    ...supabaseSuggestionStore(db, userId),
 
     async getProfile() {
       const row = check(

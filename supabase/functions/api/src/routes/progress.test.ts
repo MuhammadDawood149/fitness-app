@@ -192,6 +192,7 @@ describe('streaks and the weekly summary (FR-3.16 to FR-3.18)', () => {
       id: 'plan',
       name: 'Plan',
       createdAt: '2026-12-01T00:00:00Z',
+      lightUntil: null,
       days: [1, 3, 5].map((weekday) => ({ id: `${weekday}`, name: 'Day', weekday, exercises: [] })),
     };
     data.workouts.workouts = [1, 3, 5].map((n) => ({
