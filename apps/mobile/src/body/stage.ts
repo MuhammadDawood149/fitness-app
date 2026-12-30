@@ -32,12 +32,13 @@ export type BodyWish = {
 /** woman: 1 is a woman, 0 a man, and 0.5 in between for "prefer not to say". */
 export type Person = { heightCm: number; weightKg: number; woman: number };
 
-type StageState = { wish: BodyWish | null; person: Person; failed: boolean };
+type StageState = { wish: BodyWish | null; person: Person; failed: boolean; held: boolean };
 
 let state: StageState = {
   wish: null,
   person: { heightCm: 165, weightKg: 62, woman: 1 },
   failed: false,
+  held: false,
 };
 const listeners = new Set<() => void>();
 
@@ -58,6 +59,9 @@ export const setPerson = (part: Partial<Person>) =>
   change({ person: { ...state.person, ...part } });
 /** The phone can't draw the body: the app then works without it. */
 export const bodyFailed = () => change({ failed: true });
+
+/** Stops the body for a moment, while something else needs the graphics chip. */
+export const holdBody = (held: boolean) => change({ held });
 
 /**
  * Shows the body behind this screen, while the screen is open. Keep the wish in a constant or
