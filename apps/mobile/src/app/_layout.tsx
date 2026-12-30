@@ -29,6 +29,8 @@ import { useKeepWorkouts } from '@/gym/workouts';
 import { createQueryClient, useMe, useSavedMe } from '@/lib/queries';
 import { allowedOnboardingScreens, stepPath } from '@/onboarding/steps';
 import { useKeepChanges } from '@/progress/changes';
+import { UpdateGate } from '@/launch/UpdateGate';
+import { useReminders } from '@/reminders/reminders';
 import { useLook } from '@/theme';
 
 // Screens have no background of their own here: the 3D body stands behind them (DS-4).
@@ -79,6 +81,9 @@ const FINISHED_SCREENS = [
   'profile/goal',
   'profile/training',
   'profile/target',
+  'profile/reminders',
+  'profile/export-data',
+  'profile/feedback',
   'profile/delete-account',
 ];
 
@@ -130,6 +135,7 @@ function RootNavigator() {
   useKeepWorkouts(me.data?.onboarding.completed === true);
   useKeepChanges(me.data?.onboarding.completed === true);
   useRestAlert();
+  useReminders(me.data?.onboarding.completed === true);
   usePersonOnStage();
 
   // Forget the previous user's data on sign-out.
@@ -213,6 +219,7 @@ export default function RootLayout() {
         <BodyStage />
         <ThemeProvider value={NO_BACKGROUND}>
           <RootNavigator />
+          <UpdateGate />
         </ThemeProvider>
         <ThemeWave />
       </AuthProvider>

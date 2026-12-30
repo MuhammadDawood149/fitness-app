@@ -108,7 +108,12 @@ export default function Welcome() {
 const useStyles = themed((colors) =>
   StyleSheet.create({
     terms: { fontSize: fontSize.small, color: colors.text, lineHeight: 20 },
-    link: { color: colors.primary, textDecorationLine: 'underline', fontWeight: '600' },
+    link: {
+      fontSize: fontSize.small,
+      color: colors.primary,
+      textDecorationLine: 'underline',
+      fontWeight: '600',
+    },
     buttons: { gap: spacing.sm, marginTop: spacing.md },
     hint: { fontSize: fontSize.small, color: colors.textMuted, textAlign: 'center' },
   }),

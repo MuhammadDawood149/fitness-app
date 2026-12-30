@@ -1,16 +1,17 @@
 // Turn suggestions off, or only some kinds (FR-5.17).
-import { StyleSheet, Switch, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { proposalTypes } from '@easyfit/shared';
 import type { SuggestionSettings } from '@easyfit/shared';
 import { Notice } from '@/components/Notice';
+import { SwitchRow } from '@/components/SwitchRow';
 import { Text } from '@/components/Text';
 import { TitledScreen } from '@/food/TitledScreen';
 import { Loading } from '@/gym/Loading';
 import { api } from '@/lib/api';
 import { apiErrorKey } from '@/lib/api-errors';
 import { useSuggestionChange, useSuggestions } from '@/suggestions/queries';
-import { fontSize, spacing, themed, touchSize, useColors } from '@/theme';
+import { fontSize, themed } from '@/theme';
 
 export default function SuggestionSettingsScreen() {
   const styles = useStyles();
@@ -53,41 +54,8 @@ export default function SuggestionSettingsScreen() {
   );
 }
 
-function SwitchRow(props: {
-  label: string;
-  value: boolean;
-  disabled: boolean;
-  onChange: (on: boolean) => void;
-}) {
-  const styles = useStyles();
-  const colors = useColors();
-  const { label, value, disabled, onChange } = props;
-  return (
-    <View style={styles.row}>
-      <Text style={styles.label}>{label}</Text>
-      <Switch
-        accessibilityLabel={label}
-        value={value}
-        disabled={disabled}
-        onValueChange={onChange}
-        trackColor={{ true: colors.accent, false: colors.border }}
-        thumbColor={colors.surface}
-      />
-    </View>
-  );
-}
-
 const useStyles = themed((colors) =>
   StyleSheet.create({
     text: { fontSize: fontSize.body, color: colors.text },
-    row: {
-      minHeight: touchSize + 16,
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: spacing.md,
-      borderBottomWidth: StyleSheet.hairlineWidth,
-      borderBottomColor: colors.border,
-    },
-    label: { flex: 1, fontSize: fontSize.body, color: colors.text },
   }),
 );

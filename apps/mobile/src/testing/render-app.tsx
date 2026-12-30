@@ -54,6 +54,9 @@ import EditActivity from '@/app/profile/activity';
 import EditGoal from '@/app/profile/goal';
 import EditTraining from '@/app/profile/training';
 import EditTarget from '@/app/profile/target';
+import Reminders from '@/app/profile/reminders';
+import ExportData from '@/app/profile/export-data';
+import Feedback from '@/app/profile/feedback';
 import DeleteAccount from '@/app/profile/delete-account';
 
 export function renderApp(initialUrl = '/') {
@@ -113,6 +116,9 @@ export function renderApp(initialUrl = '/') {
       'profile/goal': EditGoal,
       'profile/training': EditTraining,
       'profile/target': EditTarget,
+      'profile/reminders': Reminders,
+      'profile/export-data': ExportData,
+      'profile/feedback': Feedback,
       'profile/delete-account': DeleteAccount,
     },
     { initialUrl },

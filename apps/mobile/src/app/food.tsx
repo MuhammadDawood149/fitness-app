@@ -113,6 +113,6 @@ function AddForm({ food }: { food: Food }) {
 const useStyles = themed((colors) =>
   StyleSheet.create({
     note: { fontSize: fontSize.small, color: colors.textMuted },
-    tag: { fontWeight: '700', color: colors.text },
+    tag: { fontSize: fontSize.small, fontWeight: '700', color: colors.text },
   }),
 );

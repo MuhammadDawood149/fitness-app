@@ -87,6 +87,11 @@ These can't be decided or done by code alone. None of them blocks Phases 1 to 3.
 - P6-D-1 (FR-6.9): All reminders together can pass 3 a day. When they do, the order is workout, check-in, summary, meals.
 - P6-D-2 (FR-6.1): Supabase's free plan allows 2 active projects (dev and prod), pauses a project after a week without use, and has no backups. So FR-6.4 (the weekly backup) becomes a Must.
 - P6-D-3 (FR-6.11): If Phase 4 isn't ready, the app can launch without the coach. The store text and the privacy policy then don't mention it.
+- P6-D-4 (FR-6.8, section 4): The phone plans the reminders itself, so the choices also stay on the phone: no `reminder_settings` and `push_tokens` tables and routes. They would only be needed for FR-6.10 (Could), which is not built. A new phone starts with all reminders off.
+- P6-D-5 (FR-6.13): `GET /export` answers with JSON, and the phone makes the ZIP. The user chooses the folder. A database test fails when a new table is forgotten.
+- P6-D-6 (FR-6.17): The oldest version that works and the maintenance notice are the optional secrets `MINIMUM_APP_VERSION` and `MAINTENANCE=on` of the Edge Function, so they change without a new release. If the answer doesn't come, the app works as always.
+- P6-D-7 (FR-6.8): Reminders are planned 14 days ahead, again each time the app is opened. Someone who stops using EasyFit gets no more after two weeks.
+- P6-D-8 (FR-6.8): Meal reminders are for lunch and dinner, and times change in steps of 30 minutes. With a limit of 3 a day, a third meal would hardly ever come.
 
 ## Phase 7: Urdu
 

@@ -13,6 +13,8 @@ import { useMe } from '@/lib/queries';
 import { supabase } from '@/lib/supabase';
 import { SummaryRow } from '@/profile/SummaryRow';
 import { summaryLines } from '@/profile/summary';
+import { useReminderSettings } from '@/reminders/reminders';
+import { reminderKinds } from '@/reminders/schedule';
 
 const ROWS = [
   { key: 'about', label: 'profile.about', path: '/profile/about' },
@@ -27,6 +29,8 @@ export default function Profile() {
   const heroText = useHeroText();
   const { t } = useTranslation();
   const me = useMe().data;
+  const { settings } = useReminderSettings();
+  const remindersOn = reminderKinds.filter((kind) => settings?.[kind].on).length;
   const lines = me ? summaryLines(t, me) : null;
 
   return (
@@ -52,6 +56,27 @@ export default function Profile() {
             onPress={() => router.push(row.path)}
           />
         ))}
+      </View>
+      <View>
+        <SummaryRow
+          label={t('profile.reminders')}
+          value={
+            remindersOn > 0
+              ? t('profile.remindersOn', { count: remindersOn })
+              : t('profile.remindersOff')
+          }
+          onPress={() => router.push('/profile/reminders')}
+        />
+        <SummaryRow
+          label={t('profile.exportData')}
+          value={t('profile.exportHint')}
+          onPress={() => router.push('/profile/export-data')}
+        />
+        <SummaryRow
+          label={t('profile.feedback')}
+          value={t('profile.feedbackHint')}
+          onPress={() => router.push('/profile/feedback')}
+        />
       </View>
       <Button
         label={t('profile.signOut')}

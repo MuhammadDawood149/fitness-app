@@ -10,6 +10,15 @@ export function formatMacro(value: number): string {
   return new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(value);
 }
 
+/** 1230 minutes after midnight -> "8:30 PM" in the app's language. */
+export function formatClock(minutes: number): string {
+  return new Intl.DateTimeFormat(i18n.language, {
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: 'UTC',
+  }).format(new Date(minutes * 60_000));
+}
+
 /** "2026-12-28" -> "Mon, Dec 28" in the app's language. */
 export function formatDay(isoDate: string): string {
   return new Intl.DateTimeFormat(i18n.language, {

@@ -48,6 +48,12 @@ keeps about you, why, and how you can delete it.
   this with its own fixed rules, not with AI. Nothing changes until you approve it, and you can turn
   suggestions off.
 
+**Messages to us**
+
+- What you write in "Send feedback", with the version of your app. Only the EasyFit team can read it.
+
+Reminders are planned by your phone. Your choices for them stay on your phone.
+
 You choose what you log. The check-in and the measurements are optional.
 
 ## Why we keep it
