@@ -35,6 +35,8 @@ import CheckIn from '@/app/check-in';
 import Measurements from '@/app/measurements';
 import Measure from '@/app/measure';
 import WeeklySummary from '@/app/weekly-summary';
+import Suggestions from '@/app/suggestions';
+import SuggestionSettings from '@/app/suggestion-settings';
 import OnboardingLayout from '@/app/onboarding/_layout';
 import AboutYou from '@/app/onboarding/about-you';
 import UnderSixteen from '@/app/onboarding/under-16';
@@ -92,6 +94,8 @@ export function renderApp(initialUrl = '/') {
       measurements: Measurements,
       measure: Measure,
       'weekly-summary': WeeklySummary,
+      suggestions: Suggestions,
+      'suggestion-settings': SuggestionSettings,
       'onboarding/_layout': OnboardingLayout,
       'onboarding/about-you': AboutYou,
       'onboarding/under-16': UnderSixteen,

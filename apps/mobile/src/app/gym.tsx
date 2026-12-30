@@ -23,7 +23,7 @@ import {
   useLoadWorkouts,
   useWeek,
 } from '@/gym/queries';
-import { useStart } from '@/gym/start';
+import { dayOn, useStart } from '@/gym/start';
 import { WeekStrip } from '@/gym/WeekStrip';
 import { dropFinished, keepFinished, useWorkouts } from '@/gym/workouts';
 import { useToday } from '@/lib/dates';
@@ -114,6 +114,9 @@ function PlanOverview({ plan }: { plan: Plan }) {
   return (
     <>
       {limits ? <Text style={styles.limits}>{t('gym.limits', { note: limits })}</Text> : null}
+      {plan.lightUntil && plan.lightUntil >= date ? (
+        <Notice kind="success" message={t('gym.lighter', { day: formatDay(plan.lightUntil) })} />
+      ) : null}
       <Loading of={[exercises]} />
       {exercises.list
         ? plan.days.map((day) => {
@@ -128,7 +131,7 @@ function PlanOverview({ plan }: { plan: Plan }) {
                     ? weekday
                     : t('day.named', { name: weekday, date: t(`gym.status.${state}`) })
                 }
-                exercises={day.exercises}
+                exercises={dayOn(date, day, plan).exercises}
                 library={exercises.byId}
               >
                 {start && day.exercises.length > 0 ? (

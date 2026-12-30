@@ -101,7 +101,9 @@
     "exerciseNotFound": "This exercise isn't there any more.",
     "templateNotFound": "This plan isn't there any more. Please choose another one.",
     "planNotFound": "This plan was changed on another phone. Please open it again.",
-    "workoutNotFound": "This workout isn't there any more."
+    "workoutNotFound": "This workout isn't there any more.",
+    "suggestionClosed": "This suggestion is no longer open.",
+    "cannotUndo": "This can't be undone any more: it is too long ago, or it was changed again since."
   },
   "onboarding": {
     "progress": "Step {{step}} of {{total}}",
@@ -376,7 +378,9 @@
       "from": "Copy from",
       "save": "Copy these foods",
       "empty": "There is no food in this meal on that day."
-    }
+    },
+    "watched": "You are watching this: {{symptom}}",
+    "watchedNote": "You are watching this food ({{symptom}}). You can still log it."
   },
   "offline": {
     "note": "You're offline. This is what's saved on your phone.",
@@ -629,7 +633,8 @@
       "keep": "Keep it",
       "addSetTo": "Add a set to {{name}}",
       "removeSetOf": "Remove last set of {{name}}"
-    }
+    },
+    "lighter": "Lighter week until {{day}}: one third fewer sets."
   },
   "bodyTest": {
     "open": "Test the 3D body",
@@ -824,6 +829,92 @@
       "noSymptom": "None",
       "others": "Other weeks",
       "weekOf": "Week"
+    }
+  },
+  "suggestions": {
+    "title": "Suggestions",
+    "one": "Suggestion",
+    "rowHint": "Possible links and changes you can approve",
+    "waiting_one": "{{count}} waiting for you",
+    "waiting_other": "{{count}} waiting for you",
+    "on": "On",
+    "off": "Off",
+    "none": "Nothing to decide now. The app looks for possible links once a day, from your food, check-ins, workouts and weight.",
+    "noneOff": "Suggestions are off.",
+    "now": "Now",
+    "then": "New",
+    "approve": "Approve",
+    "later": "Later",
+    "decline": "No, thanks",
+    "notDiagnosis": "A possible link, not a diagnosis.",
+    "applied": "Done. You can undo this for 30 days in Suggestions.",
+    "withdrawn": {
+      "changed": "Nothing was changed: this suggestion no longer fits, because something is different now.",
+      "unsafe": "Nothing was changed: this calorie target would be outside the safe range for you now."
+    },
+    "undoUnsafe": "Your old target is outside the safe range for you now, so it stays as it is.",
+    "undoNamed": "Undo: {{title}}",
+    "beforeAfter": "Before: {{before}}. Suggested: {{after}}.",
+    "decided": "Earlier suggestions",
+    "status": {
+      "open": "Open",
+      "applied": "Approved on {{day}}",
+      "declined": "Declined on {{day}}",
+      "expired": "Not answered, ended on {{day}}",
+      "withdrawn": "No longer fitted on {{day}}",
+      "undone": "Undone on {{day}}"
+    },
+    "swap": {
+      "title": "Replace {{exercise}}"
+    },
+    "lighter": {
+      "title": "Take a lighter week",
+      "before": "All the sets of your plan",
+      "after": "One third fewer sets for 7 days"
+    },
+    "watch": {
+      "title": "Try 7 days without {{food}}",
+      "before": "No note",
+      "after": "A small note when you log it. You can still eat and log it."
+    },
+    "calories": {
+      "more": "Eat a little more",
+      "less": "Eat a little less"
+    },
+    "why": {
+      "food": "{{symptom}} on {{symptomWith}} of the {{daysWith}} days you ate {{food}} (that day or the next), and on {{symptomWithout}} of {{daysWithout}} days without it.",
+      "always": "{{symptom}} is common on days with {{food}}, but you eat it almost every day. So it can't be compared with days without it.",
+      "pain": "{{part}}: pain after {{painSessions}} of the last {{sessions}} workouts with {{exercise}}.",
+      "lighter": "{{hard}} of your last {{sessions}} workouts felt hard, and your energy this week was: {{energy}}.",
+      "flat": "Your weight trend moved {{weight}} in 3 weeks. You logged {{days}} of 21 days and ate close to your target.",
+      "flatHidden": "Your weight trend hardly changed in 3 weeks. You logged {{days}} of 21 days and ate close to your target.",
+      "fastLossHidden": "Your weight trend went down faster than 1% a week for 3 weeks. You logged {{days}} of 21 days.",
+      "fastLoss": "Your weight trend went down {{weight}} in 3 weeks. That is faster than 1% of your weight a week. You logged {{days}} of 21 days."
+    },
+    "patterns": {
+      "title": "Possible links",
+      "try": "Try 7 days without it",
+      "notRelated": "Not related"
+    },
+    "watched": {
+      "title": "Foods you are watching",
+      "until": "Try without it until {{day}}. Then you can compare: {{symptom}}.",
+      "result": "{{symptom}} on {{duringWith}} of {{duringDays}} days during the try, and on {{beforeWith}} of {{beforeDays}} days in the 4 weeks before.",
+      "eaten_one": "You ate it on {{count}} day of the try.",
+      "eaten_other": "You ate it on {{count}} days of the try.",
+      "stop": "Stop watching",
+      "stopNamed": "Stop watching {{food}}"
+    },
+    "settings": {
+      "title": "Suggestion settings",
+      "about": "Once a day EasyFit looks for possible links in what you log, with fixed rules and no AI. Nothing changes until you approve it.",
+      "all": "Suggestions",
+      "types": {
+        "swap_exercise": "Replace an exercise that hurts",
+        "lighter_week": "Take a lighter week",
+        "watch_food": "Watch a food",
+        "adjust_calories": "Change the calorie target"
+      }
     }
   }
 }

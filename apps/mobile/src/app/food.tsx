@@ -15,6 +15,7 @@ import { useMealParams } from '@/food/params';
 import { useAddEntry, useFavourites, useFood, useSetFavourite } from '@/food/queries';
 import { TitledScreen } from '@/food/TitledScreen';
 import { apiErrorKey } from '@/lib/api-errors';
+import { useWatchedFood } from '@/suggestions/queries';
 import { fontSize, themed, useColors } from '@/theme';
 
 export default function FoodDetail() {
@@ -57,6 +58,7 @@ function AddForm({ food }: { food: Food }) {
   const picked = useAmount(food.servings, useStart());
   const add = useAddEntry();
   const favourites = useFavourites();
+  const watched = useWatchedFood(food.id);
   const setFavourite = useSetFavourite();
   const isFavourite = favourites.data?.foods.some((other) => other.id === food.id) ?? false;
   const error = add.error ?? setFavourite.error;
@@ -69,6 +71,12 @@ function AddForm({ food }: { food: Food }) {
           {'\n'}
           {t('food.estimatedNote')}
         </Text>
+      ) : null}
+      {watched ? (
+        <Notice
+          kind="success"
+          message={t('food.watchedNote', { symptom: t(`progress.symptoms.${watched.symptom}`) })}
+        />
       ) : null}
       <AmountPicker servings={food.servings} per100g={food.per100g} picked={picked} />
       {error ? <Notice kind="error" message={t(apiErrorKey(error))} /> : null}

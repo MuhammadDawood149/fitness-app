@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Text } from '@/components/Text';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { shownWeight, storedWeight } from '@easyfit/shared';
 import type { SetNumbers, UnitSystem } from '@easyfit/shared';
 import { numberText, parseDecimal, parseWhole } from '@/lib/numbers';
@@ -83,11 +84,7 @@ export function SetLine({ number, type, row, units, onChange, onToggle }: Props)
 }
 
 /** What is typed, as column titles. Timed exercises have no weight. */
-export function columnTitles(
-  t: ReturnType<typeof useTranslation>['t'],
-  type: WorkoutItem['type'],
-  units: UnitSystem,
-) {
+export function columnTitles(t: TFunction, type: WorkoutItem['type'], units: UnitSystem) {
   const unit = t(units === 'metric' ? 'gym.workout.kg' : 'gym.workout.lb');
   let weight: string | null = null;
   if (type === 'weight_reps') weight = t('gym.workout.weight', { unit });

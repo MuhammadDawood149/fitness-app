@@ -32,6 +32,7 @@ import {
   WeightCard,
 } from '@/progress/HomeCards';
 import { useDayProgress } from '@/progress/queries';
+import { HomeSuggestion } from '@/suggestions/HomeSuggestion';
 import { fontSize, spacing, themed, useColors } from '@/theme';
 
 /** How long "Undo" is offered (FR-1.28). */
@@ -155,6 +156,7 @@ export default function Home() {
         <>
           {progress && !progress.checkedIn ? <CheckInCard today={today} /> : null}
           <LastWeekRow today={today} />
+          <HomeSuggestion />
           <TodayCard today={today} />
           <WeightCard today={today} />
         </>

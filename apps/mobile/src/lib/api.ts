@@ -37,8 +37,11 @@ import {
   weeklySummaryResponseSchema,
   weeksResponseSchema,
   weightsResponseSchema,
+  suggestionsResponseSchema,
 } from '@easyfit/shared';
 import type {
+  SuggestionSettings,
+  Symptom,
   ApiErrorCode,
   CopyMealRequest,
   CustomExerciseRequest,
@@ -147,6 +150,9 @@ async function send<T>(
 
 /** Leaves out `today`: the client adds the phone's date to every request that needs it. */
 type WithoutToday<T> = T extends unknown ? Omit<T, 'today'> : never;
+
+const suggestion = (method: Method, path: string, body: object = {}) =>
+  request(method, path, suggestionsResponseSchema, { ...body, today: localToday() });
 
 export const api = {
   me: () => request('GET', `/me?today=${localToday()}`, meResponseSchema),
@@ -291,4 +297,18 @@ export const api = {
       `/summaries/weekly?today=${localToday()}&week=${week}`,
       weeklySummaryResponseSchema,
     ),
+
+  // ---- Suggestions (Phase 5 SRS section 5): each answers with everything the screens show ----
+
+  /** The daily run, and what there is now. */
+  runSuggestions: () => suggestion('POST', '/suggestions/run'),
+  answerProposal: (id: string, answer: 'approve' | 'decline' | 'later') =>
+    suggestion('POST', `/proposals/${id}/${answer}`),
+  undoProposal: (id: string) => suggestion('POST', `/proposals/${id}/undo`),
+  dismissPattern: (id: string) => suggestion('POST', `/patterns/${id}/dismiss`),
+  watchFood: (foodId: string, symptom: Symptom) =>
+    suggestion('PUT', `/watched-foods/${foodId}`, { symptom }),
+  unwatchFood: (foodId: string) => suggestion('DELETE', `/watched-foods/${foodId}`),
+  saveSuggestionSettings: (settings: SuggestionSettings) =>
+    suggestion('PUT', '/suggestions/settings', settings),
 };

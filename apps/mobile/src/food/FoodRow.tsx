@@ -7,6 +7,7 @@ import { nutrientsFor } from '@easyfit/shared';
 import type { Food } from '@easyfit/shared';
 import { IconButton } from '@/components/IconButton';
 import { formatNumber } from '@/lib/format';
+import { useWatchedFood } from '@/suggestions/queries';
 import { fontSize, spacing, touchSize, themed } from '@/theme';
 import { amountText } from './amount';
 import type { StartAmount } from './amount';
@@ -28,6 +29,7 @@ export function FoodRow({ food, start, onOpen, onAdd, adding }: Props) {
     quantity: start.quantity,
     grams: start.grams,
   });
+  const watched = useWatchedFood(food.id);
   const line = t('food.line', {
     amount,
     kcal: formatNumber(nutrientsFor(food.per100g, start.grams).kcal),
@@ -43,6 +45,11 @@ export function FoodRow({ food, start, onOpen, onAdd, adding }: Props) {
       >
         <Text style={styles.name}>{food.name}</Text>
         <Text style={styles.line}>{line}</Text>
+        {watched ? (
+          <Text style={styles.tag}>
+            {t('food.watched', { symptom: t(`progress.symptoms.${watched.symptom}`) })}
+          </Text>
+        ) : null}
         {food.isEstimate ? <Text style={styles.tag}>{t('food.estimated')}</Text> : null}
       </Pressable>
       <IconButton
