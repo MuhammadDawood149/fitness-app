@@ -34,3 +34,10 @@ a screen must do still comes from the SRS files.
 - DS-14: `app.json` tells Android's code shrinker to keep all of `expo-gl`, the 3D view. Version
   58.0.4 has no such rule itself, and without it installed builds close at once: the view's
   constructor is removed and `flush`, which its C++ part looks up by name, is renamed.
+- DS-15: The main button is swiped: its orange circle goes from the left end to the right end. A tap
+  still works, for screen readers and for people who can't swipe. Letting go early takes it back.
+- DS-16: A rating of 1 to 5 is one round bar: tap a step, or slide over it (NFR-3.9: the answer is
+  always also a word).
+- DS-17: While the liquid covers the screen, the 3D body stands still, so the phone has only one
+  thing to draw. The liquid never jumps ahead after a hiccup; it goes on from where it was.
+- DS-18: When the keyboard opens, every screen gets shorter and scrolls to the box that is typed in.
