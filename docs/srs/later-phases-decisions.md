@@ -78,6 +78,9 @@ These can't be decided or done by code alone. None of them blocks Phases 1 to 3.
 - P5-D-11 (section 3.4): A lighter week needs at least 3 check-ins in the 7 days.
 - P5-D-12 (FR-5.17): Suggestions are on at first. The engine is EasyFit's own code and sends nothing to anyone.
 - P5-D-13 (NFR-5.2): Undo is refused when the old calorie target is no longer within the safety limits.
+- P5-D-14 (section 7): Suggestions, possible links, watched foods and the change history are one screen, opened from the Body tab. For most users each is a short list or empty, so four screens would mostly be empty ones.
+- P5-D-15 (FR-3.4, NFR-5.4): People who hide their weight see the reason for a calorie change without kilograms.
+- P5-D-16 (section 7): Suggestions are not kept on the phone. Without internet there are none, because approving needs the backend's checks anyway.
 
 ## Phase 6: Launch
 

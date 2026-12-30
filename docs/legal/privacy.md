@@ -42,6 +42,12 @@ keeps about you, why, and how you can delete it.
 - Your weight over time and your body measurements.
 - Your daily check-ins: energy, sleep, mood, digestion, pain and any note you write.
 
+**What the app works out from it**
+
+- Possible links, such as a food and bloating, and suggestions for your plan or target. The app does
+  this with its own fixed rules, not with AI. Nothing changes until you approve it, and you can turn
+  suggestions off.
+
 You choose what you log. The check-in and the measurements are optional.
 
 ## Why we keep it

@@ -1,6 +1,12 @@
 // A stand-in for the backend client (src/lib/api.ts), used in every test instead of real
 // network calls. Tests set what each call answers; by default the user has finished onboarding.
-import { DEFAULT_WATER_GOAL, meals, nutrientsFor, sumNutrients } from '@easyfit/shared';
+import {
+  DEFAULT_WATER_GOAL,
+  meals,
+  nutrientsFor,
+  proposalTypes,
+  sumNutrients,
+} from '@easyfit/shared';
 import type {
   DayResponse,
   Entry,
@@ -8,6 +14,7 @@ import type {
   Gym,
   MeResponse,
   Profile,
+  SuggestionsResponse,
   Target,
   TargetsPreviewResponse,
 } from '@easyfit/shared';
@@ -66,6 +73,21 @@ export const api = {
   streaks: jest.fn(),
   weeks: jest.fn(),
   weekSummary: jest.fn(),
+  runSuggestions: jest.fn(),
+  answerProposal: jest.fn(),
+  undoProposal: jest.fn(),
+  dismissPattern: jest.fn(),
+  watchFood: jest.fn(),
+  unwatchFood: jest.fn(),
+  saveSuggestionSettings: jest.fn(),
+};
+
+export const noSuggestions: SuggestionsResponse = {
+  settings: { enabled: true, types: [...proposalTypes] },
+  open: [],
+  decided: [],
+  patterns: [],
+  watched: [],
 };
 
 export const fullProfile: Profile = {
@@ -241,4 +263,5 @@ export function resetMockApi() {
   const none = { current: 0, longest: 0 };
   api.streaks.mockResolvedValue({ food: none, checkIn: none });
   api.weeks.mockResolvedValue({ weeks: [] });
+  api.runSuggestions.mockResolvedValue(noSuggestions);
 }

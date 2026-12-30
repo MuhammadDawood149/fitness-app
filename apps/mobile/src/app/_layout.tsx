@@ -70,6 +70,8 @@ const FINISHED_SCREENS = [
   'measurements',
   'measure',
   'weekly-summary',
+  'suggestions',
+  'suggestion-settings',
   'profile',
   'profile/about',
   'profile/body',
@@ -193,6 +195,8 @@ function RootNavigator() {
         <Stack.Screen name="measurements" />
         <Stack.Screen name="measure" />
         <Stack.Screen name="weekly-summary" />
+        <Stack.Screen name="suggestions" />
+        <Stack.Screen name="suggestion-settings" />
         <Stack.Screen name="profile" />
       </Stack.Protected>
     </Stack>

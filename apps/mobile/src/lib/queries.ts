@@ -17,6 +17,7 @@ export function createQueryClient() {
   // The food diary and the plan stay in memory while the app is open: without internet it can't be loaded
   // again (NFR-1.4). Search results are still forgotten after a while.
   for (const queryKey of [
+    ['suggestions'],
     ...[['day'], RECENT, FAVOURITES, MINE, SYSTEM, WAITING],
     ...[EXERCISES, PLAN, PROGRESS, WEEK],
     ...[WEIGHTS, CHECK_INS, MEASUREMENTS, STREAKS],

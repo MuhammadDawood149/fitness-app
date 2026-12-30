@@ -21,7 +21,7 @@ import { useWorkouts } from './workouts';
 const MINUTE = 60 * 1000;
 const DAY = 24 * 60 * MINUTE;
 
-const loadPlan = async (): Promise<SavedPlan> => ({
+export const loadPlan = async (): Promise<SavedPlan> => ({
   plan: (await api.activePlan()).plan,
   checkedAt: Date.now(),
 });

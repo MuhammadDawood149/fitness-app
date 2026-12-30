@@ -28,6 +28,7 @@ import { ChangeProblems } from '@/progress/HomeCards';
 import { bodyWeightText, changeText, inUnits } from '@/progress/labels';
 import { useStreaks, useTrend, useWeeks } from '@/progress/queries';
 import { WeightChart } from '@/progress/WeightChart';
+import { useSuggestions } from '@/suggestions/queries';
 import { fontSize, themed } from '@/theme';
 
 const STANDING: BodyWish = { x: 302, feetY: 466, size: 232, turn: -0.42 };
@@ -55,6 +56,7 @@ export default function Progress() {
   const units: UnitSystem = profile?.unitSystem ?? 'metric';
   const { query, weights, trend, nowKg, changeKg } = useTrend(today);
   const streaks = useStreaks();
+  const waiting = useSuggestions().data?.open.length ?? 0;
   const lastWeek = useWeeks().data?.weeks[0];
   const [days, setDays] = useState<number>(28);
 
@@ -148,6 +150,13 @@ export default function Progress() {
           label={t('progress.week.title')}
           value={t(lastWeek ? 'progress.week.rowHint' : 'progress.week.none')}
           onPress={() => router.push('/weekly-summary')}
+        />
+        <SummaryRow
+          label={t('suggestions.title')}
+          value={
+            waiting > 0 ? t('suggestions.waiting', { count: waiting }) : t('suggestions.rowHint')
+          }
+          onPress={() => router.push('/suggestions')}
         />
       </View>
 
