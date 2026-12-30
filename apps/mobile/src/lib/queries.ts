@@ -5,6 +5,7 @@ import type { MeResponse } from '@easyfit/shared';
 import { useAuth } from '@/auth/AuthProvider';
 import { FAVOURITES, MINE, RECENT, SYSTEM, WAITING } from '@/food/keys';
 import { EXERCISES, PLAN, PROGRESS, WEEK } from '@/gym/keys';
+import { CHECK_INS, MEASUREMENTS, STREAKS, WEIGHTS } from '@/progress/keys';
 import { api } from './api';
 import { forgetSavedMe, readSavedMe, saveMe } from './saved-me';
 
@@ -18,6 +19,7 @@ export function createQueryClient() {
   for (const queryKey of [
     ...[['day'], RECENT, FAVOURITES, MINE, SYSTEM, WAITING],
     ...[EXERCISES, PLAN, PROGRESS, WEEK],
+    ...[WEIGHTS, CHECK_INS, MEASUREMENTS, STREAKS],
   ])
     client.setQueryDefaults(queryKey, { gcTime: Infinity });
   return client;

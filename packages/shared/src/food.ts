@@ -1,6 +1,6 @@
 // Food logging: what the Phase 1 routes accept and send back (Phase 1 SRS section 5).
 import { z } from 'zod';
-import { waterSchema } from './progress.ts';
+import { DEFAULT_WATER_GOAL, waterSchema } from './progress.ts';
 import { isoDateSchema } from './dates.ts';
 import { MAX_ENTRY_GRAMS } from './nutrition.ts';
 import { todaySchema } from './requests.ts';
@@ -217,9 +217,9 @@ export const dayResponseSchema = z.object({
     z.object({ meal: mealSchema, totals: nutrientsSchema, entries: z.array(entrySchema) }),
   ),
   /** Whether that day's check-in is done (FR-3.13). */
-  checkedIn: z.boolean(),
+  checkedIn: z.boolean().default(false), // the default is for copies saved by an older app
   /** Before the first glass of a day: 0, with the goal the user chose last (P3-D-6). */
-  water: waterSchema,
+  water: waterSchema.default({ glasses: 0, goalGlasses: DEFAULT_WATER_GOAL }),
 });
 export type DayResponse = z.infer<typeof dayResponseSchema>;
 

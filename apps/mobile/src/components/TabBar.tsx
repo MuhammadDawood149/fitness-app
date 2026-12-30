@@ -1,4 +1,4 @@
-// The main screens, always at the bottom: Food, Gym and You. The bar is one dark shape with a
+// The main screens, always at the bottom: Food, Gym, Body and You. The bar is one dark shape with a
 // liquid neck before the last button.
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
@@ -7,20 +7,22 @@ import Svg, { Path } from 'react-native-svg';
 import { Text } from '@/components/Text';
 import { fontSize, radius, spacing, themed, touchSize, useColors } from '@/theme';
 
-type Tab = 'home' | 'gym' | 'profile';
+type Tab = 'home' | 'gym' | 'progress' | 'profile';
 
 const ICONS: Record<Tab, string> = {
   home: 'M3 11h18c0 5-3.500 8-9 8s-9-3-9-8zM9 4c-1.500 1.500 1.500 2.500 0 4M14 4c-1.500 1.500 1.500 2.500 0 4',
   gym: 'M4 9v6M7 6v12M17 6v12M20 9v6M7 12h10',
+  progress: 'M4 20h16M5 15l4-4 4 3 6-8',
   profile: 'M12 4a4 4 0 100 8 4 4 0 000-8zM4.500 21c.5-4.500 3.500-6 7.500-6s7 1.500 7.500 6',
 };
 // Home stays open below the others, so the phone's Back button goes to Home.
 const OPEN: Record<Tab, () => void> = {
   home: () => router.dismissTo('/home'),
   gym: () => router.navigate('/gym'),
+  progress: () => router.navigate('/progress'),
   profile: () => router.navigate('/profile'),
 };
-const MAIN = ['home', 'gym'] as const;
+const MAIN = ['home', 'gym', 'progress'] as const;
 const LAST = ['profile'] as const;
 const HEIGHT = 64;
 /** From the start of the neck to the right end of the bar. */

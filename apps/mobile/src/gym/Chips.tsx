@@ -73,9 +73,9 @@ const useStyles = themed((colors) =>
       backgroundColor: colors.surface,
       borderRadius: radius.pill,
     },
-    selected: { borderColor: colors.primary, backgroundColor: colors.surface },
+    selected: { backgroundColor: colors.primary },
     pressed: { opacity: 0.7 },
     label: { fontSize: fontSize.small, fontWeight: '600', color: colors.text },
-    labelSelected: { color: colors.text },
+    labelSelected: { color: colors.onPrimary },
   }),
 );
