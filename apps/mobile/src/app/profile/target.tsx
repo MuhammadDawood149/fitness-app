@@ -1,7 +1,8 @@
 // The daily calorie target: set your own within the safety limits (FR-0.16), or go back to the
 // calculated one.
 import { useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { Text } from '@/components/Text';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/Button';
@@ -13,9 +14,10 @@ import { parseWhole } from '@/lib/numbers';
 import { useMe, useUpdateMe } from '@/lib/queries';
 import { EditScreen } from '@/profile/EditScreen';
 import { backToProfile } from '@/profile/use-change';
-import { colors, fontSize } from '@/theme';
+import { fontSize, themed } from '@/theme';
 
 export default function EditTarget() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const target = useMe().data?.target;
   const updateMe = useUpdateMe();
@@ -98,7 +100,9 @@ export default function EditTarget() {
   );
 }
 
-const styles = StyleSheet.create({
-  current: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
-  note: { fontSize: fontSize.small, color: colors.textMuted },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    current: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
+    note: { fontSize: fontSize.small, color: colors.textMuted },
+  }),
+);

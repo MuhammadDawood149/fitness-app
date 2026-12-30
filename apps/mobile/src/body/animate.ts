@@ -4,8 +4,11 @@ import { between, platesFor, poseOf, settle, weightLook, type Pose } from './pos
 import type { BodyRenderer } from './renderer';
 import { DESIGN_SCREEN, type BodyWish, type Person } from './stage';
 import { clamp } from './vectors';
+import { getLook } from '@/theme';
 
 const MODEL_HEIGHT_CM = 175;
+/** The places in the design were made for a person of 165 cm. */
+const SAME_HEIGHT = 165 / MODEL_HEIGHT_CM;
 /** Just under the feet, so no liquid shows. */
 const EMPTY = -0.06;
 const BAR_AWAY = 9;
@@ -15,14 +18,15 @@ export type Screen = { width: number; height: number };
 function goalFor(wish: BodyWish, person: Person, screen: Screen) {
   const wide = screen.width / DESIGN_SCREEN.width;
   const tall = screen.height / DESIGN_SCREEN.height;
+  const height = person.heightCm / MODEL_HEIGHT_CM;
   return {
     x: wish.x * wide,
     feetY: wish.feetY * tall,
-    scale: wish.size * Math.min(wide, tall),
+    scale: (wish.size * Math.min(wide, tall)) / (wish.realHeight ? 1 : height / SAME_HEIGHT),
     turn: wish.turn,
-    height: person.heightCm / MODEL_HEIGHT_CM,
+    height,
     weight: weightLook(person.heightCm, person.weightKg),
-    woman: person.woman ? 1 : 0,
+    woman: person.woman,
     liquid: wish.liquid === undefined ? EMPTY : clamp(wish.liquid, 0, 1.02),
     cutBelow: wish.cutBelow ?? 0,
     slices: wish.slices ? 0.085 : 0,
@@ -80,7 +84,7 @@ export function createAnimation(renderer: BodyRenderer, screen: Screen) {
         woman: now.woman,
         liquid: now.liquid,
         splash,
-        night: 0,
+        night: getLook() === 'dark' ? 1 : 0,
         cutBelow: now.cutBelow,
         slices: Math.max(now.slices, 0),
         spot: { at: [0, 0, 0], size: 0 },

@@ -16,9 +16,10 @@ import { useMealParams } from '@/food/params';
 import { useDay, useDeleteEntry, useFood, useUpdateEntry } from '@/food/queries';
 import { goBack, TitledScreen } from '@/food/TitledScreen';
 import { apiErrorKey } from '@/lib/api-errors';
-import { colors } from '@/theme';
+import { useColors } from '@/theme';
 
 export default function EditEntry() {
+  const colors = useColors();
   const { t } = useTranslation();
   const { date } = useMealParams();
   const { entryId } = useLocalSearchParams<{ entryId: string }>();

@@ -1,7 +1,8 @@
 // A titled set of ChoiceCards where exactly one can be picked.
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { ChoiceCard } from './ChoiceCard';
-import { colors, fontSize, spacing } from '@/theme';
+import { fontSize, spacing, themed } from '@/theme';
 
 export type Choice<T extends string | number> = { value: T; label: string; description?: string };
 
@@ -23,6 +24,7 @@ export function ChoiceGroup<T extends string | number>({
   onChange,
   row = false,
 }: Props<T>) {
+  const styles = useStyles();
   return (
     <View style={styles.group} accessibilityRole="radiogroup" accessibilityLabel={title}>
       <Text style={styles.title}>{title}</Text>
@@ -43,10 +45,12 @@ export function ChoiceGroup<T extends string | number>({
   );
 }
 
-const styles = StyleSheet.create({
-  group: { gap: spacing.sm },
-  title: { fontSize: fontSize.small, fontWeight: '600', color: colors.text },
-  hint: { fontSize: fontSize.small, color: colors.textMuted, marginTop: -spacing.xs },
-  options: { gap: spacing.sm },
-  row: { flexDirection: 'row' },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    group: { gap: spacing.sm },
+    title: { fontSize: fontSize.small, fontWeight: '600', color: colors.text },
+    hint: { fontSize: fontSize.small, color: colors.textMuted, marginTop: -spacing.xs },
+    options: { gap: spacing.sm },
+    row: { flexDirection: 'row' },
+  }),
+);

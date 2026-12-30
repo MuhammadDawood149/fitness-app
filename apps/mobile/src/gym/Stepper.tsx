@@ -1,8 +1,9 @@
 // A number that is changed with minus and plus, such as "Sets  3".
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { useTranslation } from 'react-i18next';
 import { IconButton } from '@/components/IconButton';
-import { colors, fontSize, spacing } from '@/theme';
+import { fontSize, spacing, themed } from '@/theme';
 
 type Props = {
   label: string;
@@ -16,6 +17,7 @@ type Props = {
 };
 
 export function Stepper({ label, value, text, min, max, step = 1, onChange }: Props) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const shown = text ?? String(value);
   return (
@@ -44,14 +46,16 @@ export function Stepper({ label, value, text, min, max, step = 1, onChange }: Pr
   );
 }
 
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  label: { flex: 1, fontSize: fontSize.body, color: colors.text },
-  value: {
-    minWidth: 52,
-    textAlign: 'center',
-    fontSize: fontSize.body,
-    fontWeight: '700',
-    color: colors.text,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+    label: { flex: 1, fontSize: fontSize.body, color: colors.text },
+    value: {
+      minWidth: 52,
+      textAlign: 'center',
+      fontSize: fontSize.body,
+      fontWeight: '700',
+      color: colors.text,
+    },
+  }),
+);

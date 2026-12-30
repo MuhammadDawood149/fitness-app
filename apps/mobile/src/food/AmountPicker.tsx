@@ -1,6 +1,7 @@
 // Choosing how much: a serving and how many, or grams (FR-1.12), with the calories and macros of
 // that amount right below it (FR-1.13).
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { useTranslation } from 'react-i18next';
 import { nutrientsFor } from '@easyfit/shared';
 import type { Per100g, Serving } from '@easyfit/shared';
@@ -8,7 +9,7 @@ import { ChoiceGroup } from '@/components/ChoiceGroup';
 import { IconButton } from '@/components/IconButton';
 import { TextField } from '@/components/TextField';
 import { formatMacro, formatNumber } from '@/lib/format';
-import { colors, fontSize, radius, spacing } from '@/theme';
+import { font, fontSize, radius, spacing, themed } from '@/theme';
 import { GRAMS } from './amount';
 import type { useAmount } from './amount';
 
@@ -21,6 +22,7 @@ const MACROS = [
 ] as const;
 
 export function AmountPicker({ servings, per100g, picked }: Props) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const error = picked.error ? t(picked.error) : undefined;
   const nutrients = picked.grams === null ? null : nutrientsFor(per100g, picked.grams);
@@ -91,21 +93,28 @@ export function AmountPicker({ servings, per100g, picked }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  quantity: { flexDirection: 'row', gap: spacing.sm },
-  field: { flex: 1 },
-  // Lines up with the text box, below its label.
-  steps: { flexDirection: 'row', gap: spacing.sm, marginTop: 22 },
-  preview: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    padding: spacing.md,
-    gap: spacing.sm,
-    alignItems: 'center',
-  },
-  kcal: { fontSize: fontSize.title, fontWeight: '800', color: colors.text },
-  macros: { flexDirection: 'row', alignSelf: 'stretch' },
-  macro: { flex: 1, alignItems: 'center' },
-  value: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
-  caption: { fontSize: fontSize.small, color: colors.textMuted },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    quantity: { flexDirection: 'row', gap: spacing.sm },
+    field: { flex: 1 },
+    // Lines up with the text box, below its label.
+    steps: { flexDirection: 'row', gap: spacing.sm, marginTop: 22 },
+    preview: {
+      backgroundColor: colors.surface,
+      borderRadius: radius.md,
+      padding: spacing.md,
+      gap: spacing.sm,
+      alignItems: 'center',
+    },
+    kcal: {
+      fontFamily: font.headline,
+      fontSize: fontSize.title,
+      fontWeight: '700',
+      color: colors.text,
+    },
+    macros: { flexDirection: 'row', alignSelf: 'stretch' },
+    macro: { flex: 1, alignItems: 'center' },
+    value: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
+    caption: { fontSize: fontSize.small, color: colors.textMuted },
+  }),
+);

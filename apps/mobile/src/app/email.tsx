@@ -1,12 +1,14 @@
 // Sign up / sign in with email and password (FR-0.1, FR-0.3 link, FR-0.6 via Welcome).
 // One screen with two modes: /email (create account) and /email?mode=signin.
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/Button';
 import { Notice } from '@/components/Notice';
-import { Screen } from '@/components/Screen';
+import { IconButton } from '@/components/IconButton';
+import { BUST, Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
 import { useAuth } from '@/auth/AuthProvider';
 import { authErrorCode, authErrorKey } from '@/lib/auth-errors';
@@ -14,11 +16,12 @@ import { authRedirectUrl } from '@/lib/auth-links';
 import { supabase } from '@/lib/supabase';
 import { isValidEmail, isValidPassword, MIN_PASSWORD_LENGTH } from '@/lib/validation';
 import type { TranslationKey } from '@/i18n';
-import { colors, fontSize, spacing } from '@/theme';
+import { fontSize, spacing, themed } from '@/theme';
 
 type Mode = 'signup' | 'signin';
 
 export default function EmailScreen() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ mode?: string; email?: string }>();
   const { setPendingSignUp } = useAuth();
@@ -104,14 +107,13 @@ export default function EmailScreen() {
   const signingUp = mode === 'signup';
 
   return (
-    <Screen>
-      <View style={styles.top}>
-        <Button label={t('common.back')} variant="link" onPress={() => router.back()} />
-      </View>
-      <Text style={styles.title} accessibilityRole="header">
-        {t(signingUp ? 'auth.signUpTitle' : 'auth.signInTitle')}
-      </Text>
-
+    <Screen
+      hero={{
+        top: <IconButton icon="left" label={t('common.back')} onPress={() => router.back()} />,
+        title: t(signingUp ? 'auth.signUpTitle' : 'auth.signInTitle'),
+        body: BUST,
+      }}
+    >
       <TextField
         testID="email-input"
         label={t('auth.email')}
@@ -164,8 +166,8 @@ export default function EmailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  top: { flexDirection: 'row' },
-  title: { fontSize: fontSize.title, fontWeight: '700', color: colors.text },
-  hint: { fontSize: fontSize.small, color: colors.textMuted, marginTop: spacing.xs },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    hint: { fontSize: fontSize.small, color: colors.textMuted, marginTop: spacing.xs },
+  }),
+);

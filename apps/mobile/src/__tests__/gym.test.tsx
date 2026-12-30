@@ -207,7 +207,8 @@ describe('the plan', () => {
     await press("Today's workout, Full body A");
     await at('/gym');
     await seen('Keep in mind: sore knee');
-    await seen('Today: Full body A');
+    // The headline is today's workout.
+    expect(screen.getAllByRole('header')[0]).toHaveTextContent('Full body A');
   });
 
   it('T2-5: shows a rest day', async () => {
@@ -249,7 +250,7 @@ describe('editing the plan (FR-2.8)', () => {
     api.me.mockResolvedValue({ ...completedMe(), gym });
     api.activePlan.mockResolvedValue({ plan });
     await openGym();
-    await seen('Full body B');
+    await seen('Edit plan');
     await press('Edit plan');
     await at('/edit-plan');
   }
@@ -357,7 +358,7 @@ describe('editing the plan (FR-2.8)', () => {
     await press('Leave without saving');
     await at('/gym');
     expect(api.savePlan).not.toHaveBeenCalled();
-    expect(screen.getByText('Full body B')).toBeOnTheScreen();
+    expect(screen.getAllByText('Full body B')[0]).toBeOnTheScreen();
   });
 
   it('leaves without a question if nothing changed, and keeps changes when saving fails', async () => {

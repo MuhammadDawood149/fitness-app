@@ -1,6 +1,6 @@
 // A round button with a small drawn icon. The label is only heard, by screen readers (NFR-1.10).
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import { colors, radius, touchSize } from '@/theme';
+import { radius, touchSize, themed, useColors } from '@/theme';
 
 type Props = {
   icon: 'left' | 'right' | 'up' | 'down' | 'plus' | 'minus';
@@ -11,6 +11,8 @@ type Props = {
 };
 
 export function IconButton({ icon, label, onPress, disabled = false, loading = false }: Props) {
+  const styles = useStyles();
+  const colors = useColors();
   const inactive = disabled || loading;
   return (
     <Pressable
@@ -39,44 +41,46 @@ export function IconButton({ icon, label, onPress, disabled = false, loading = f
   );
 }
 
-const styles = StyleSheet.create({
-  button: {
-    width: touchSize,
-    height: touchSize,
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.surface,
-  },
-  pressed: { opacity: 0.6 },
-  disabled: { opacity: 0.3 },
-  // Arrows are two borders of a turned box, so no text character is needed.
-  chevron: { width: 11, height: 11, borderColor: colors.text },
-  left: {
-    borderLeftWidth: 2.5,
-    borderBottomWidth: 2.5,
-    marginLeft: 4,
-    transform: [{ rotate: '45deg' }],
-  },
-  right: {
-    borderRightWidth: 2.5,
-    borderTopWidth: 2.5,
-    marginRight: 4,
-    transform: [{ rotate: '45deg' }],
-  },
-  up: {
-    borderLeftWidth: 2.5,
-    borderTopWidth: 2.5,
-    marginTop: 4,
-    transform: [{ rotate: '45deg' }],
-  },
-  down: {
-    borderRightWidth: 2.5,
-    borderBottomWidth: 2.5,
-    marginBottom: 4,
-    transform: [{ rotate: '45deg' }],
-  },
-  cross: { width: 16, height: 16, justifyContent: 'center' },
-  bar: { position: 'absolute', width: 16, height: 2.5, backgroundColor: colors.primary },
-  upright: { transform: [{ rotate: '90deg' }] },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    button: {
+      width: touchSize,
+      height: touchSize,
+      borderRadius: radius.pill,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.tile,
+    },
+    pressed: { opacity: 0.6 },
+    disabled: { opacity: 0.3 },
+    // Arrows are two borders of a turned box, so no text character is needed.
+    chevron: { width: 11, height: 11, borderColor: colors.text },
+    left: {
+      borderLeftWidth: 2.5,
+      borderBottomWidth: 2.5,
+      marginLeft: 4,
+      transform: [{ rotate: '45deg' }],
+    },
+    right: {
+      borderRightWidth: 2.5,
+      borderTopWidth: 2.5,
+      marginRight: 4,
+      transform: [{ rotate: '45deg' }],
+    },
+    up: {
+      borderLeftWidth: 2.5,
+      borderTopWidth: 2.5,
+      marginTop: 4,
+      transform: [{ rotate: '45deg' }],
+    },
+    down: {
+      borderRightWidth: 2.5,
+      borderBottomWidth: 2.5,
+      marginBottom: 4,
+      transform: [{ rotate: '45deg' }],
+    },
+    cross: { width: 16, height: 16, justifyContent: 'center' },
+    bar: { position: 'absolute', width: 16, height: 2.5, backgroundColor: colors.primary },
+    upright: { transform: [{ rotate: '90deg' }] },
+  }),
+);

@@ -1,17 +1,20 @@
 // Home: today's workout (FR-2.11) and the food diary of one day (FR-1.23 to FR-1.30). It opens on
 // today.
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { addDays } from '@easyfit/shared';
 import { Button } from '@/components/Button';
 import { Notice } from '@/components/Notice';
-import { Screen } from '@/components/Screen';
+import { Screen, useHeroText } from '@/components/Screen';
 import { TabBar } from '@/components/TabBar';
+import { ThemeSwitch } from '@/components/ThemeSwitch';
+import type { BodyWish } from '@/body/stage';
 import { BottomBar } from '@/food/BottomBar';
 import { DateBar } from '@/food/DateBar';
-import { DaySummary } from '@/food/DaySummary';
+import { DaySummary, EatenNotes } from '@/food/DaySummary';
 import { LoadProblem } from '@/food/LoadProblem';
 import { MealCard } from '@/food/MealCard';
 import { useWaiting } from '@/food/offline';
@@ -19,14 +22,21 @@ import { useDay, useDismissRefused, useRestoreEntry } from '@/food/queries';
 import { TodayCard } from '@/gym/TodayCard';
 import { apiErrorKey } from '@/lib/api-errors';
 import { useToday } from '@/lib/dates';
-import { formatDay } from '@/lib/format';
+import { formatDay, formatNumber } from '@/lib/format';
 import { useMe } from '@/lib/queries';
-import { colors, fontSize, spacing } from '@/theme';
+import { fontSize, spacing, themed, useColors } from '@/theme';
 
 /** How long "Undo" is offered (FR-1.28). */
 const UNDO_MS = 5000;
 
+/** The body on this screen; the liquid shows how much of the target is eaten. */
+const STANDING: BodyWish = { x: 302, feetY: 466, size: 232, turn: -0.42 };
+const NOTHING_YET = '…';
+
 export default function Home() {
+  const heroText = useHeroText();
+  const styles = useStyles();
+  const colors = useColors();
   const { t } = useTranslation();
   const me = useMe().data;
   const today = useToday();
@@ -60,8 +70,31 @@ export default function Home() {
   const current = me?.target ?? day.data?.target;
   const target = date >= today ? current : (day.data?.target ?? current);
 
+  const eaten = day.data?.totals ?? null;
+  const left = eaten && target ? Math.abs(target.kcal - eaten.kcal) : null;
+  const full = eaten && target ? eaten.kcal / target.kcal : 0;
+  const body = useMemo<BodyWish>(() => ({ ...STANDING, liquid: full }), [full]);
+
   return (
     <Screen
+      hero={{
+        top: (
+          <>
+            <Text style={heroText.small}>
+              {t('home.greeting', { name: me?.profile?.displayName ?? '' })}
+            </Text>
+            <ThemeSwitch />
+          </>
+        ),
+        title: left === null ? NOTHING_YET : formatNumber(left),
+        spokenTitle:
+          left === null
+            ? t('app.loading')
+            : `${formatNumber(left)} ${t(full > 1 ? 'home.over' : 'home.left')}`,
+        notes: target ? <EatenNotes eaten={eaten} target={target} /> : null,
+        body,
+        height: 482,
+      }}
       footer={
         <>
           {removedId ? (
@@ -81,13 +114,6 @@ export default function Home() {
         </>
       }
     >
-      <View style={styles.top}>
-        <Text style={styles.greeting} accessibilityRole="header">
-          {t('home.greeting', { name: me?.profile?.displayName ?? '' })}
-        </Text>
-        <Button label={t('home.profile')} variant="link" onPress={() => router.push('/profile')} />
-      </View>
-
       <DateBar
         date={date}
         today={today}
@@ -96,7 +122,7 @@ export default function Home() {
       />
 
       {target ? (
-        <DaySummary eaten={day.data?.totals ?? null} target={target}>
+        <DaySummary eaten={eaten} target={target}>
           {date === today && me?.target ? (
             <View>
               <Text style={styles.note}>
@@ -152,10 +178,10 @@ export default function Home() {
   );
 }
 
-const styles = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  greeting: { flex: 1, fontSize: fontSize.title, fontWeight: '700', color: colors.text },
-  offline: { fontSize: fontSize.small, color: colors.text, textAlign: 'center' },
-  refused: { gap: spacing.sm },
-  note: { fontSize: fontSize.small, color: colors.textMuted, textAlign: 'center' },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    offline: { fontSize: fontSize.small, color: colors.text, textAlign: 'center' },
+    refused: { gap: spacing.sm },
+    note: { fontSize: fontSize.small, color: colors.textMuted, textAlign: 'center' },
+  }),
+);

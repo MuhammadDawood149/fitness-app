@@ -1,6 +1,7 @@
 // One food: choose the amount, see its calories and macros, and add it to the meal
 // (FR-1.11 to FR-1.13), or make it a favourite (FR-1.21).
-import { ActivityIndicator, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, StyleSheet } from 'react-native';
+import { Text } from '@/components/Text';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import type { Food } from '@easyfit/shared';
@@ -14,9 +15,10 @@ import { useMealParams } from '@/food/params';
 import { useAddEntry, useFavourites, useFood, useSetFavourite } from '@/food/queries';
 import { TitledScreen } from '@/food/TitledScreen';
 import { apiErrorKey } from '@/lib/api-errors';
-import { colors, fontSize } from '@/theme';
+import { fontSize, themed, useColors } from '@/theme';
 
 export default function FoodDetail() {
+  const colors = useColors();
   const { t } = useTranslation();
   const { foodId } = useLocalSearchParams<{ foodId: string }>();
   const food = useFood(foodId);
@@ -49,6 +51,7 @@ function useStart(): StartAmount | null {
 }
 
 function AddForm({ food }: { food: Food }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const { date, meal } = useMealParams();
   const picked = useAmount(food.servings, useStart());
@@ -99,7 +102,9 @@ function AddForm({ food }: { food: Food }) {
   );
 }
 
-const styles = StyleSheet.create({
-  note: { fontSize: fontSize.small, color: colors.textMuted },
-  tag: { fontWeight: '700', color: colors.text },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    note: { fontSize: fontSize.small, color: colors.textMuted },
+    tag: { fontWeight: '700', color: colors.text },
+  }),
+);

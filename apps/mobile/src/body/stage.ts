@@ -23,17 +23,20 @@ export type BodyWish = {
   barKg?: number;
   /** Shows only the part above this height (metres). */
   cutBelow?: number;
+  /** Shows a tall person taller than a short one; otherwise everyone is drawn the same size. */
+  realHeight?: boolean;
   /** Shows the body in slices. */
   slices?: boolean;
 };
 
-export type Person = { heightCm: number; weightKg: number; woman: boolean };
+/** woman: 1 is a woman, 0 a man, and 0.5 in between for "prefer not to say". */
+export type Person = { heightCm: number; weightKg: number; woman: number };
 
 type StageState = { wish: BodyWish | null; person: Person; failed: boolean };
 
 let state: StageState = {
   wish: null,
-  person: { heightCm: 165, weightKg: 62, woman: true },
+  person: { heightCm: 165, weightKg: 62, woman: 1 },
   failed: false,
 };
 const listeners = new Set<() => void>();
@@ -51,7 +54,8 @@ export const getStage = () => state;
 export const useStage = () => useSyncExternalStore(subscribe, getStage);
 
 /** Makes the body look like the user. */
-export const setPerson = (person: Person) => change({ person });
+export const setPerson = (part: Partial<Person>) =>
+  change({ person: { ...state.person, ...part } });
 /** The phone can't draw the body: the app then works without it. */
 export const bodyFailed = () => change({ failed: true });
 

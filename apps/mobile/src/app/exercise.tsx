@@ -1,21 +1,27 @@
 // One exercise: its muscles and how to do it (FR-2.1), and its history (FR-2.24).
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { useMemo } from 'react';
+import { Text } from '@/components/Text';
 import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { TitledScreen } from '@/food/TitledScreen';
+import { bodyFor } from '@/gym/exercise-body';
 import { ExerciseHistory } from '@/gym/ExerciseHistory';
 import { Loading } from '@/gym/Loading';
 import { useExercises } from '@/gym/queries';
-import { colors, fontSize, spacing } from '@/theme';
+import { fontSize, spacing, themed } from '@/theme';
 
 export default function ExerciseDetail() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const { exerciseId = '' } = useLocalSearchParams<{ exerciseId?: string }>();
   const query = useExercises();
   const exercise = query.byId.get(exerciseId);
 
+  const body = useMemo(() => bodyFor(exercise, null), [exercise]);
+
   return (
-    <TitledScreen title={exercise?.name ?? t('gym.unknownExercise')}>
+    <TitledScreen title={exercise?.name ?? t('gym.unknownExercise')} body={body}>
       <Loading of={[query]} />
       {query.list && !exercise ? (
         <Text style={styles.text}>{t('errors.exerciseNotFound')}</Text>
@@ -51,8 +57,10 @@ export default function ExerciseDetail() {
   );
 }
 
-const styles = StyleSheet.create({
-  heading: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
-  steps: { gap: spacing.sm },
-  text: { fontSize: fontSize.body, color: colors.text, lineHeight: 24 },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    heading: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
+    steps: { gap: spacing.sm },
+    text: { fontSize: fontSize.body, color: colors.text, lineHeight: 24 },
+  }),
+);

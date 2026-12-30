@@ -1,10 +1,11 @@
 // One meal on Home: its entries, the calories together, and "+ Add" (FR-1.25).
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { useTranslation } from 'react-i18next';
 import type { DayResponse, Entry } from '@easyfit/shared';
 import { Button } from '@/components/Button';
 import { formatNumber } from '@/lib/format';
-import { colors, fontSize, radius, spacing, touchSize } from '@/theme';
+import { fontSize, radius, spacing, touchSize, themed } from '@/theme';
 import { amountText } from './amount';
 
 type Props = {
@@ -23,6 +24,7 @@ export function MealCard({
   onCopy,
   onOpen,
 }: Props) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const name = t(`meals.${meal}`);
   return (
@@ -78,38 +80,39 @@ export function MealCard({
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    padding: spacing.md,
-  },
-  head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  titles: { flex: 1, gap: 2 },
-  name: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
-  muted: { fontSize: fontSize.small, color: colors.textMuted },
-  add: {
-    minHeight: touchSize,
-    minWidth: touchSize,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.pill,
-    backgroundColor: colors.successSurface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  addText: { fontSize: fontSize.body, fontWeight: '700', color: colors.success },
-  pressed: { opacity: 0.6 },
-  entry: {
-    minHeight: touchSize,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.sm,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.border,
-    marginTop: spacing.sm,
-  },
-  food: { fontSize: fontSize.body, color: colors.text },
-  kcal: { fontSize: fontSize.body, fontWeight: '600', color: colors.text },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    card: {
+      backgroundColor: colors.surface,
+      borderRadius: radius.md,
+      padding: spacing.md,
+    },
+    head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+    titles: { flex: 1, gap: 2 },
+    name: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
+    muted: { fontSize: fontSize.small, color: colors.textMuted },
+    add: {
+      minHeight: touchSize,
+      minWidth: touchSize,
+      paddingHorizontal: spacing.md,
+      borderRadius: radius.pill,
+      backgroundColor: colors.tile,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    addText: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
+    pressed: { opacity: 0.6 },
+    entry: {
+      minHeight: touchSize,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      paddingVertical: spacing.sm,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.border,
+      marginTop: spacing.sm,
+    },
+    food: { fontSize: fontSize.body, color: colors.text },
+    kcal: { fontSize: fontSize.body, fontWeight: '600', color: colors.text },
+  }),
+);

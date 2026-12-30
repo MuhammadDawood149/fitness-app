@@ -1,7 +1,8 @@
 // The exercise library: search by name, filter by muscle and equipment (FR-2.2). It is also where
 // an exercise is chosen for the plan; for a swap it starts with the same muscle (FR-2.8, T2-13).
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { equipmentSchema } from '@easyfit/shared';
@@ -16,9 +17,10 @@ import { Loading } from '@/gym/Loading';
 import { usePick } from '@/gym/pick';
 import { findExercises } from '@/gym/plan';
 import { useExercises, useGymAnswers } from '@/gym/queries';
-import { colors, fontSize, spacing, touchSize } from '@/theme';
+import { fontSize, spacing, touchSize, themed } from '@/theme';
 
 export default function Exercises() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const { params, pick, swapping } = usePick();
   const gym = useGymAnswers();
@@ -118,17 +120,19 @@ export default function Exercises() {
   );
 }
 
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border,
-  },
-  open: { flex: 1, minHeight: touchSize, justifyContent: 'center', paddingVertical: spacing.sm },
-  pressed: { opacity: 0.6 },
-  name: { fontSize: fontSize.body, fontWeight: '600', color: colors.text },
-  muted: { fontSize: fontSize.small, color: colors.textMuted },
-  nothing: { fontSize: fontSize.body, color: colors.textMuted },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.border,
+    },
+    open: { flex: 1, minHeight: touchSize, justifyContent: 'center', paddingVertical: spacing.sm },
+    pressed: { opacity: 0.6 },
+    name: { fontSize: fontSize.body, fontWeight: '600', color: colors.text },
+    muted: { fontSize: fontSize.small, color: colors.textMuted },
+    nothing: { fontSize: fontSize.body, color: colors.textMuted },
+  }),
+);

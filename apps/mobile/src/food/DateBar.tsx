@@ -1,13 +1,14 @@
 // The day that is shown, arrows to the days next to it, and a calendar to jump to any day
 // (FR-1.29). Days after `latest` can't be chosen (FR-1.30).
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { addDays } from '@easyfit/shared';
 import { IconButton } from '@/components/IconButton';
 import { formatDay } from '@/lib/format';
-import { colors, fontSize, radius, spacing, touchSize } from '@/theme';
+import { fontSize, radius, spacing, touchSize, themed } from '@/theme';
 import { Calendar } from './Calendar';
 
 type Props = { date: string; today: string; latest: string; onChange: (date: string) => void };
@@ -22,6 +23,7 @@ export function dayName(t: TFunction, date: string, today: string): string {
 }
 
 export function DateBar({ date, today, latest, onChange }: Props) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   return (
@@ -63,22 +65,23 @@ export function DateBar({ date, today, latest, onChange }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  date: {
-    flex: 1,
-    minHeight: touchSize,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.pill,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-  },
-  pressed: { opacity: 0.6 },
-  dateText: {
-    fontSize: fontSize.body,
-    fontWeight: '600',
-    color: colors.text,
-    textAlign: 'center',
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    bar: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+    date: {
+      flex: 1,
+      minHeight: touchSize,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: radius.pill,
+      backgroundColor: colors.surface,
+    },
+    pressed: { opacity: 0.6 },
+    dateText: {
+      fontSize: fontSize.body,
+      fontWeight: '600',
+      color: colors.text,
+      textAlign: 'center',
+    },
+  }),
+);

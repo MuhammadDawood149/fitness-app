@@ -1,6 +1,7 @@
 // Editing the plan: its name, and its days in order (FR-2.8). Nothing is saved before "Save".
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { Redirect, router, usePreventRemove } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/Button';
@@ -13,9 +14,10 @@ import { MAX_DAYS, move, removeAt } from '@/gym/plan';
 import { useSavePlan } from '@/gym/queries';
 import { apiErrorKey } from '@/lib/api-errors';
 import { weekdayName } from '@/lib/format';
-import { colors, fontSize, radius, spacing, touchSize } from '@/theme';
+import { fontSize, radius, spacing, touchSize, themed } from '@/theme';
 
 export default function EditPlan() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const draft = useDraft();
   const save = useSavePlan();
@@ -133,29 +135,30 @@ export default function EditPlan() {
   );
 }
 
-const styles = StyleSheet.create({
-  footer: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
-  leave: { gap: spacing.sm },
-  text: { fontSize: fontSize.body, color: colors.text },
-  day: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    paddingLeft: spacing.md,
-    paddingRight: spacing.xs,
-    paddingVertical: spacing.xs,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-  },
-  open: { flex: 1, minHeight: touchSize, justifyContent: 'center' },
-  pressed: { opacity: 0.6 },
-  name: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
-  muted: { fontSize: fontSize.small, color: colors.textMuted },
-  error: { fontSize: fontSize.small, color: colors.danger },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    footer: {
+      paddingHorizontal: spacing.lg,
+      paddingVertical: spacing.sm,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+    },
+    leave: { gap: spacing.sm },
+    text: { fontSize: fontSize.body, color: colors.text },
+    day: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.xs,
+      paddingLeft: spacing.md,
+      paddingRight: spacing.xs,
+      paddingVertical: spacing.xs,
+      backgroundColor: colors.surface,
+      borderRadius: radius.md,
+    },
+    open: { flex: 1, minHeight: touchSize, justifyContent: 'center' },
+    pressed: { opacity: 0.6 },
+    name: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
+    muted: { fontSize: fontSize.small, color: colors.textMuted },
+    error: { fontSize: fontSize.small, color: colors.danger },
+  }),
+);

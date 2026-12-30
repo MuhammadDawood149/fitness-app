@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { colors, spacing, touchSize } from '@/theme';
+import { spacing, touchSize, themed } from '@/theme';
 
 type Props = {
   checked: boolean;
@@ -12,6 +12,7 @@ type Props = {
 };
 
 export function Checkbox({ checked, onChange, accessibilityLabel, children, testID }: Props) {
+  const styles = useStyles();
   return (
     <View style={styles.row}>
       <Pressable
@@ -33,27 +34,29 @@ export function Checkbox({ checked, onChange, accessibilityLabel, children, test
   );
 }
 
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  touch: { width: touchSize, height: touchSize, alignItems: 'center', justifyContent: 'center' },
-  box: {
-    width: 24,
-    height: 24,
-    borderRadius: 6,
-    borderWidth: 2,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  boxChecked: { backgroundColor: colors.primary, borderColor: colors.primary },
-  tick: {
-    width: 7,
-    height: 13,
-    marginTop: -2,
-    borderRightWidth: 2.5,
-    borderBottomWidth: 2.5,
-    borderColor: colors.onPrimary,
-    transform: [{ rotate: '45deg' }],
-  },
-  text: { flex: 1 },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+    touch: { width: touchSize, height: touchSize, alignItems: 'center', justifyContent: 'center' },
+    box: {
+      width: 24,
+      height: 24,
+      borderRadius: 6,
+      borderWidth: 2,
+      borderColor: colors.border,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    boxChecked: { backgroundColor: colors.primary, borderColor: colors.primary },
+    tick: {
+      width: 7,
+      height: 13,
+      marginTop: -2,
+      borderRightWidth: 2.5,
+      borderBottomWidth: 2.5,
+      borderColor: colors.onPrimary,
+      transform: [{ rotate: '45deg' }],
+    },
+    text: { flex: 1 },
+  }),
+);

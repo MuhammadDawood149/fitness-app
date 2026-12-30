@@ -1,16 +1,18 @@
 // Profile: every answer, tap a row to edit it (FR-0.22), plus sign out (FR-0.5) and delete
 // account (FR-0.24).
-import { StyleSheet, Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/Text';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { BODY_TEST } from '@/body/speed';
 import { Button } from '@/components/Button';
-import { Screen } from '@/components/Screen';
+import { BUST, Screen, useHeroText } from '@/components/Screen';
+import { TabBar } from '@/components/TabBar';
+import { ThemeSwitch } from '@/components/ThemeSwitch';
 import { useMe } from '@/lib/queries';
 import { supabase } from '@/lib/supabase';
 import { SummaryRow } from '@/profile/SummaryRow';
 import { summaryLines } from '@/profile/summary';
-import { colors, fontSize } from '@/theme';
 
 const ROWS = [
   { key: 'about', label: 'profile.about', path: '/profile/about' },
@@ -22,18 +24,25 @@ const ROWS = [
 ] as const;
 
 export default function Profile() {
+  const heroText = useHeroText();
   const { t } = useTranslation();
   const me = useMe().data;
   const lines = me ? summaryLines(t, me) : null;
 
   return (
-    <Screen>
-      <View style={styles.top}>
-        <Button label={t('common.back')} variant="link" onPress={() => router.back()} />
-      </View>
-      <Text style={styles.title} accessibilityRole="header">
-        {t('profile.title')}
-      </Text>
+    <Screen
+      footer={<TabBar current="profile" />}
+      hero={{
+        top: (
+          <>
+            <Text style={heroText.small}>{t('profile.title')}</Text>
+            <ThemeSwitch />
+          </>
+        ),
+        title: me?.profile?.displayName ?? t('profile.title'),
+        body: BUST,
+      }}
+    >
       <View>
         {ROWS.map((row) => (
           <SummaryRow
@@ -64,8 +73,3 @@ export default function Profile() {
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  top: { flexDirection: 'row' },
-  title: { fontSize: fontSize.title, fontWeight: '700', color: colors.text },
-});

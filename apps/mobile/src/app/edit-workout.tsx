@@ -1,7 +1,8 @@
 // Changing an earlier workout: its date, sets, rating and note (FR-2.20). Nothing is saved before
 // "Save changes".
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import type { UnitSystem, Workout } from '@easyfit/shared';
@@ -20,7 +21,7 @@ import { FeelAndNote } from '@/gym/WorkoutFacts';
 import { apiErrorKey } from '@/lib/api-errors';
 import { useToday } from '@/lib/dates';
 import { useMe } from '@/lib/queries';
-import { colors, fontSize, spacing } from '@/theme';
+import { fontSize, spacing, themed } from '@/theme';
 
 const MAX_SETS = 30; // P2-D-16
 
@@ -38,6 +39,7 @@ export default function EditWorkout() {
 }
 
 function Editor({ workout }: { workout: Workout }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const { byId } = useExercises();
   const units: UnitSystem = useMe().data?.profile?.unitSystem ?? 'metric';
@@ -128,18 +130,20 @@ function Editor({ workout }: { workout: Workout }) {
   );
 }
 
-const styles = StyleSheet.create({
-  footer: {
-    gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
-  exercise: { gap: spacing.sm },
-  name: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
-  error: { fontSize: fontSize.small, color: colors.danger },
-  titles: { flexDirection: 'row', gap: spacing.sm, paddingLeft: 32 },
-  column: { flex: 1, textAlign: 'center', fontSize: fontSize.small, color: colors.textMuted },
-  links: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    footer: {
+      gap: spacing.sm,
+      paddingHorizontal: spacing.lg,
+      paddingVertical: spacing.sm,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+    },
+    exercise: { gap: spacing.sm },
+    name: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
+    error: { fontSize: fontSize.small, color: colors.danger },
+    titles: { flexDirection: 'row', gap: spacing.sm, paddingLeft: 32 },
+    column: { flex: 1, textAlign: 'center', fontSize: fontSize.small, color: colors.textMuted },
+    links: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  }),
+);

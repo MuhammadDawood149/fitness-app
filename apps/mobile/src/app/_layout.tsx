@@ -6,12 +6,21 @@
 // 2. Stack.Protected blocks screens that don't fit, e.g. a link that opens /home while signed out.
 import '@/i18n';
 import { useEffect, useState } from 'react';
-import { Stack, router, useRootNavigationState, useSegments } from 'expo-router';
+import {
+  DefaultTheme,
+  Stack,
+  ThemeProvider,
+  router,
+  useRootNavigationState,
+  useSegments,
+} from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/auth/AuthProvider';
 import { BodyStage } from '@/body/BodyStage';
 import { BODY_TEST } from '@/body/speed';
+import { ThemeWave } from '@/components/ThemeSwitch';
+import { usePersonOnStage } from '@/body/use-person';
 import { useOffline } from '@/food/offline';
 import { forgetDraft } from '@/gym/draft';
 import { useKeepPlan } from '@/gym/queries';
@@ -19,6 +28,18 @@ import { useRestAlert } from '@/gym/rest-alert';
 import { useKeepWorkouts } from '@/gym/workouts';
 import { createQueryClient, useMe, useSavedMe } from '@/lib/queries';
 import { allowedOnboardingScreens, stepPath } from '@/onboarding/steps';
+import { useLook } from '@/theme';
+
+// Screens have no background of their own here: the 3D body stands behind them (DS-4).
+const SCREEN_OPTIONS = {
+  headerShown: false,
+  animation: 'fade',
+  contentStyle: { backgroundColor: 'transparent' },
+} as const;
+const NO_BACKGROUND = {
+  ...DefaultTheme,
+  colors: { ...DefaultTheme.colors, background: 'transparent' },
+};
 
 const SIGNED_OUT_SCREENS = ['welcome', 'email', 'verify', 'forgot-password'];
 const FINISHED_SCREENS = [
@@ -99,6 +120,7 @@ function RootNavigator() {
   useKeepPlan(saved);
   useKeepWorkouts(me.data?.onboarding.completed === true);
   useRestAlert();
+  usePersonOnStage();
 
   // Forget the previous user's data on sign-out.
   useEffect(() => {
@@ -111,17 +133,13 @@ function RootNavigator() {
   const completed = me.data?.onboarding.completed;
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack screenOptions={SCREEN_OPTIONS}>
       {/* The start screen: a spinner while the session and profile load. */}
       <Stack.Screen name="index" />
       <Stack.Screen name="auth-callback" />
 
       <Stack.Protected guard={BODY_TEST}>
-        {/* No background, so the body behind it shows. */}
-        <Stack.Screen
-          name="body-test"
-          options={{ contentStyle: { backgroundColor: 'transparent' }, animation: 'fade' }}
-        />
+        <Stack.Screen name="body-test" />
       </Stack.Protected>
 
       <Stack.Protected guard={session === null}>
@@ -169,12 +187,16 @@ function RootNavigator() {
 
 export default function RootLayout() {
   const [queryClient] = useState(createQueryClient);
+  const look = useLook();
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <StatusBar style="dark" />
+        <StatusBar style={look === 'dark' ? 'light' : 'dark'} />
         <BodyStage />
-        <RootNavigator />
+        <ThemeProvider value={NO_BACKGROUND}>
+          <RootNavigator />
+        </ThemeProvider>
+        <ThemeWave />
       </AuthProvider>
     </QueryClientProvider>
   );

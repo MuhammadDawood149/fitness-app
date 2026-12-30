@@ -1,11 +1,12 @@
 // Calories and macros eaten against the day's target (FR-1.23, FR-1.24). Going over is shown in
 // the same neutral colour as everything else, as a plain number (FR-1.26).
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { useTranslation } from 'react-i18next';
 import type { Nutrients } from '@easyfit/shared';
 import { formatMacro, formatNumber } from '@/lib/format';
-import { colors, fontSize, radius, spacing } from '@/theme';
+import { fontSize, radius, spacing, themed } from '@/theme';
 
 const MACROS = [
   { label: 'onboarding.targets.protein', field: 'proteinG' },
@@ -22,6 +23,7 @@ type Props = {
 };
 
 function Bar({ part }: { part: number }) {
+  const styles = useStyles();
   return (
     <View style={styles.track}>
       <View style={[styles.fill, { width: `${Math.min(1, part) * 100}%` }]} />
@@ -29,30 +31,34 @@ function Bar({ part }: { part: number }) {
   );
 }
 
-export function DaySummary({ eaten, target, children }: Props) {
+/** Next to the body: what the big number means, and what was eaten of the target. */
+export function EatenNotes({ eaten, target }: Pick<Props, 'eaten' | 'target'>) {
+  const styles = useStyles();
   const { t } = useTranslation();
-  const left = eaten ? target.kcal - eaten.kcal : null;
+  const over = eaten !== null && eaten.kcal > target.kcal;
+  return (
+    <>
+      <View style={styles.line} />
+      <Text style={styles.number}>{t(over ? 'home.over' : 'home.left')}</Text>
+      <View style={styles.pair}>
+        <Text style={styles.caption}>{t('home.eaten')}</Text>
+        <Text style={styles.caption}>
+          {eaten ? t('day.kcal', { kcal: formatNumber(eaten.kcal) }) : ' '}
+        </Text>
+      </View>
+      <View style={styles.pair}>
+        <Text style={styles.caption}>{t('home.target')}</Text>
+        <Text style={styles.caption}>{t('day.kcal', { kcal: formatNumber(target.kcal) })}</Text>
+      </View>
+    </>
+  );
+}
+
+export function DaySummary({ eaten, target, children }: Props) {
+  const styles = useStyles();
+  const { t } = useTranslation();
   return (
     <View style={styles.card}>
-      <View style={styles.kcalRow}>
-        <View style={styles.side}>
-          <Text style={styles.number}>
-            {eaten ? t('day.kcal', { kcal: formatNumber(eaten.kcal) }) : ' '}
-          </Text>
-          <Text style={styles.caption}>{t('home.eaten')}</Text>
-        </View>
-        <View style={styles.middle}>
-          <Text style={styles.left}>{left === null ? ' ' : formatNumber(Math.abs(left))}</Text>
-          <Text style={styles.caption}>
-            {t(left !== null && left < 0 ? 'home.over' : 'home.left')}
-          </Text>
-        </View>
-        <View style={styles.side}>
-          <Text style={styles.number}>{t('day.kcal', { kcal: formatNumber(target.kcal) })}</Text>
-          <Text style={styles.caption}>{t('home.target')}</Text>
-        </View>
-      </View>
-      <Bar part={eaten ? eaten.kcal / target.kcal : 0} />
       <View style={styles.macros}>
         {MACROS.map(({ label, field }) => {
           const value = formatMacro(eaten?.[field] ?? 0);
@@ -80,22 +86,22 @@ export function DaySummary({ eaten, target, children }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    padding: spacing.md,
-    gap: spacing.md,
-  },
-  kcalRow: { flexDirection: 'row', alignItems: 'center' },
-  side: { flex: 1, alignItems: 'center' },
-  middle: { flex: 1.2, alignItems: 'center' },
-  left: { fontSize: fontSize.hero, fontWeight: '800', color: colors.text },
-  number: { fontSize: fontSize.body, fontWeight: '700', color: colors.text, textAlign: 'center' },
-  caption: { fontSize: fontSize.small, color: colors.textMuted },
-  track: { height: 8, borderRadius: radius.pill, backgroundColor: colors.border },
-  fill: { height: 8, borderRadius: radius.pill, backgroundColor: colors.primary },
-  macros: { flexDirection: 'row', gap: spacing.md },
-  macro: { flex: 1, gap: spacing.xs },
-  macroLabel: { fontSize: fontSize.small, fontWeight: '600', color: colors.text },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    card: {
+      backgroundColor: colors.surface,
+      borderRadius: radius.md,
+      padding: spacing.md,
+      gap: spacing.md,
+    },
+    line: { height: 3, borderRadius: 2, backgroundColor: colors.accent },
+    pair: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
+    number: { fontSize: fontSize.body, fontWeight: '600', color: colors.text },
+    caption: { fontSize: fontSize.small, color: colors.textMuted },
+    track: { height: 8, borderRadius: radius.pill, backgroundColor: colors.border },
+    fill: { height: 8, borderRadius: radius.pill, backgroundColor: colors.primary },
+    macros: { flexDirection: 'row', gap: spacing.md },
+    macro: { flex: 1, gap: spacing.xs },
+    macroLabel: { fontSize: fontSize.small, fontWeight: '600', color: colors.text },
+  }),
+);

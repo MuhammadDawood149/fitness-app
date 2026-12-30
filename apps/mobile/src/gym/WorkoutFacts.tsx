@@ -1,13 +1,14 @@
 // The numbers and records of a finished workout (FR-2.18, FR-2.23), and the fields for how it felt
 // (FR-2.21).
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { useTranslation } from 'react-i18next';
 import { shownWeight, volumeKg } from '@easyfit/shared';
 import type { UnitSystem, Workout } from '@easyfit/shared';
 import { TextField } from '@/components/TextField';
 import { formatNumber } from '@/lib/format';
 import { useMe } from '@/lib/queries';
-import { colors, fontSize, radius, spacing } from '@/theme';
+import { fontSize, radius, spacing, themed } from '@/theme';
 import { Chips } from './Chips';
 import type { ExerciseRecord } from './progress';
 import { useExercises } from './queries';
@@ -22,6 +23,7 @@ export function WorkoutFacts({
   workout: Workout;
   records: ExerciseRecord[];
 }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const units: UnitSystem = useMe().data?.profile?.unitSystem ?? 'metric';
   const { byId } = useExercises();
@@ -109,6 +111,7 @@ export function FeelAndNote({ feel, note, onFeel, onNote }: FeelAndNoteProps) {
 }
 
 function Fact({ name, value }: { name: string; value: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.fact} accessible>
       <Text style={styles.value}>{value}</Text>
@@ -117,23 +120,25 @@ function Fact({ name, value }: { name: string; value: string }) {
   );
 }
 
-const styles = StyleSheet.create({
-  heading: { fontSize: fontSize.body, fontWeight: '700', color: colors.success },
-  text: { fontSize: fontSize.body, color: colors.text, lineHeight: 22 },
-  muted: { fontSize: fontSize.small, color: colors.textMuted },
-  numbers: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
-  },
-  fact: { flex: 1, alignItems: 'center' },
-  value: { fontSize: 18, fontWeight: '700', color: colors.text, textAlign: 'center' },
-  records: {
-    gap: spacing.xs,
-    padding: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.successSurface,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    heading: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
+    text: { fontSize: fontSize.body, color: colors.text, lineHeight: 22 },
+    muted: { fontSize: fontSize.small, color: colors.textMuted },
+    numbers: {
+      flexDirection: 'row',
+      gap: spacing.sm,
+      padding: spacing.md,
+      borderRadius: radius.md,
+      backgroundColor: colors.surface,
+    },
+    fact: { flex: 1, alignItems: 'center' },
+    value: { fontSize: 18, fontWeight: '700', color: colors.text, textAlign: 'center' },
+    records: {
+      gap: spacing.xs,
+      padding: spacing.md,
+      borderRadius: radius.md,
+      backgroundColor: colors.surface,
+    },
+  }),
+);

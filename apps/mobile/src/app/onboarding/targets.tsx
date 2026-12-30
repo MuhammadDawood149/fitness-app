@@ -1,7 +1,8 @@
 // Step 7: the calculated targets with the reason (FR-0.15), "set my own" (FR-0.16), and the
 // guidance notice that must be accepted before finishing (FR-0.14).
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { MeResponse } from '@easyfit/shared';
@@ -15,7 +16,7 @@ import { formatNumber } from '@/lib/format';
 import { parseWhole } from '@/lib/numbers';
 import { useMe, useUpdateMe } from '@/lib/queries';
 import { StepScreen } from '@/onboarding/StepScreen';
-import { colors, fontSize, radius, spacing } from '@/theme';
+import { fontSize, radius, spacing, themed, useColors } from '@/theme';
 
 /** The saved answers the formula needs, or null if one is missing. */
 function previewInput(me: MeResponse | undefined) {
@@ -41,6 +42,8 @@ const MACROS = [
 ] as const;
 
 export default function Targets() {
+  const styles = useStyles();
+  const colors = useColors();
   const { t } = useTranslation();
   const me = useMe();
   const updateMe = useUpdateMe();
@@ -174,20 +177,22 @@ export default function Targets() {
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    padding: spacing.lg,
-    gap: spacing.sm,
-    alignItems: 'center',
-  },
-  kcal: { fontSize: fontSize.hero, fontWeight: '800', color: colors.primary },
-  reason: { fontSize: fontSize.small, color: colors.textMuted, textAlign: 'center' },
-  macros: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.sm },
-  macro: { alignItems: 'center', minWidth: 80 },
-  macroValue: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
-  macroLabel: { fontSize: fontSize.small, color: colors.textMuted },
-  note: { fontSize: fontSize.small, color: colors.text, textAlign: 'center' },
-  notice: { fontSize: fontSize.small, color: colors.text, lineHeight: 20 },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    card: {
+      backgroundColor: colors.surface,
+      borderRadius: radius.md,
+      padding: spacing.lg,
+      gap: spacing.sm,
+      alignItems: 'center',
+    },
+    kcal: { fontSize: fontSize.hero, fontWeight: '700', color: colors.primary },
+    reason: { fontSize: fontSize.small, color: colors.textMuted, textAlign: 'center' },
+    macros: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.sm },
+    macro: { alignItems: 'center', minWidth: 80 },
+    macroValue: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
+    macroLabel: { fontSize: fontSize.small, color: colors.textMuted },
+    note: { fontSize: fontSize.small, color: colors.text, textAlign: 'center' },
+    notice: { fontSize: fontSize.small, color: colors.text, lineHeight: 20 },
+  }),
+);

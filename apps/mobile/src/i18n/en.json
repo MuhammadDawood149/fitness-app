@@ -76,11 +76,10 @@
   "home": {
     "greeting": "Hi, {{name}}",
     "own": "This is your own target.",
-    "profile": "Your profile",
     "eaten": "Eaten",
     "target": "Target",
-    "left": "left",
-    "over": "over",
+    "left": "kcal left",
+    "over": "kcal over",
     "macro": "{{eaten}} / {{target}} g",
     "macroSpoken": "{{name}}: {{eaten}} of {{target}} grams",
     "undoMessage": "{{name}} removed",
@@ -385,8 +384,9 @@
     "dismiss": "OK"
   },
   "tabs": {
-    "home": "Home",
-    "gym": "Gym"
+    "home": "Food",
+    "gym": "Gym",
+    "profile": "You"
   },
   "gym": {
     "title": "Gym",
@@ -403,7 +403,6 @@
     "seconds": "{{seconds}} s",
     "rest": "rest {{seconds}} s",
     "weekdayOf": "Weekday for {{name}}",
-    "todayIs": "Today: {{workout}}",
     "limits": "Keep in mind: {{note}}",
     "edit": "Edit plan",
     "change": "Choose another plan",
@@ -643,5 +642,8 @@
     "curl": "Curl",
     "deadlift": "Deadlift",
     "liquid": "Liquid"
+  },
+  "theme": {
+    "dark": "Dark mode"
   }
 }

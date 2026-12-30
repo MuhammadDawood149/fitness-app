@@ -1,6 +1,7 @@
 // The workouts of a month, newest first (FR-2.20). A tap opens one.
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { IconButton } from '@/components/IconButton';
@@ -9,9 +10,10 @@ import { Loading } from '@/gym/Loading';
 import { otherMonth, useMonth } from '@/gym/past';
 import { useToday } from '@/lib/dates';
 import { formatDay, formatMonth } from '@/lib/format';
-import { colors, fontSize, radius, spacing, touchSize } from '@/theme';
+import { fontSize, radius, spacing, touchSize, themed } from '@/theme';
 
 export default function WorkoutHistory() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const thisMonth = `${useToday().slice(0, 7)}-01`;
   const [month, setMonth] = useState(thisMonth);
@@ -58,17 +60,18 @@ export default function WorkoutHistory() {
   );
 }
 
-const styles = StyleSheet.create({
-  month: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  name: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
-  muted: { fontSize: fontSize.small, color: colors.textMuted },
-  card: {
-    gap: 2,
-    minHeight: touchSize,
-    padding: spacing.md,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-  },
-  pressed: { opacity: 0.6 },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    month: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    name: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
+    muted: { fontSize: fontSize.small, color: colors.textMuted },
+    card: {
+      gap: 2,
+      minHeight: touchSize,
+      padding: spacing.md,
+      backgroundColor: colors.surface,
+      borderRadius: radius.md,
+    },
+    pressed: { opacity: 0.6 },
+  }),
+);

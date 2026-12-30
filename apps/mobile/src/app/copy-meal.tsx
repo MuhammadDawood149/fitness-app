@@ -1,6 +1,7 @@
 // Copy a meal from another day (FR-1.22). It starts with the day before.
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { addDays } from '@easyfit/shared';
@@ -15,9 +16,11 @@ import { TitledScreen } from '@/food/TitledScreen';
 import { apiErrorKey } from '@/lib/api-errors';
 import { useToday } from '@/lib/dates';
 import { formatNumber } from '@/lib/format';
-import { colors, fontSize, spacing } from '@/theme';
+import { fontSize, spacing, themed, useColors } from '@/theme';
 
 export default function CopyMeal() {
+  const styles = useStyles();
+  const colors = useColors();
   const { t } = useTranslation();
   const { date, meal } = useMealParams();
   const today = useToday();
@@ -58,13 +61,15 @@ export default function CopyMeal() {
   );
 }
 
-const styles = StyleSheet.create({
-  label: { fontSize: fontSize.small, fontWeight: '600', color: colors.text },
-  entry: {
-    paddingVertical: spacing.sm,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border,
-  },
-  name: { fontSize: fontSize.body, color: colors.text },
-  line: { fontSize: fontSize.small, color: colors.textMuted },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    label: { fontSize: fontSize.small, fontWeight: '600', color: colors.text },
+    entry: {
+      paddingVertical: spacing.sm,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.border,
+    },
+    name: { fontSize: fontSize.body, color: colors.text },
+    line: { fontSize: fontSize.small, color: colors.textMuted },
+  }),
+);

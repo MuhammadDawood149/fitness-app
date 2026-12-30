@@ -1,6 +1,7 @@
 // Create a food, or change or delete one of your own (FR-1.16 to FR-1.18).
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { kcalFromMacros, kcalLooksWrong } from '@easyfit/shared';
@@ -18,7 +19,7 @@ import { goBack, TitledScreen } from '@/food/TitledScreen';
 import { apiErrorKey } from '@/lib/api-errors';
 import { formatNumber } from '@/lib/format';
 import { numberText, parseDecimal } from '@/lib/numbers';
-import { colors, fontSize, radius, spacing } from '@/theme';
+import { fontSize, radius, spacing, themed, useColors } from '@/theme';
 
 const LABELS = {
   kcal: 'food.custom.kcal',
@@ -29,6 +30,7 @@ const LABELS = {
 const MAX_SERVINGS = 20;
 
 export default function CustomFood() {
+  const colors = useColors();
   const { t } = useTranslation();
   const { foodId, name } = useLocalSearchParams<{ foodId?: string; name?: string }>();
   const food = useFood(foodId ?? null);
@@ -45,6 +47,7 @@ export default function CustomFood() {
 }
 
 function FoodForm({ food, startName }: { food: Food | null; startName: string }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const { date, meal } = useMealParams();
   const [name, setName] = useState(food?.name ?? startName);
@@ -224,20 +227,22 @@ function FoodForm({ food, startName }: { food: Food | null; startName: string })
   );
 }
 
-const styles = StyleSheet.create({
-  group: { gap: spacing.sm },
-  heading: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
-  hint: { fontSize: fontSize.small, color: colors.textMuted },
-  serving: { gap: spacing.xs },
-  row: { flexDirection: 'row', gap: spacing.sm },
-  wide: { flex: 2 },
-  narrow: { flex: 1 },
-  error: { fontSize: fontSize.small, color: colors.danger },
-  box: {
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
-  },
-  boxText: { fontSize: fontSize.body, color: colors.text },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    group: { gap: spacing.sm },
+    heading: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
+    hint: { fontSize: fontSize.small, color: colors.textMuted },
+    serving: { gap: spacing.xs },
+    row: { flexDirection: 'row', gap: spacing.sm },
+    wide: { flex: 2 },
+    narrow: { flex: 1 },
+    error: { fontSize: fontSize.small, color: colors.danger },
+    box: {
+      gap: spacing.sm,
+      padding: spacing.md,
+      borderRadius: radius.md,
+      backgroundColor: colors.surface,
+    },
+    boxText: { fontSize: fontSize.body, color: colors.text },
+  }),
+);

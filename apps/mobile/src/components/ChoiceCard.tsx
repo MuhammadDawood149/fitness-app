@@ -1,6 +1,7 @@
 // One option in a list where the user picks one (a radio button that looks like a card).
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, fontSize, radius, spacing, touchSize } from '@/theme';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
+import { fontSize, radius, spacing, touchSize, themed } from '@/theme';
 
 type Props = {
   label: string;
@@ -20,6 +21,7 @@ export function ChoiceCard({
   compact = false,
   testID,
 }: Props) {
+  const styles = useStyles();
   return (
     <Pressable
       testID={testID}
@@ -37,28 +39,30 @@ export function ChoiceCard({
     >
       <View style={styles.text}>
         <Text style={[styles.label, selected && styles.labelSelected]}>{label}</Text>
-        {description ? <Text style={styles.description}>{description}</Text> : null}
+        {description ? (
+          <Text style={[styles.description, selected && styles.labelSelected]}>{description}</Text>
+        ) : null}
       </View>
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    minHeight: touchSize,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    paddingVertical: spacing.sm + 4,
-    paddingHorizontal: spacing.md,
-    justifyContent: 'center',
-    backgroundColor: colors.background,
-  },
-  compact: { flex: 1, alignItems: 'center', paddingHorizontal: spacing.sm },
-  selected: { borderColor: colors.primary, backgroundColor: colors.successSurface },
-  pressed: { opacity: 0.7 },
-  text: { gap: 2 },
-  label: { fontSize: fontSize.body, fontWeight: '600', color: colors.text },
-  labelSelected: { color: colors.success },
-  description: { fontSize: fontSize.small, color: colors.textMuted },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    card: {
+      minHeight: touchSize,
+      borderRadius: radius.md,
+      paddingVertical: spacing.sm + 4,
+      paddingHorizontal: spacing.md,
+      justifyContent: 'center',
+      backgroundColor: colors.surface,
+    },
+    compact: { flex: 1, alignItems: 'center', paddingHorizontal: spacing.sm },
+    selected: { backgroundColor: colors.primary },
+    pressed: { opacity: 0.7 },
+    text: { gap: 2 },
+    label: { fontSize: fontSize.body, fontWeight: '600', color: colors.text },
+    labelSelected: { color: colors.onPrimary },
+    description: { fontSize: fontSize.small, color: colors.textMuted },
+  }),
+);

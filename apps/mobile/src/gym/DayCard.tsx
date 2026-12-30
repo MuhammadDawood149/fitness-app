@@ -1,10 +1,11 @@
 // One training day of a plan or template: its name and exercises. A tap on an exercise opens it.
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import type { Exercise, PlanExercise } from '@easyfit/shared';
-import { colors, fontSize, radius, spacing, touchSize } from '@/theme';
+import { fontSize, radius, spacing, touchSize, themed } from '@/theme';
 import { prescriptionText } from './prescription';
 
 type Props = {
@@ -17,6 +18,7 @@ type Props = {
 };
 
 export function DayCard({ name, note, exercises, library, children }: Props) {
+  const styles = useStyles();
   const { t } = useTranslation();
   return (
     <View style={styles.card}>
@@ -54,23 +56,24 @@ export function DayCard({ name, note, exercises, library, children }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-  },
-  name: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
-  muted: { fontSize: fontSize.small, color: colors.textMuted },
-  exercise: {
-    minHeight: touchSize,
-    justifyContent: 'center',
-    paddingVertical: spacing.xs,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.border,
-  },
-  exerciseName: { fontSize: fontSize.body, color: colors.text },
-  pressed: { opacity: 0.6 },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    card: {
+      gap: spacing.sm,
+      padding: spacing.md,
+      backgroundColor: colors.surface,
+      borderRadius: radius.md,
+    },
+    name: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
+    muted: { fontSize: fontSize.small, color: colors.textMuted },
+    exercise: {
+      minHeight: touchSize,
+      justifyContent: 'center',
+      paddingVertical: spacing.xs,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.border,
+    },
+    exerciseName: { fontSize: fontSize.body, color: colors.text },
+    pressed: { opacity: 0.6 },
+  }),
+);

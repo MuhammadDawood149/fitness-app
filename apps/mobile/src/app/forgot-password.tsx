@@ -1,10 +1,12 @@
 // Forgot password (FR-0.3): sends a reset link. Opening it on this phone brings the user to
 // "Choose a new password" (D-39).
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/Button';
+import { IconButton } from '@/components/IconButton';
 import { Notice } from '@/components/Notice';
 import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
@@ -13,9 +15,10 @@ import { authRedirectUrl } from '@/lib/auth-links';
 import { supabase } from '@/lib/supabase';
 import { isValidEmail } from '@/lib/validation';
 import type { TranslationKey } from '@/i18n';
-import { colors, fontSize } from '@/theme';
+import { font, fontSize, themed } from '@/theme';
 
 export default function ForgotPassword() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ email?: string }>();
   const [email, setEmail] = useState(params.email ?? '');
@@ -50,7 +53,7 @@ export default function ForgotPassword() {
   return (
     <Screen>
       <View style={styles.top}>
-        <Button label={t('common.back')} variant="link" onPress={() => router.back()} />
+        <IconButton icon="left" label={t('common.back')} onPress={() => router.back()} />
       </View>
       <Text style={styles.title} accessibilityRole="header">
         {t('forgot.title')}
@@ -79,8 +82,15 @@ export default function ForgotPassword() {
   );
 }
 
-const styles = StyleSheet.create({
-  top: { flexDirection: 'row' },
-  title: { fontSize: fontSize.title, fontWeight: '700', color: colors.text },
-  body: { fontSize: fontSize.body, color: colors.text, lineHeight: 24 },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    top: { flexDirection: 'row' },
+    title: {
+      fontFamily: font.headline,
+      fontSize: fontSize.title,
+      fontWeight: '700',
+      color: colors.text,
+    },
+    body: { fontSize: fontSize.body, color: colors.text, lineHeight: 24 },
+  }),
+);

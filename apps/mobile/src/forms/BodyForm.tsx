@@ -1,9 +1,10 @@
 // Units, height and current weight (FR-0.8, FR-0.10). Used by onboarding Step 2 and Profile.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { cmToFeetInches, kgToPounds } from '@easyfit/shared';
 import type { UnitSystem } from '@easyfit/shared';
+import { setPerson } from '@/body/stage';
 import { ChoiceGroup } from '@/components/ChoiceGroup';
 import { TextField } from '@/components/TextField';
 import { numberText } from '@/lib/numbers';
@@ -33,6 +34,13 @@ export function BodyForm({ Frame, me, onSubmit, busy, error }: FormProps<BodyVal
   const [weightTyped, setWeightTyped] = useState(false);
   const [heightError, setHeightError] = useState<string | undefined>();
   const [weightError, setWeightError] = useState<string | undefined>();
+
+  // The 3D body changes while the user types.
+  const shownCm = readHeightCm(units, cm, feet, inches);
+  const shownKg = readWeightKg(units, weight);
+  useEffect(() => {
+    if (shownCm !== null && shownKg !== null) setPerson({ heightCm: shownCm, weightKg: shownKg });
+  }, [shownCm, shownKg]);
 
   /** Switching units keeps what was typed, converted. */
   function switchUnits(next: UnitSystem) {

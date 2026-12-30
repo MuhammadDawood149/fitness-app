@@ -7,9 +7,11 @@ import { Button } from '@/components/Button';
 import { Notice } from '@/components/Notice';
 import { apiErrorKey } from '@/lib/api-errors';
 import { useMe } from '@/lib/queries';
-import { colors, spacing } from '@/theme';
+import { spacing, themed, useColors } from '@/theme';
 
 export default function Index() {
+  const styles = useStyles();
+  const colors = useColors();
   const { t } = useTranslation();
   const me = useMe();
 
@@ -36,13 +38,15 @@ export default function Index() {
   );
 }
 
-const styles = StyleSheet.create({
-  center: {
-    flex: 1,
-    alignItems: 'stretch',
-    justifyContent: 'center',
-    gap: spacing.md,
-    padding: spacing.lg,
-    backgroundColor: colors.background,
-  },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    center: {
+      flex: 1,
+      alignItems: 'stretch',
+      justifyContent: 'center',
+      gap: spacing.md,
+      padding: spacing.lg,
+      backgroundColor: colors.background,
+    },
+  }),
+);

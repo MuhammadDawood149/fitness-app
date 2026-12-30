@@ -1,11 +1,12 @@
 // A month of days to pick from (FR-1.29). Weeks start on Monday.
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { useTranslation } from 'react-i18next';
 import { addDays } from '@easyfit/shared';
 import { IconButton } from '@/components/IconButton';
 import { formatDate, formatMonth, formatNumber, formatWeekday } from '@/lib/format';
-import { colors, fontSize, radius, spacing, touchSize } from '@/theme';
+import { fontSize, radius, spacing, touchSize, themed } from '@/theme';
 
 type Props = { selected: string; latest: string; onPick: (date: string) => void };
 
@@ -24,6 +25,7 @@ function cellsOf(first: string): (string | null)[] {
 }
 
 export function Calendar({ selected, latest, onPick }: Props) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const [first, setFirst] = useState(`${selected.slice(0, 7)}-01`);
   const cells = cellsOf(first);
@@ -92,34 +94,36 @@ export function Calendar({ selected, latest, onPick }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  // Uses part of the screen's side padding, so each day is about 48 dp wide on most phones.
-  calendar: { marginHorizontal: -spacing.md },
-  head: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.md,
-  },
-  month: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
-  week: { flexDirection: 'row' },
-  weekday: {
-    flex: 1,
-    textAlign: 'center',
-    paddingVertical: spacing.sm,
-    fontSize: fontSize.small,
-    color: colors.textMuted,
-  },
-  cell: {
-    flex: 1,
-    minHeight: touchSize,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.md,
-  },
-  selected: { backgroundColor: colors.primary },
-  pressed: { opacity: 0.6 },
-  day: { fontSize: fontSize.body, color: colors.text },
-  daySelected: { color: colors.onPrimary, fontWeight: '700' },
-  dayOff: { color: colors.border },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    // Uses part of the screen's side padding, so each day is about 48 dp wide on most phones.
+    calendar: { marginHorizontal: -spacing.md },
+    head: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: spacing.md,
+    },
+    month: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
+    week: { flexDirection: 'row' },
+    weekday: {
+      flex: 1,
+      textAlign: 'center',
+      paddingVertical: spacing.sm,
+      fontSize: fontSize.small,
+      color: colors.textMuted,
+    },
+    cell: {
+      flex: 1,
+      minHeight: touchSize,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: radius.md,
+    },
+    selected: { backgroundColor: colors.primary },
+    pressed: { opacity: 0.6 },
+    day: { fontSize: fontSize.body, color: colors.text },
+    daySelected: { color: colors.onPrimary, fontWeight: '700' },
+    dayOff: { color: colors.border },
+  }),
+);

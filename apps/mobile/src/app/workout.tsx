@@ -1,7 +1,8 @@
 // The workout that is going on: one exercise at a time, with its sets (FR-2.13 to FR-2.19,
 // FR-2.22). Everything is saved on the phone at once, so it goes on after the app was closed.
-import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { router } from 'expo-router';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +11,8 @@ import { Button } from '@/components/Button';
 import { Notice } from '@/components/Notice';
 import { TitledScreen } from '@/food/TitledScreen';
 import { Chips } from '@/gym/Chips';
+import { bodyFor } from '@/gym/exercise-body';
+import { useRestLeft } from '@/gym/RestBar';
 import { prescriptionText } from '@/gym/prescription';
 import { useExercises, useProgress } from '@/gym/queries';
 import { RestBar } from '@/gym/RestBar';
@@ -29,7 +32,7 @@ import {
 import type { Ongoing } from '@/gym/workout';
 import { changeWorkout, discardWorkout, finishWorkout, useWorkouts } from '@/gym/workouts';
 import { useMe } from '@/lib/queries';
-import { colors, fontSize, radius, spacing } from '@/theme';
+import { fontSize, radius, spacing, themed } from '@/theme';
 
 type Question = 'finish' | 'nothing' | 'delete' | 'remove';
 
@@ -48,6 +51,7 @@ export default function WorkoutScreen() {
 }
 
 function OngoingWorkout({ workout }: { workout: Ongoing }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const { unsaved } = useWorkouts();
   const { byId } = useExercises();
@@ -58,6 +62,18 @@ function OngoingWorkout({ workout }: { workout: Ongoing }) {
   const nameOf = (id: string) => byId.get(id)?.name ?? t('gym.unknownExercise');
   const rows = items.flatMap(({ rows: all }) => all);
   const left = rows.filter((row) => row.completedAt === null).length;
+
+  const exercise = item && byId.get(item.exerciseId);
+  const next = item?.rows.find((row) => row.completedAt === null) ?? item?.rows.at(-1);
+  const barKg = next?.weightKg ?? null;
+  const restLeft = useRestLeft(workout.restEndsAt);
+  // During a rest the body is full of liquid, which drains until the next set.
+  const rest = restLeft > 0 && item ? Math.min(restLeft / (item.restSeconds || 1), 1) : undefined;
+  const lifting = useMemo(() => bodyFor(exercise, barKg), [exercise, barKg]);
+  const body = useMemo(
+    () => (rest === undefined ? lifting : { ...lifting, amount: 0, liquid: rest }),
+    [lifting, rest],
+  );
 
   const show = (index: number) => changeWorkout((old) => ({ ...old, current: index }));
   const remove = () => {
@@ -98,6 +114,7 @@ function OngoingWorkout({ workout }: { workout: Ongoing }) {
   return (
     <TitledScreen
       title={workout.name}
+      body={body}
       footer={
         <View style={styles.footer}>
           {asking ? (
@@ -192,6 +209,7 @@ function OngoingWorkout({ workout }: { workout: Ongoing }) {
 
 /** The exercise with its hint, last time's numbers and its sets. */
 function CurrentExercise({ workout, index }: { workout: Ongoing; index: number }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const { byId } = useExercises();
   const { progress } = useProgress();
@@ -258,28 +276,30 @@ function CurrentExercise({ workout, index }: { workout: Ongoing; index: number }
   );
 }
 
-const styles = StyleSheet.create({
-  footer: {
-    gap: spacing.xs,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
-  question: { gap: spacing.sm },
-  exercise: { gap: spacing.sm },
-  name: { fontSize: 20, fontWeight: '700', color: colors.text },
-  text: { fontSize: fontSize.body, color: colors.text, lineHeight: 22 },
-  muted: { fontSize: fontSize.small, color: colors.textMuted, lineHeight: 20 },
-  hint: {
-    padding: spacing.sm + 4,
-    borderRadius: radius.md,
-    backgroundColor: colors.successSurface,
-    fontSize: fontSize.body,
-    fontWeight: '600',
-    color: colors.success,
-  },
-  titles: { flexDirection: 'row', gap: spacing.sm, paddingLeft: 32, paddingRight: 64 },
-  column: { flex: 1, textAlign: 'center', fontSize: fontSize.small, color: colors.textMuted },
-  links: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-});
+const useStyles = themed((colors) =>
+  StyleSheet.create({
+    footer: {
+      gap: spacing.xs,
+      paddingHorizontal: spacing.lg,
+      paddingVertical: spacing.sm,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+    },
+    question: { gap: spacing.sm },
+    exercise: { gap: spacing.sm },
+    name: { fontSize: 20, fontWeight: '700', color: colors.text },
+    text: { fontSize: fontSize.body, color: colors.text, lineHeight: 22 },
+    muted: { fontSize: fontSize.small, color: colors.textMuted, lineHeight: 20 },
+    hint: {
+      padding: spacing.sm + 4,
+      borderRadius: radius.md,
+      backgroundColor: colors.surface,
+      fontSize: fontSize.body,
+      fontWeight: '600',
+      color: colors.text,
+    },
+    titles: { flexDirection: 'row', gap: spacing.sm, paddingLeft: 32, paddingRight: 64 },
+    column: { flex: 1, textAlign: 'center', fontSize: fontSize.small, color: colors.textMuted },
+    links: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  }),
+);
