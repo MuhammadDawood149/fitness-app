@@ -11,7 +11,11 @@ import {
 import type { Store, TargetRow } from '../deps.ts';
 import type { App } from '../env.ts';
 import { ApiFailure } from '../errors.ts';
-import { checkCustomTarget, type CustomTargetRefusal } from '../targets/custom-target.ts';
+import {
+  checkCustomTarget,
+  type CustomTargetRefusal,
+  type CustomTargetResult,
+} from '../targets/custom-target.ts';
 import { calculatedRow, formulaInput, targetView } from '../targets/for-profile.ts';
 import { FORMULA_VERSION, calculateTargets } from '../targets/targets.ts';
 import { readBody } from '../validate.ts';
@@ -23,6 +27,26 @@ const REFUSAL_MESSAGES: Record<CustomTargetRefusal, (limit: number) => string> =
     `A target below ${limit} kcal is more than 25% under your daily energy use.`,
   ABOVE_MAXIMUM: (limit) => `The highest target allowed is ${limit} kcal.`,
 };
+
+/** The finished profile's formula inputs for today, plus what targetView needs. */
+export async function savedInputs(store: Store, today: string) {
+  const profile = await finishedProfile(store);
+  const weightKg = (await store.latestWeight(today))?.weightKg ?? null;
+  const input = formulaInput(profile, weightKg, today);
+  if (!input) throw new Error('A finished profile always has every formula input');
+  return { profile, weightKg, input };
+}
+
+/** Answers 422 with the limit when a target isn't allowed (FR-0.16). */
+export function refuseTarget(
+  result: CustomTargetResult,
+): asserts result is Extract<CustomTargetResult, { ok: true }> {
+  if (!result.ok) {
+    throw new ApiFailure(422, result.code, REFUSAL_MESSAGES[result.code](result.limitKcal), {
+      limitKcal: result.limitKcal,
+    });
+  }
+}
 
 export function targetRoutes(app: App) {
   // POST /targets/preview – calculates from the given answers; saves nothing (FR-0.15).
@@ -54,26 +78,13 @@ export function targetRoutes(app: App) {
     });
   });
 
-  /** The finished profile's formula inputs for today, plus what targetView needs. */
-  async function savedInputs(store: Store, today: string) {
-    const profile = await finishedProfile(store);
-    const weightKg = (await store.latestWeight(today))?.weightKg ?? null;
-    const input = formulaInput(profile, weightKg, today);
-    if (!input) throw new Error('A finished profile always has every formula input');
-    return { profile, weightKg, input };
-  }
-
   // PUT /targets/custom – the user's own calorie target, within the safety limits (FR-0.16, T-8).
   app.put('/targets/custom', async (c) => {
     const { today, kcal } = await readBody(c, customTargetRequestSchema);
     const { profile, weightKg, input } = await savedInputs(c.var.store, today);
 
     const result = checkCustomTarget(kcal, input);
-    if (!result.ok) {
-      throw new ApiFailure(422, result.code, REFUSAL_MESSAGES[result.code](result.limitKcal), {
-        limitKcal: result.limitKcal,
-      });
-    }
+    refuseTarget(result);
 
     const row: TargetRow = {
       validFrom: today,

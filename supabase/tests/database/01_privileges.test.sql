@@ -2,7 +2,7 @@
 -- Fails if any grant is missing or extra, or if RLS is off on any table.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(104);
+select plan(128);
 
 -- Exactly these tables: a new table must arrive with its own grants, policies and tests.
 select tables_are(
@@ -12,9 +12,10 @@ select tables_are(
     'favourite_foods', 'food_servings', 'foods', 'log_entries',
     'exercises', 'workout_templates', 'template_days', 'template_exercises',
     'plans', 'plan_days', 'plan_exercises', 'workout_sessions', 'session_sets',
-    'measurements', 'check_ins', 'check_in_symptoms', 'check_in_pain', 'water_logs'
+    'measurements', 'check_ins', 'check_in_symptoms', 'check_in_pain', 'water_logs',
+    'patterns', 'proposals', 'change_history', 'watched_foods', 'suggestion_settings'
   ],
-  'public has exactly the tables of Phases 0 to 3'
+  'public has exactly the tables of Phases 0 to 3 and 5'
 );
 
 -- RLS is on for every table (NFR-0.3).
@@ -119,6 +120,28 @@ select table_privs_are('public', 'water_logs', 'authenticated', array['DELETE', 
 select table_privs_are('public', 'water_logs', 'anon', array[]::text[], 'anon: no access to water_logs');
 select table_privs_are('public', 'water_logs', 'service_role', array[]::text[], 'service_role: no access to water_logs');
 
+-- Phase 5: suggestions. What was proposed and changed is never deleted.
+select ok((select relrowsecurity from pg_class where oid = 'public.patterns'::regclass), 'RLS is on for patterns');
+select table_privs_are('public', 'patterns', 'authenticated', array['DELETE', 'INSERT', 'SELECT', 'UPDATE'], 'authenticated: delete, insert, select, update on patterns');
+select table_privs_are('public', 'patterns', 'anon', array[]::text[], 'anon: no access to patterns');
+select table_privs_are('public', 'patterns', 'service_role', array[]::text[], 'service_role: no access to patterns');
+select ok((select relrowsecurity from pg_class where oid = 'public.proposals'::regclass), 'RLS is on for proposals');
+select table_privs_are('public', 'proposals', 'authenticated', array['INSERT', 'SELECT', 'UPDATE'], 'authenticated: insert, select, update on proposals');
+select table_privs_are('public', 'proposals', 'anon', array[]::text[], 'anon: no access to proposals');
+select table_privs_are('public', 'proposals', 'service_role', array[]::text[], 'service_role: no access to proposals');
+select ok((select relrowsecurity from pg_class where oid = 'public.change_history'::regclass), 'RLS is on for change_history');
+select table_privs_are('public', 'change_history', 'authenticated', array['INSERT', 'SELECT', 'UPDATE'], 'authenticated: insert, select, update on change_history');
+select table_privs_are('public', 'change_history', 'anon', array[]::text[], 'anon: no access to change_history');
+select table_privs_are('public', 'change_history', 'service_role', array[]::text[], 'service_role: no access to change_history');
+select ok((select relrowsecurity from pg_class where oid = 'public.watched_foods'::regclass), 'RLS is on for watched_foods');
+select table_privs_are('public', 'watched_foods', 'authenticated', array['DELETE', 'INSERT', 'SELECT', 'UPDATE'], 'authenticated: delete, insert, select, update on watched_foods');
+select table_privs_are('public', 'watched_foods', 'anon', array[]::text[], 'anon: no access to watched_foods');
+select table_privs_are('public', 'watched_foods', 'service_role', array[]::text[], 'service_role: no access to watched_foods');
+select ok((select relrowsecurity from pg_class where oid = 'public.suggestion_settings'::regclass), 'RLS is on for suggestion_settings');
+select table_privs_are('public', 'suggestion_settings', 'authenticated', array['INSERT', 'SELECT', 'UPDATE'], 'authenticated: insert, select, update on suggestion_settings');
+select table_privs_are('public', 'suggestion_settings', 'anon', array[]::text[], 'anon: no access to suggestion_settings');
+select table_privs_are('public', 'suggestion_settings', 'service_role', array[]::text[], 'service_role: no access to suggestion_settings');
+
 -- Functions: only signed-in users may call them.
 select function_privs_are('public', 'is_admin', array[]::text[], 'anon', array[]::text[], 'anon cannot call is_admin');
 select function_privs_are('public', 'search_foods', array['text', 'integer']::text[], 'anon', array[]::text[], 'anon cannot call search_foods');
@@ -131,6 +154,10 @@ select function_privs_are('public', 'exercise_progress', array['timestamp with t
 select function_privs_are('public', 'save_check_in', array['date', 'jsonb', 'jsonb', 'jsonb']::text[], 'anon', array[]::text[], 'anon cannot call save_check_in');
 select function_privs_are('public', 'active_days', array[]::text[], 'anon', array[]::text[], 'anon cannot call active_days');
 select function_privs_are('public', 'all_weights', array[]::text[], 'anon', array[]::text[], 'anon cannot call all_weights');
+select function_privs_are('public', 'foods_eaten', array['date', 'date']::text[], 'anon', array[]::text[], 'anon cannot call foods_eaten');
+select function_privs_are('public', 'save_suggestion_run', array['date', 'jsonb', 'jsonb', 'date']::text[], 'anon', array[]::text[], 'anon cannot call save_suggestion_run');
+select function_privs_are('public', 'apply_proposal', array['uuid', 'date', 'jsonb']::text[], 'anon', array[]::text[], 'anon cannot call apply_proposal');
+select function_privs_are('public', 'undo_proposal', array['uuid', 'date']::text[], 'anon', array[]::text[], 'anon cannot call undo_proposal');
 
 -- And in practice: a signed-out request is refused outright (42501 = permission denied).
 set local role anon;

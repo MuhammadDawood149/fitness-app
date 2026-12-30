@@ -65,10 +65,19 @@ These can't be decided or done by code alone. None of them blocks Phases 1 to 3.
 
 ## Phase 5: Suggestions
 
-- P5-D-1 (section 3.4, 4.1): A lighter week needs a place: a `light_week_starting` date on `plans`. The plan's own sets are never changed, so it ends by itself.
+- P5-D-1 (section 3.4, 4.1): A lighter week needs a place: a `light_until` date on `plans`. The plan's own sets are never changed, so it ends by itself. It lasts 7 days from the day the user approves it, not until Monday: approved on a Saturday, it would otherwise last 2 days.
 - P5-D-2 (T5-4, section 4.1): Nearly every exercise for the front of the thigh loads the knee, so "same primary muscle without the knee tag" often finds nothing. The swap looks for the same muscle first, then the same muscle group (legs).
 - P5-D-3 (section 3.3): An approved calorie change is a custom target, so P3-D-1 must be built first. Otherwise the next weigh-in would ask to undo it.
 - P5-D-4 (FR-5.13): AI-written plans depend on P4-D-1. The rest of Phase 5 (patterns, proposals, undo) uses no AI and can be built before it.
+- P5-D-5 (FR-5.4, FR-5.11 to FR-5.14): Built after Phase 4: the coach's proposals in chat, "change sets or reps" (only the chat creates it) and AI-written plans.
+- P5-D-6 (section 5): `GET /suggestions` answers with everything the screens show, instead of 5 separate routes, and every change answers with the same. The daily run is `POST /suggestions/run`, and undo is `POST /proposals/:id/undo`. The change history and the answered suggestions are one list.
+- P5-D-7 (section 3.1): A day only counts with a check-in and with food logged, and today doesn't count yet. The day after the food is on neither side, because a symptom then may still come from it. Days without the food also look at the next day, so both sides are counted the same way. Otherwise a food eaten every second day would be blamed for a symptom that comes at random.
+- P5-D-8 (section 3.3): A calorie proposal also needs 10 weigh-ins in the 21 days, or the trend is flat only because nobody stepped on the scale, and a target that stayed the same (within 50 kcal). Nobody under 18 is told to eat less.
+- P5-D-9 (section 9): The same thing is proposed again at the earliest 30 days after it was answered, expired or undone. A swap replaces the exercise on every day of the plan.
+- P5-D-10 (FR-5.16): Once pain is strong (7 or more), or stays after a swap, no exercise is swapped for that body part any more. Only the advice to see a professional is shown.
+- P5-D-11 (section 3.4): A lighter week needs at least 3 check-ins in the 7 days.
+- P5-D-12 (FR-5.17): Suggestions are on at first. The engine is EasyFit's own code and sends nothing to anyone.
+- P5-D-13 (NFR-5.2): Undo is refused when the old calorie target is no longer within the safety limits.
 
 ## Phase 6: Launch
 

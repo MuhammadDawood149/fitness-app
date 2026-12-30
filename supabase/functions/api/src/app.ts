@@ -13,6 +13,7 @@ import { meRoutes } from './routes/me.ts';
 import { onboardingRoutes } from './routes/onboarding.ts';
 import { profileRoutes } from './routes/profile.ts';
 import { progressRoutes } from './routes/progress.ts';
+import { suggestionRoutes } from './routes/suggestions.ts';
 import { targetRoutes } from './routes/targets.ts';
 
 export function createApp(deps: AppDeps) {
@@ -46,6 +47,7 @@ export function createApp(deps: AppDeps) {
   entryRoutes(app);
   gymRoutes(app);
   progressRoutes(app);
+  suggestionRoutes(app);
 
   // Unknown routes and crashes still answer in the one error shape (SRS section 6).
   app.notFound((c) =>

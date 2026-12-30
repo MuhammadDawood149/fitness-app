@@ -246,7 +246,7 @@ export function supabaseGymStore(db: SupabaseClient, userId: string): GymStore {
         await db
           .from('plans')
           .select(
-            `id, name, created_at, plan_days(id, position, name, weekday, plan_exercises(${PLAN_EXERCISE_COLUMNS}))`,
+            `id, name, created_at, light_until, plan_days(id, position, name, weekday, plan_exercises(${PLAN_EXERCISE_COLUMNS}))`,
           )
           .eq('user_id', userId)
           .eq('is_active', true)
@@ -255,6 +255,7 @@ export function supabaseGymStore(db: SupabaseClient, userId: string): GymStore {
         id: string;
         name: string;
         created_at: string;
+        light_until: string | null;
         plan_days: {
           id: string;
           position: number;
@@ -268,6 +269,7 @@ export function supabaseGymStore(db: SupabaseClient, userId: string): GymStore {
             id: row.id,
             name: row.name,
             createdAt: row.created_at,
+            lightUntil: row.light_until,
             days: inOrder(row.plan_days).map((day) => ({
               id: day.id,
               name: day.name,

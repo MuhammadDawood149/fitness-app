@@ -15,6 +15,7 @@ import type {
 import type { FoodStore } from './food/food-store.ts';
 import type { GymStore } from './gym/gym-store.ts';
 import type { ProgressStore } from './progress/progress-store.ts';
+import type { SuggestionStore } from './suggestions/suggestion-store.ts';
 
 /** The signed-in user, as Supabase Auth reports them. */
 export interface AuthUser {
@@ -79,7 +80,7 @@ export interface GymRow {
  * Reads and writes the signed-in user's own rows. The real store talks to the database AS the
  * user, so RLS applies: it cannot reach anyone else's rows even if a route had a bug.
  */
-export interface Store extends FoodStore, GymStore, ProgressStore {
+export interface Store extends FoodStore, GymStore, ProgressStore, SuggestionStore {
   getProfile(): Promise<ProfileRow | null>;
   insertProfile(profile: NewProfile): Promise<void>;
   updateProfile(changes: ProfileChanges): Promise<void>;
