@@ -13,10 +13,13 @@ import { useColors, useLook } from '@/theme';
 /** Sharper than this can't be seen, but costs time and battery. */
 const MOST_DOTS_PER_POINT = 2;
 
+/** After a pause the body goes on from where it was. */
+const LONGEST_STEP = 0.05;
+
 type Animate = ReturnType<typeof createAnimation>;
 
 export function BodyStage() {
-  const { wish, person, failed } = useStage();
+  const { wish, person, failed, held } = useStage();
   const { width, height } = useWindowDimensions();
   const calm = useCalm();
   const look = useLook();
@@ -47,18 +50,19 @@ export function BodyStage() {
         stage.wish,
         stage.person,
         seconds,
-        seconds - lastPicture.current,
+        Math.min(seconds - lastPicture.current, LONGEST_STEP),
         calm,
       );
       lastPicture.current = seconds;
       gl.endFrameEXP();
       countPicture(started, () => gl.getError());
-      if (moving) next = requestAnimationFrame(draw);
+      if (moving && !held) next = requestAnimationFrame(draw);
     };
     next = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(next);
-    // wish, person and look: with less movement the drawing stops, and starts again for a change.
-  }, [drawer, visible, awake, calm, wish, person, look]);
+    // wish, person and look: when the drawing has stopped (less movement, or held), a change needs
+    // a new picture.
+  }, [drawer, visible, awake, calm, wish, person, look, held]);
 
   // Behind everything, so screens without a background have one.
   const background = { backgroundColor: colors.background };

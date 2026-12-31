@@ -4,10 +4,15 @@ import { useEffect, useRef, useState } from 'react';
 import { PixelRatio, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GLView, type ExpoWebGLRenderingContext } from 'expo-gl';
 import type { createLiquid, LiquidLook } from './liquid';
+import { holdBody } from './stage';
 import { clamp } from './vectors';
 
 /** Soft shapes don't need every dot of the screen. */
-const DOTS_PER_POINT = 1.25;
+const DOTS_PER_POINT = 1;
+/** After a hiccup of the phone the liquid goes on from where it was, instead of jumping ahead. */
+const LONGEST_STEP = 0.04;
+/** Pictures to wait while all screens get their new colours under the liquid. */
+const WAIT = 4;
 const LONGEST_MS = 5000;
 const SOURCE = { fromRight: 42, y: 40, firstArm: 1.42, armStep: 0.21 };
 
@@ -56,24 +61,41 @@ export function LiquidWave({ toNight, onCovered, onDone }: Props) {
     callbacks.current = { onCovered, onDone };
   });
 
+  // The body would take half of the graphics chip's time, and nobody looks at it now.
+  useEffect(() => {
+    holdBody(true);
+    return () => holdBody(false);
+  }, []);
+
   useEffect(() => {
     if (!drawer) return;
-    let start = 0;
+    const { gl, draw: drawLiquid } = drawer;
+    let before = 0;
+    let seconds = 0;
+    let waves = 0;
+    let wait = 0;
     let covered = false;
     let next = 0;
     const draw = (time: number) => {
-      start ||= time;
-      const step = liquidAt(toNight, (time - start) / 1000);
+      const passed = before ? Math.min((time - before) / 1000, LONGEST_STEP) : 0;
+      before = time;
+      waves += passed;
+      if (wait > 0) wait--;
+      else seconds += passed;
+      const step = liquidAt(toNight, seconds);
       if (step.covered && !covered) {
         covered = true;
+        wait = WAIT;
         callbacks.current.onCovered();
       }
       if (step.done) {
         callbacks.current.onDone();
         return;
       }
-      drawer.draw(step, time / 1000);
-      drawer.gl.endFrameEXP();
+      // Waits until the last picture is ready, so slow phones don't collect a queue of them.
+      gl.getError();
+      drawLiquid(step, waves);
+      gl.endFrameEXP();
       next = requestAnimationFrame(draw);
     };
     next = requestAnimationFrame(draw);

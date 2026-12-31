@@ -1,13 +1,14 @@
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Animated, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/Text';
 import { fontSize, radius, spacing, themed, touchSize, useColors, workoutTouchSize } from '@/theme';
+import { useSwipe } from './use-swipe';
 
 type Props = {
   label: string;
   /** What screen readers say, when the label alone isn't clear. */
   spokenLabel?: string;
   onPress: () => void;
-  /** primary: the one main thing to do. It has an arrow in an orange circle. */
+  /** primary: the one main thing to do. Its orange circle can be swiped to the right, or tapped. */
   variant?: 'primary' | 'secondary' | 'link' | 'danger';
   disabled?: boolean;
   loading?: boolean;
@@ -30,7 +31,8 @@ export function Button({
   const colors = useColors();
   const inactive = disabled || loading;
   const primary = variant === 'primary';
-  return (
+  const swipe = useSwipe({ size: CIRCLE + 2 * spacing.sm, disabled: inactive, onDone: onPress });
+  const button = (
     <Pressable
       testID={testID}
       accessibilityRole="button"
@@ -47,18 +49,25 @@ export function Button({
         inactive && styles.inactive,
       ]}
     >
+      {primary ? (
+        <Animated.View style={[styles.circle, { transform: [{ translateX: swipe.moved }] }]}>
+          {loading ? <ActivityIndicator color={colors.onAccent} /> : <View style={styles.arrow} />}
+        </Animated.View>
+      ) : null}
       {loading && !primary ? (
         <ActivityIndicator color={variant === 'danger' ? colors.background : colors.primary} />
       ) : (
         <Text style={[styles.label, styles[`${variant}Label`]]}>{label}</Text>
       )}
       {primary ? (
-        <View style={styles.circle}>
-          {loading ? <ActivityIndicator color={colors.onAccent} /> : <View style={styles.arrow} />}
+        <View style={styles.trail}>
+          <View style={[styles.arrow, styles.faint]} />
+          <View style={[styles.arrow, styles.fainter]} />
         </View>
       ) : null}
     </Pressable>
   );
+  return primary ? <View {...swipe.handlers}>{button}</View> : button;
 }
 
 const CIRCLE = 44;
@@ -79,7 +88,7 @@ const useStyles = themed((colors) =>
       flexDirection: 'row',
       justifyContent: 'space-between',
       gap: spacing.md,
-      paddingRight: spacing.sm,
+      paddingLeft: spacing.sm,
       backgroundColor: colors.bar,
     },
     primaryPressed: { backgroundColor: colors.barPressed },
@@ -89,7 +98,7 @@ const useStyles = themed((colors) =>
     pressed: { opacity: 0.6 },
     inactive: { opacity: 0.45 },
     label: { flexShrink: 1, fontSize: fontSize.body, fontWeight: '600' },
-    primaryLabel: { color: colors.onBar },
+    primaryLabel: { flexGrow: 1, color: colors.onBar },
     secondaryLabel: { color: colors.text, textAlign: 'center' },
     linkLabel: {
       color: colors.text,
@@ -98,6 +107,7 @@ const useStyles = themed((colors) =>
     },
     dangerLabel: { color: colors.background, textAlign: 'center' },
     circle: {
+      zIndex: 1,
       width: CIRCLE,
       height: CIRCLE,
       borderRadius: CIRCLE / 2,
@@ -105,6 +115,9 @@ const useStyles = themed((colors) =>
       justifyContent: 'center',
       backgroundColor: colors.accent,
     },
+    trail: { flexDirection: 'row' },
+    faint: { borderColor: colors.onBar, opacity: 0.6 },
+    fainter: { borderColor: colors.onBar, opacity: 0.3 },
     // An arrow drawn with two borders, so no text character is needed.
     arrow: {
       width: 11,

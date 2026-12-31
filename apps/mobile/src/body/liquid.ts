@@ -1,6 +1,7 @@
 // Draws the liquid that shoots over the screen when the theme changes.
 import { createProgram, createSettings, type GL } from './gl';
-import { liquidColours, liquidPoints } from './shaders';
+import { ARMS, liquidColours, liquidPoints } from './shaders';
+import { clamp } from './vectors';
 
 export type LiquidLook = {
   /** 0 is only a small drop, 1 covers the whole screen. */
@@ -12,6 +13,33 @@ export type LiquidLook = {
 
 /** Where the liquid comes from, and the direction of its arms (radians; the first and the step). */
 export type LiquidSource = { x: number; y: number; firstArm: number; armStep: number };
+
+/** Always the same "random" number between 0 and 1 for the same n. */
+const random = (n: number) => {
+  const x = Math.sin(n * 91.7) * 4375.5;
+  return x - Math.floor(x);
+};
+
+/** Fills in where each arm is now; see the shader for what the numbers mean. */
+function placeArms(
+  { firstArm, armStep }: LiquidSource,
+  spread: number,
+  size: number,
+  seconds: number,
+  arms: Float32Array,
+  bends: Float32Array,
+) {
+  for (let n = 0; n < ARMS; n++) {
+    const angle = firstArm + n * armStep + (random(n + 1) - 0.5) * 0.13;
+    const grown = clamp((spread - random(n + 9) * 0.12) / 0.66);
+    const length = size * 0.6 + 1000 * (0.62 + 0.5 * random(n + 4)) * grown ** 1.7;
+    const thickness = (10 + 16 * random(n + 3)) * (1 + spread);
+    arms.set([Math.cos(angle), Math.sin(angle), length, thickness], n * 4);
+    const bend = (random(n + 6) - 0.5) * 150 * Math.min(length / 500, 1);
+    const dropSize = length >= 60 ? 3 + 5 * random(n + 2) : 0;
+    bends.set([bend, n + seconds * 2.2, 34 + 20 * random(n + 7), dropSize], n * 4);
+  }
+}
 
 export function createLiquid(
   gl: GL,
@@ -29,14 +57,20 @@ export function createLiquid(
   gl.uniform2f(setting('screen'), screen.width, screen.height);
   gl.uniform1f(setting('D'), gl.drawingBufferWidth / screen.width);
   gl.uniform2f(setting('C'), source.x, source.y);
-  gl.uniform2f(setting('ar'), source.firstArm, source.armStep);
-  gl.uniform1f(setting('rr'), Math.hypot(screen.width, screen.height) * 1.05);
+  const whole = Math.hypot(screen.width, screen.height) * 1.05;
+  const arms = new Float32Array(ARMS * 4);
+  const bends = new Float32Array(ARMS * 4);
 
   return (look: LiquidLook, seconds: number) => {
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform1f(setting('p'), look.spread);
+    const size = 11 + whole * clamp((look.spread - 0.22) / 0.78) ** 2.2;
+    placeArms(source, look.spread, size, seconds, arms, bends);
+    gl.uniform4fv(setting('A'), arms);
+    gl.uniform4fv(setting('B'), bends);
+    gl.uniform1f(setting('co'), size);
+    gl.uniform1f(setting('edge'), look.spread < 0.99 ? 1 : 0);
     gl.uniform1f(setting('t'), seconds);
     gl.uniform1f(setting('z'), look.shine);
     gl.uniform1f(setting('al'), look.opacity);
