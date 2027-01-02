@@ -9,6 +9,7 @@ import { bodyFor } from '@/gym/exercise-body';
 import { ExerciseHistory } from '@/gym/ExerciseHistory';
 import { Loading } from '@/gym/Loading';
 import { useExercises } from '@/gym/queries';
+import { language } from '@/i18n/language';
 import { fontSize, spacing, themed } from '@/theme';
 
 export default function ExerciseDetail() {
@@ -19,6 +20,10 @@ export default function ExerciseDetail() {
   const exercise = query.byId.get(exerciseId);
 
   const body = useMemo(() => bodyFor(exercise, null), [exercise]);
+
+  // In Urdu the steps are in Urdu; the names of the exercises stay as people say them (FR-7.9).
+  const urduSteps = language === 'ur' ? exercise?.howToUr : undefined;
+  const steps = urduSteps?.length ? urduSteps : (exercise?.howTo ?? []);
 
   return (
     <TitledScreen title={exercise?.name ?? t('gym.unknownExercise')} body={body}>
@@ -38,12 +43,12 @@ export default function ExerciseDetail() {
               })}
             </Text>
           ) : null}
-          {exercise.howTo.length > 0 ? (
+          {steps.length > 0 ? (
             <View style={styles.steps}>
               <Text style={styles.heading} accessibilityRole="header">
                 {t('gym.exercises.howTo')}
               </Text>
-              {exercise.howTo.map((step, i) => (
+              {steps.map((step, i) => (
                 <Text key={i} style={styles.text}>
                   {t('gym.exercises.step', { number: i + 1, step })}
                 </Text>

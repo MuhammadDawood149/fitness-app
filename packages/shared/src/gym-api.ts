@@ -49,6 +49,8 @@ export const exerciseSchema = z.object({
   type: exerciseTypeSchema,
   loadType: loadTypeSchema,
   howTo: z.array(z.string()),
+  /** The same steps in Urdu (FR-7.9); empty or missing: only in English. */
+  howToUr: z.array(z.string()).optional(),
   jointTags: z.array(jointSchema),
 });
 export type Exercise = z.infer<typeof exerciseSchema>;

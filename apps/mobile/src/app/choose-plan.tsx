@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { equipmentSchema } from '@easyfit/shared';
 import type { Equipment, Template } from '@easyfit/shared';
 import { TitledScreen } from '@/food/TitledScreen';
+import { inLanguage } from '@/i18n/names';
 import { Chips } from '@/gym/Chips';
 import { Loading } from '@/gym/Loading';
 import { closestDays } from '@/gym/plan';
@@ -105,16 +106,16 @@ function TemplateRow({ template }: { template: Template }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={template.name}
+      accessibilityLabel={inLanguage(template.name)}
       accessibilityHint={line}
       onPress={() =>
         router.push({ pathname: '/plan-preview', params: { templateId: template.id } })
       }
       style={({ pressed }) => [styles.template, pressed && styles.pressed]}
     >
-      <Text style={styles.name}>{template.name}</Text>
+      <Text style={styles.name}>{inLanguage(template.name)}</Text>
       <Text style={styles.muted}>{line}</Text>
-      <Text style={styles.muted}>{template.description}</Text>
+      <Text style={styles.muted}>{inLanguage(template.description)}</Text>
     </Pressable>
   );
 }

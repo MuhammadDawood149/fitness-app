@@ -6,6 +6,7 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { IconButton } from '@/components/IconButton';
 import { TitledScreen } from '@/food/TitledScreen';
+import { inLanguage } from '@/i18n/names';
 import { Loading } from '@/gym/Loading';
 import { otherMonth, useMonth } from '@/gym/past';
 import { useToday } from '@/lib/dates';
@@ -45,7 +46,7 @@ export default function WorkoutHistory() {
             onPress={() => router.push({ pathname: '/past-workout', params: { id } })}
             style={({ pressed }) => [styles.card, pressed && styles.pressed]}
           >
-            <Text style={styles.name}>{name}</Text>
+            <Text style={styles.name}>{inLanguage(name)}</Text>
             <Text style={styles.muted}>
               {t('gym.past.row', { day: formatDay(date), sets: count })}
             </Text>

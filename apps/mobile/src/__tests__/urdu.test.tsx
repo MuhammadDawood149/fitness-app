@@ -8,6 +8,7 @@ import i18n from '@/i18n';
 import en from '@/i18n/en.json';
 import { LanguageChoice, useAccountLanguage } from '@/i18n/LanguageChoice';
 import ur from '@/i18n/ur.json';
+import words from '@/i18n/words-ur.json';
 import { formatDay, formatNumber, weekdayName } from '@/lib/format';
 import { api, completedMe } from '@/testing/mock-api';
 import { fakeSession, readSavedSession } from '@/testing/mock-supabase';
@@ -65,6 +66,40 @@ describe('ur.json (NFR-7.1, T7-11)', () => {
       'progress.cm',
       'progress.nameCm',
     ]);
+  });
+});
+
+describe('names from the database (FR-7.8)', () => {
+  const { readFileSync } = jest.requireActual<{
+    readFileSync(path: string, encoding: 'utf8'): string;
+  }>('fs');
+  const lines = (path: string) =>
+    readFileSync(`../../supabase/${path}`, 'utf8')
+      .split(/\r?\n/)
+      .filter((line) => line.includes('|') && !line.startsWith('#'));
+  const known = new Set(Object.keys(words));
+
+  it('has an Urdu word for every serving', () => {
+    const servings = lines('food-list/foods.txt').flatMap((line) =>
+      (line.split('|')[2] ?? '').split(',').map((one) => one.slice(0, one.lastIndexOf('=')).trim()),
+    );
+    expect(servings.length).toBeGreaterThan(436);
+    expect(servings.filter((name) => !known.has(name))).toEqual([]);
+  });
+
+  it('has an Urdu word for every ready-made plan, its text and its days', () => {
+    const sql = readFileSync(
+      '../../supabase/migrations/20261229100000_exercises_and_templates.sql',
+      'utf8',
+    );
+    const rows = (table: string) =>
+      [...sql.matchAll(new RegExp(`insert into public.${table}[^;]*;`, 'g'))].join('\n');
+    const texts = [...(rows('workout_templates') + rows('template_days')).matchAll(/'([^']+)'/g)]
+      .map(([, text = '']) => text)
+      // The ids and the fixed words, such as 'full_gym'.
+      .filter((text) => /^[A-Z]/.test(text));
+    expect(texts.length).toBeGreaterThan(30);
+    expect(texts.filter((name) => !known.has(name))).toEqual([]);
   });
 });
 

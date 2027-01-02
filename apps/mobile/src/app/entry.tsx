@@ -13,7 +13,7 @@ import { AmountPicker } from '@/food/AmountPicker';
 import { entriesOf } from '@/food/day';
 import { LoadProblem } from '@/food/LoadProblem';
 import { useMealParams } from '@/food/params';
-import { useDay, useDeleteEntry, useFood, useUpdateEntry } from '@/food/queries';
+import { useDay, useDeleteEntry, useFood, useFoodName, useUpdateEntry } from '@/food/queries';
 import { goBack, TitledScreen } from '@/food/TitledScreen';
 import { apiErrorKey } from '@/lib/api-errors';
 import { useColors } from '@/theme';
@@ -21,6 +21,7 @@ import { useColors } from '@/theme';
 export default function EditEntry() {
   const colors = useColors();
   const { t } = useTranslation();
+  const foodName = useFoodName();
   const { date } = useMealParams();
   const { entryId } = useLocalSearchParams<{ entryId: string }>();
   const day = useDay(date);
@@ -33,7 +34,7 @@ export default function EditEntry() {
   const ready = opened && (opened.foodId === null || !food.isPending);
 
   return (
-    <TitledScreen title={opened?.foodName ?? t('food.entry.title')}>
+    <TitledScreen title={opened ? foodName(opened.foodId, opened.foodName) : t('food.entry.title')}>
       {day.isError && !opened ? <LoadProblem query={day} /> : null}
       {day.data && !opened ? <Notice kind="error" message={t('food.entry.missing')} /> : null}
       {ready ? <EditForm entry={opened} servings={food.data?.servings ?? []} /> : null}
@@ -46,6 +47,7 @@ export default function EditEntry() {
 
 function EditForm({ entry, servings }: { entry: Entry; servings: Serving[] }) {
   const { t } = useTranslation();
+  const foodName = useFoodName();
   const [meal, setMeal] = useState<Meal>(entry.meal);
   const picked = useAmount(servings, entry);
   // What the form started with: an amount that wasn't touched isn't sent.
@@ -89,7 +91,10 @@ function EditForm({ entry, servings }: { entry: Entry; servings: Serving[] }) {
             onSuccess: () =>
               router.dismissTo({
                 pathname: '/home',
-                params: { removedId: entry.id, removedName: entry.foodName },
+                params: {
+                  removedId: entry.id,
+                  removedName: foodName(entry.foodId, entry.foodName),
+                },
               }),
           })
         }

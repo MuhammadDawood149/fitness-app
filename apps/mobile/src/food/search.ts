@@ -13,6 +13,8 @@ type Item = {
   food: Food;
   /** The name and the other names, in the simple spelling. */
   all: string[];
+  /** The name in English and in Urdu script. */
+  first: string[];
   names: string;
   trigrams: string[];
   /** The same as they are really written: a typing mistake may be closer to that. */
@@ -60,10 +62,12 @@ function similarity(wanted: Set<string>, trigrams: string[]): number {
 /** Prepares the foods once, so each search is fast. */
 export function makeIndex(own: Food[], system: SystemFood[]): Item[] {
   const item = (food: Food, aliases: string[]): Item => {
-    const all = [food.name, ...aliases].map(foldSpelling);
+    const urdu = food.nameUr ? [food.nameUr] : [];
+    const all = [food.name, ...aliases, ...urdu].map(foldSpelling);
     const names = all.join(' ');
     const written = trigramsOf([food.name, ...aliases].join(' ').toLowerCase());
-    return { food, all, names, trigrams: trigramsOf(names), written };
+    const first = [food.name, ...urdu].map(foldSpelling);
+    return { food, all, first, names, trigrams: trigramsOf(names), written };
   };
   return [
     ...own.map((food) => item(food, [])),
@@ -81,7 +85,7 @@ export function searchIndex(index: Item[], text: string): Food[] {
       const alike = similarity(wanted, item.trigrams);
       return {
         ...item,
-        starts: item.all[0]?.startsWith(term) ?? false,
+        starts: item.first.some((name) => name.startsWith(term)),
         whole: item.all.includes(term),
         contains,
         alike: contains ? alike : Math.max(alike, similarity(typed, item.written)),

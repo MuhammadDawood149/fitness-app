@@ -1,7 +1,7 @@
 -- Phase 2: the exercise library and the templates that ship with the app (FR-2.1, FR-2.4).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(12);
+select plan(13);
 
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000a', 'a@test.local');
 set local role authenticated;
@@ -11,6 +11,9 @@ select cmp_ok((select count(*)::int from public.exercises), '>=', 80, 'FR-2.1: a
 select is_empty(
   $$ select name from public.exercises where cardinality(how_to) not between 3 and 5 $$,
   'FR-2.1: every exercise has 3 to 5 steps');
+select is_empty(
+  $$ select name from public.exercises where cardinality(how_to_ur) <> cardinality(how_to) $$,
+  'FR-7.9: every step is there in Urdu too');
 select is_empty(
   $$ select lower(name) from public.exercises group by lower(name) having count(*) > 1 $$,
   'no exercise is listed twice');

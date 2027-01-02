@@ -18,7 +18,7 @@ import { DaySummary, EatenNotes } from '@/food/DaySummary';
 import { LoadProblem } from '@/food/LoadProblem';
 import { MealCard } from '@/food/MealCard';
 import { useWaiting } from '@/food/offline';
-import { useDay, useDismissRefused, useRestoreEntry } from '@/food/queries';
+import { useDay, useDismissRefused, useFoodName, useRestoreEntry } from '@/food/queries';
 import { TodayCard } from '@/gym/TodayCard';
 import { apiErrorKey } from '@/lib/api-errors';
 import { useToday } from '@/lib/dates';
@@ -48,6 +48,7 @@ export default function Home() {
   const styles = useStyles();
   const colors = useColors();
   const { t } = useTranslation();
+  const foodName = useFoodName();
   const maintenance = useAppConfig()?.maintenance === true;
   const me = useMe().data;
   const today = useToday();
@@ -171,7 +172,10 @@ export default function Home() {
         <View key={body.id} style={styles.refused}>
           <Notice
             kind="error"
-            message={t('offline.refused', { name: food.name, day: formatDay(body.date) })}
+            message={t('offline.refused', {
+              name: foodName(food.id, food.name),
+              day: formatDay(body.date),
+            })}
           />
           <Button
             label={t('offline.dismiss')}

@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/Text';
 import { useTranslation } from 'react-i18next';
 import type { Plan } from '@easyfit/shared';
+import { inLanguage } from '@/i18n/names';
 import { weekdayName } from '@/lib/format';
 import type { DayState } from './progress';
 import { fontSize, spacing, themed } from '@/theme';
@@ -23,11 +24,12 @@ export function WeekStrip({ days, today, stateOf }: Props) {
     <View>
       {[1, 2, 3, 4, 5, 6, 7].map((weekday) => {
         const day = days.find((d) => d.weekday === weekday);
+        const workout = day ? inLanguage(day.name) : t('gym.restDay');
         const state = day && stateOf(day);
         const status = !state || state === 'open' ? null : t(`gym.status.${state}`);
         const planned = t('day.named', {
           name: weekdayName(weekday),
-          date: day?.name ?? t('gym.restDay'),
+          date: workout,
         });
         return (
           <View
@@ -43,7 +45,7 @@ export function WeekStrip({ days, today, stateOf }: Props) {
               style={[styles.label, styles.workout, weekday === today && styles.now]}
               numberOfLines={1}
             >
-              {status ?? day?.name ?? t('gym.restDay')}
+              {status ?? workout}
             </Text>
           </View>
         );

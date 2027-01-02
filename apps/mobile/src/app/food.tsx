@@ -12,7 +12,7 @@ import type { StartAmount } from '@/food/amount';
 import { AmountPicker } from '@/food/AmountPicker';
 import { LoadProblem } from '@/food/LoadProblem';
 import { useMealParams } from '@/food/params';
-import { useAddEntry, useFavourites, useFood, useSetFavourite } from '@/food/queries';
+import { useAddEntry, useFavourites, useFood, useFoodName, useSetFavourite } from '@/food/queries';
 import { TitledScreen } from '@/food/TitledScreen';
 import { apiErrorKey } from '@/lib/api-errors';
 import { useWatchedFood } from '@/suggestions/queries';
@@ -21,11 +21,12 @@ import { fontSize, themed, useColors } from '@/theme';
 export default function FoodDetail() {
   const colors = useColors();
   const { t } = useTranslation();
+  const foodName = useFoodName();
   const { foodId } = useLocalSearchParams<{ foodId: string }>();
   const food = useFood(foodId);
 
   return (
-    <TitledScreen title={food.data?.name ?? ''}>
+    <TitledScreen title={food.data ? foodName(food.data.id, food.data.name) : ''}>
       {food.isError && !food.data ? <LoadProblem query={food} /> : null}
       {food.isPending ? (
         <ActivityIndicator color={colors.primary} accessibilityLabel={t('app.loading')} />

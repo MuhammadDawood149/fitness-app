@@ -7,6 +7,7 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { weekdayOf } from '@easyfit/shared';
 import { Button } from '@/components/Button';
+import { inLanguage } from '@/i18n/names';
 import { fontSize, radius, spacing, touchSize, themed } from '@/theme';
 import { dayState } from './progress';
 import { useGymAnswers, useKnownPlan, useWeek } from './queries';
@@ -27,7 +28,7 @@ export function TodayCard({ today }: { today: string }) {
       <View style={styles.card}>
         <View style={styles.open}>
           <Text style={styles.muted}>{t('gym.goingOn')}</Text>
-          <Text style={styles.title}>{ongoing.name}</Text>
+          <Text style={styles.title}>{inLanguage(ongoing.name)}</Text>
         </View>
         <Button label={t('gym.continue')} large onPress={() => router.push('/workout')} />
       </View>
@@ -40,7 +41,7 @@ export function TodayCard({ today }: { today: string }) {
   let title = t('gym.today.none');
   let detail: string | null = t('gym.today.noneHint');
   if (day) {
-    title = day.name;
+    title = inLanguage(day.name);
     detail = done ? t('gym.status.done') : t('gym.exerciseCount', { count: day.exercises.length });
   } else if (plan) {
     title = t('gym.restDay');
@@ -63,7 +64,7 @@ export function TodayCard({ today }: { today: string }) {
       {day && start && !done && day.exercises.length > 0 ? (
         <Button
           label={t('gym.startDay')}
-          spokenLabel={t('gym.startNamed', { name: day.name })}
+          spokenLabel={t('gym.startNamed', { name: inLanguage(day.name) })}
           large
           onPress={() => start(day)}
         />

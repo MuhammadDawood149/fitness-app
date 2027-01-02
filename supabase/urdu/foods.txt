@@ -1,0 +1,486 @@
+# The Urdu name of every system food (FR-7.8): English name | Urdu name.
+# First draft by the team; a native Urdu speaker must read it before launch (section 3.1).
+
+## Pakistani: breads
+Chapati (whole wheat) | روٹی (چپاتی)
+Tandoori roti | تندوری روٹی
+Naan | نان
+Roghni naan | روغنی نان
+Garlic naan | لہسن نان
+Keema naan | قیمہ نان
+Kulcha | کلچہ
+Sheermal | شیرمال
+Taftan | تافتان
+Paratha (plain) | سادہ پراٹھا
+Lachha paratha | لچھا پراٹھا
+Aloo paratha | آلو پراٹھا
+Mooli paratha | مولی پراٹھا
+Gobi paratha | گوبھی پراٹھا
+Keema paratha | قیمہ پراٹھا
+Egg paratha | انڈا پراٹھا
+Puri | پوری
+Bhatura | بھٹورا
+Makai ki roti | مکئی کی روٹی
+Bajra roti | باجرے کی روٹی
+Jowar roti | جوار کی روٹی
+Missi roti | مسی روٹی
+Rice flour roti | چاول کے آٹے کی روٹی
+
+## Pakistani: rice dishes
+Boiled rice | ابلے چاول
+Chicken biryani | چکن بریانی
+Beef biryani | بیف بریانی
+Mutton biryani | مٹن بریانی
+Sindhi biryani | سندھی بریانی
+Vegetable biryani | سبزی بریانی
+Chicken pulao | چکن پلاؤ
+Beef yakhni pulao | بیف یخنی پلاؤ
+Mutton pulao | مٹن پلاؤ
+Kabuli pulao | کابلی پلاؤ
+Chana pulao | چنا پلاؤ
+Matar pulao | مٹر پلاؤ
+Tahiri | تہری
+Daal chawal | دال چاول
+Khichdi | کھچڑی
+Zeera rice | زیرہ چاول
+Chicken fried rice | چکن فرائیڈ رائس
+Zarda | زردہ
+
+## Pakistani: chicken dishes
+Chicken karahi | چکن کڑاہی
+White chicken karahi | سفید چکن کڑاہی
+Chicken handi | چکن ہانڈی
+Chicken salan | چکن سالن
+Aloo chicken | آلو چکن
+Chicken korma | چکن قورمہ
+Chicken jalfrezi | چکن جلفریزی
+Chicken qeema | چکن قیمہ
+Butter chicken | بٹر چکن
+Palak chicken | پالک چکن
+Chicken tikka | چکن تکہ
+Malai boti | ملائی بوٹی
+Tandoori chicken | تندوری چکن
+Chicken broast | چکن بروسٹ
+Chargha | چرغہ
+Chicken steam roast | چکن اسٹیم روسٹ
+Chicken manchurian | چکن منچورین
+Chicken shashlik | چکن شاشلک
+Chicken liver masala | چکن کلیجی مصالحہ
+Pota kaleji | پوٹا کلیجی
+
+## Pakistani: beef and mutton dishes
+Beef nihari | بیف نہاری
+Haleem | حلیم
+Chicken haleem | چکن حلیم
+Paya | پائے
+Mutton karahi | مٹن کڑاہی
+Beef karahi | بیف کڑاہی
+Namkeen gosht | نمکین گوشت
+Mutton korma | مٹن قورمہ
+Beef korma | بیف قورمہ
+Beef salan | بیف سالن
+Mutton salan | مٹن سالن
+Aloo gosht | آلو گوشت
+Palak gosht | پالک گوشت
+Bhindi gosht | بھنڈی گوشت
+Shaljam gosht | شلجم گوشت
+Lauki gosht | لوکی گوشت
+Daal gosht | دال گوشت
+Achar gosht | اچار گوشت
+Qeema | قیمہ
+Aloo qeema | آلو قیمہ
+Matar qeema | مٹر قیمہ
+Karela qeema | کریلا قیمہ
+Shimla mirch qeema | شملہ مرچ قیمہ
+Kofta curry | کوفتہ سالن
+Nargisi kofta | نرگسی کوفتہ
+Mutton kaleji | مٹن کلیجی
+Maghaz masala | مغز مصالحہ
+Gurda kapura | گردہ کپورہ
+Ojri | اوجھڑی
+
+## Pakistani: barbecue and kebabs
+Seekh kebab (beef) | بیف سیخ کباب
+Chicken seekh kebab | چکن سیخ کباب
+Shami kebab | شامی کباب
+Chapli kebab | چپلی کباب
+Beef bihari boti | بیف بہاری بوٹی
+Beef tikka | بیف تکہ
+Mutton chops | مٹن چانپ
+Mutton leg roast | مٹن ران روسٹ
+Sajji | سجی
+Gola kebab | گولا کباب
+Aloo tikki | آلو ٹکی
+Chicken roll paratha | چکن رول پراٹھا
+Seekh kebab roll | سیخ کباب رول
+Chicken shawarma | چکن شوارما
+Bun kebab | بن کباب
+Zinger burger | زنگر برگر
+
+## Pakistani: fish and seafood
+Fried fish (Lahori) | لاہوری تلی مچھلی
+Fish curry | مچھلی کا سالن
+Grilled fish (tandoori) | تندوری مچھلی
+Prawn karahi | جھینگا کڑاہی
+
+## Pakistani: daal and beans
+Daal masoor | دال مسور
+Daal chana | دال چنا
+Daal moong | دال مونگ
+Daal mash | دال ماش
+Mixed daal | مکس دال
+Daal tarka (toor) | تڑکا دال (ارہر)
+Daal makhni | دال مکھنی
+Sabut masoor | ثابت مسور
+Chana masala | چنا مصالحہ
+Kala chana | کالے چنے
+Murgh cholay | مرغ چھولے
+Lobia | لوبیا
+Rajma | راجما
+Kadhi pakora | کڑھی پکوڑا
+
+## Pakistani: vegetable dishes
+Aloo gobi | آلو گوبھی
+Aloo palak | آلو پالک
+Aloo matar | آلو مٹر
+Aloo methi | آلو میتھی
+Aloo baingan | آلو بینگن
+Aloo ki bhujia | آلو کی بھجیا
+Aloo shorba | آلو شوربہ
+Bhindi masala | بھنڈی مصالحہ
+Baingan bharta | بینگن بھرتہ
+Karela | کریلا
+Lauki | لوکی
+Tori | توری
+Tinday | ٹینڈے
+Petha kaddu | پیٹھا کدو
+Saag (sarson) | سرسوں کا ساگ
+Palak | پالک
+Palak paneer | پالک پنیر
+Matar paneer | مٹر پنیر
+Mixed vegetables | مکس سبزی
+Cabbage curry | بند گوبھی کا سالن
+Gajar matar | گاجر مٹر
+Shaljam | شلجم
+Arvi | اروی
+Shimla mirch aloo | شملہ مرچ آلو
+
+## Pakistani: eggs and breakfast
+Pakistani omelette | پاکستانی آملیٹ
+Fried egg | تلا ہوا انڈا
+Boiled egg | ابلا ہوا انڈا
+Anda curry | انڈے کا سالن
+Khagina | خاگینہ
+Halwa puri | حلوہ پوری
+Sooji ka halwa | سوجی کا حلوہ
+Daliya | دلیہ
+Besan ka cheela | بیسن کا چیلا
+French toast (Pakistani) | میٹھا ٹوسٹ
+
+## Pakistani: snacks and street food
+Samosa (potato) | آلو سموسہ
+Samosa (mince) | قیمہ سموسہ
+Chicken roll (fried) | تلا ہوا چکن رول
+Pakora | پکوڑے
+Kachori | کچوری
+Chana chaat | چنا چاٹ
+Fruit chaat | فروٹ چاٹ
+Dahi bhalla | دہی بھلے
+Gol gappay | گول گپے
+Papri chaat | پاپڑی چاٹ
+Chaat samosa | سموسہ چاٹ
+Nimco | نمکو
+Sev | سیو
+Roasted chickpeas | بھنے چنے
+Namak pare | نمک پارے
+Shakar pare | شکر پارے
+Bhutta | بھٹہ
+Papad | پاپڑ
+Daal seviyan | دال سویاں
+
+## Pakistani: soups, sides and chutneys
+Yakhni (chicken soup) | چکن یخنی
+Chicken corn soup | چکن کارن سوپ
+Hot and sour soup | ہاٹ اینڈ سار سوپ
+Raita | رائتہ
+Dahi (plain yogurt) | دہی
+Kachumber salad | کچومر سلاد
+Mint chutney | پودینے کی چٹنی
+Imli chutney | املی کی چٹنی
+Mango pickle | آم کا اچار
+Mango chutney (sweet) | آم کی میٹھی چٹنی
+Garlic chutney | لہسن کی چٹنی
+
+## Pakistani: sweets
+Kheer | کھیر
+Firni | فرنی
+Seviyan | سویاں
+Seviyan (dry) | خشک سویاں
+Gajar ka halwa | گاجر کا حلوہ
+Lauki ka halwa | لوکی کا حلوہ
+Chana daal halwa | چنے کی دال کا حلوہ
+Gulab jamun | گلاب جامن
+Jalebi | جلیبی
+Barfi | برفی
+Besan laddu | بیسن کے لڈو
+Motichoor laddu | موتی چور لڈو
+Ras malai | رس ملائی
+Rasgulla | رس گلہ
+Shahi tukray | شاہی ٹکڑے
+Kulfi | قلفی
+Falooda | فالودہ
+Rabri | ربڑی
+Sohan halwa | سوہن حلوہ
+Patisa | پتیسہ
+Panjiri | پنجیری
+Gajak | گجک
+Chikki | چکی
+Trifle | ٹرائفل
+Fruit custard | فروٹ کسٹرڈ
+
+## Pakistani: drinks
+Chai with sugar | چینی والی چائے
+Chai without sugar | بغیر چینی کی چائے
+Doodh patti | دودھ پتی
+Kashmiri chai | کشمیری چائے
+Kahwa | قہوہ
+Lassi (sweet) | میٹھی لسی
+Lassi (salted) | نمکین لسی
+Mango lassi | آم کی لسی
+Mango shake | مینگو شیک
+Banana shake | کیلے کا شیک
+Apple shake | سیب کا شیک
+Dates shake | کھجور کا شیک
+Rooh Afza with water | روح افزا پانی کے ساتھ
+Rooh Afza with milk | روح افزا دودھ کے ساتھ
+Shikanjabeen | شکنجبین
+Sugarcane juice | گنے کا رس
+Sattu | ستو
+Thandai | ٹھنڈائی
+Imli aloo bukhara sharbat | املی آلو بخارا شربت
+
+## Everyday: fruit
+Apple | سیب
+Banana | کیلا
+Mango | آم
+Orange | مالٹا
+Kinnow | کینو
+Guava | امرود
+Grapes | انگور
+Watermelon | تربوز
+Melon | خربوزہ
+Pomegranate | انار
+Papaya | پپیتا
+Pear | ناشپاتی
+Peach | آڑو
+Plum | آلو بخارا
+Apricot | خوبانی
+Strawberries | اسٹرابیری
+Pineapple | انناس
+Kiwi | کیوی
+Cherries | چیری
+Lychee | لیچی
+Persimmon | جاپانی پھل
+Loquat | لوکاٹ
+Ber | بیر
+Avocado | ایواکاڈو
+Dates | کھجور
+Dates (large, medjool) | مجدول کھجور (بڑی)
+Dried figs | خشک انجیر
+Raisins | کشمش
+Dried apricots | خشک خوبانی
+Coconut (fresh) | تازہ ناریل
+
+## Everyday: vegetables and salad
+Cucumber | کھیرا
+Tomato | ٹماٹر
+Onion (raw) | کچی پیاز
+Carrot (raw) | کچی گاجر
+Radish | مولی
+Beetroot (raw) | کچا چقندر
+Lettuce | سلاد پتہ
+Capsicum (raw) | کچی شملہ مرچ
+Cabbage (raw) | کچی بند گوبھی
+Broccoli (cooked) | پکی بروکلی
+Spinach (boiled) | ابلی پالک
+Green peas (boiled) | ابلے مٹر
+Sweet corn (boiled) | ابلی مکئی
+Mushrooms (raw) | کچے مشروم
+Potato (boiled) | ابلا آلو
+Potato (baked) | بیک کیا ہوا آلو
+Mashed potato | میش کیا ہوا آلو
+Sweet potato (boiled) | ابلی شکرقندی
+Kale (raw) | کچا کیل
+Celery | اجمود
+Russian salad | رشین سلاد
+Coleslaw | کول سلا
+
+## Everyday: grains, bread and cereal
+Brown rice (cooked) | پکے براؤن چاول
+Pasta (cooked) | پکا پاستا
+Egg noodles (cooked) | پکے نوڈلز
+Quinoa (cooked) | پکا کینوا
+Couscous (cooked) | پکا کسکس
+Barley (cooked) | پکے جو
+Bulgur wheat (cooked) | پکا گندم کا دلیہ
+White bread | سفید ڈبل روٹی
+Brown bread | براؤن ڈبل روٹی
+Pita bread | پیٹا بریڈ
+Burger bun | برگر بن
+Oats (dry) | خشک جئی
+Oatmeal cooked with water | پانی میں پکی جئی
+Oatmeal cooked with milk | دودھ میں پکی جئی
+Corn flakes | کارن فلیکس
+Bran flakes | بران فلیکس
+Granola | گرینولا
+Croissant | کروسان
+Pancake | پین کیک
+Waffle | وافل
+
+## Everyday: meat, fish and eggs
+Chicken breast (roasted, no skin) | روسٹ چکن بریسٹ (بغیر کھال)
+Chicken thigh (roasted, no skin) | روسٹ چکن ران (بغیر کھال)
+Beef steak (grilled, lean) | بیف اسٹیک (گرل)
+Goat meat (roasted, lean) | بکرے کا گوشت (روسٹ)
+Lamb leg (roasted, lean) | دنبے کی ران (روسٹ)
+Turkey breast (roasted) | ٹرکی بریسٹ (روسٹ)
+Salmon (baked) | سامن مچھلی (بیک)
+Tilapia (baked) | تلاپیا مچھلی (بیک)
+Tuna (canned in water) | ٹونا (پانی میں، ڈبہ بند)
+Tuna (canned in oil) | ٹونا (تیل میں، ڈبہ بند)
+Shrimp (boiled) | ابلے جھینگے
+Chicken nuggets | چکن نگٹس
+Chicken sausage | چکن ساسیج
+Scrambled eggs | پھینٹے انڈے
+Plain omelette | سادہ آملیٹ
+Egg white | انڈے کی سفیدی
+Egg yolk | انڈے کی زردی
+
+## Everyday: beans, tofu and spreads
+Chickpeas (boiled) | ابلے سفید چنے
+Lentils (boiled) | ابلی دال
+Kidney beans (boiled) | ابلا راجما
+Mung beans (boiled) | ابلی مونگ
+Black-eyed beans (boiled) | ابلا لوبیا
+Soybeans (boiled) | ابلی سویابین
+Baked beans | بیکڈ بینز
+Tofu (firm) | ٹوفو
+Hummus | حمص
+Falafel | فلافل
+Peanut butter | پینٹ بٹر
+
+## Everyday: milk and cheese
+Milk (cow, whole) | گائے کا دودھ
+Buffalo milk | بھینس کا دودھ
+Goat milk | بکری کا دودھ
+Milk (low fat) | کم چکنائی والا دودھ
+Milk (skimmed) | بغیر چکنائی کا دودھ
+Milk powder (whole) | خشک دودھ
+Condensed milk | کنڈینسڈ ملک
+Chocolate milk | چاکلیٹ دودھ
+Soy milk | سویا دودھ
+Low-fat yogurt | کم چکنائی والا دہی
+Greek yogurt | گریک یوگرٹ
+Greek yogurt (fat free) | گریک یوگرٹ (بغیر چکنائی)
+Fruit yogurt | فروٹ یوگرٹ
+Paneer | پنیر
+Cheddar cheese | چیڈر چیز
+Cheese slice (processed) | چیز سلائس
+Mozzarella cheese | موزریلا چیز
+Cottage cheese | کاٹیج چیز
+Cream cheese | کریم چیز
+Feta cheese | فیٹا چیز
+Cream (fresh) | تازہ کریم
+
+## Everyday: fats, sugar and sauces
+Cooking oil | کھانے کا تیل
+Olive oil | زیتون کا تیل
+Desi ghee | دیسی گھی
+Butter | مکھن
+Margarine | مارجرین
+Sugar | چینی
+Gur | گڑ
+Honey | شہد
+Jam | جیم
+Mayonnaise | مایونیز
+Tomato ketchup | ٹماٹو کیچپ
+Chilli sauce | چلی ساس
+Soy sauce | سویا ساس
+Barbecue sauce | باربی کیو ساس
+Olives | زیتون
+Chocolate syrup | چاکلیٹ سیرپ
+
+## Everyday: nuts and seeds
+Almonds | بادام
+Walnuts | اخروٹ
+Cashews | کاجو
+Pistachios | پستہ
+Peanuts (roasted) | بھنی مونگ پھلی
+Pine nuts | چلغوزہ
+Hazelnuts | فندق
+Mixed nuts | ملے جلے میوے
+Sesame seeds | تل
+Sunflower seeds | سورج مکھی کے بیج
+Pumpkin seeds | کدو کے بیج
+Chia seeds | چیا کے بیج
+Flaxseed | السی
+
+## Everyday: fast food and ready meals
+Cheese pizza | چیز پیزا
+Beef burger | بیف برگر
+Cheeseburger | چیز برگر
+Chicken burger | چکن برگر
+Fish burger | فش برگر
+Chicken strips | چکن اسٹرپس
+French fries | فرنچ فرائز
+Macaroni and cheese | میکرونی اور چیز
+Chicken chow mein | چکن چاؤمین
+White sauce pasta | وائٹ ساس پاستا
+Beef lasagne | بیف لازانیا
+Club sandwich | کلب سینڈوچ
+Chicken sandwich | چکن سینڈوچ
+Egg sandwich | انڈا سینڈوچ
+
+## Everyday: biscuits, cakes and snacks
+Rusk | رسک (پاپے)
+Butter biscuits | بٹر بسکٹ
+Chocolate chip cookies | چاکلیٹ چپ کوکیز
+Oatmeal cookies | جئی کے بسکٹ
+Salted crackers | نمکین بسکٹ
+Sponge cake | اسپنج کیک
+Pound cake | پاؤنڈ کیک
+Cheesecake | چیز کیک
+Muffin | مفن
+Doughnut | ڈونٹ
+Potato crisps | آلو کے چپس
+Tortilla chips | ٹورٹیلا چپس
+Popcorn (air-popped) | پاپ کارن
+Milk chocolate | ملک چاکلیٹ
+Dark chocolate | ڈارک چاکلیٹ
+Chocolate wafer bar | چاکلیٹ ویفر
+Granola bar | گرینولا بار
+Hard candy | سخت ٹافی
+Caramel toffee | کیریمل ٹافی
+Vanilla ice cream | ونیلا آئس کریم
+Chocolate ice cream | چاکلیٹ آئس کریم
+Custard | کسٹرڈ
+Chocolate pudding | چاکلیٹ پڈنگ
+Jelly | جیلی
+
+## Everyday: drinks
+Black tea without sugar | کالی چائے (بغیر چینی)
+Green tea without sugar | سبز چائے (بغیر چینی)
+Black coffee | بلیک کافی
+Coffee with milk and sugar | دودھ اور چینی والی کافی
+Cold coffee | کولڈ کافی
+Cola | کولا
+Diet cola | ڈائٹ کولا
+Lemon-lime soda | لیموں والی سوڈا
+Orange soda | اورنج سوڈا
+Energy drink | انرجی ڈرنک
+Orange juice | مالٹے کا جوس
+Apple juice | سیب کا جوس
+Mango juice (packed) | مینگو جوس (پیک)
+Chocolate milkshake | چاکلیٹ ملک شیک
+Coconut water | ناریل کا پانی
+Whey protein powder | وے پروٹین پاؤڈر

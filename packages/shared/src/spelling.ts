@@ -3,6 +3,13 @@
 // fold_spelling in the database does exactly the same (P7-D-1), so keep the two in step.
 
 const RULES: [RegExp, string][] = [
+  // An Arabic keyboard writes some Urdu letters with another sign, and the small marks above and
+  // below the letters are mostly left out.
+  [/\u064A/g, '\u06CC'],
+  [/\u0643/g, '\u06A9'],
+  [/[\u0647\u0629]/g, '\u06C1'],
+  [/\u0622/g, '\u0627'],
+  [/[\u064B-\u0652]/g, ''],
   [/aa/g, 'a'],
   [/ee/g, 'i'],
   [/oo/g, 'u'],

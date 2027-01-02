@@ -7,12 +7,24 @@ const { readFileSync } = jest.requireActual<{
   readFileSync(path: string, encoding: 'utf8'): string;
 }>('fs');
 
+const urdu = new Map(
+  readFileSync('../../supabase/urdu/foods.txt', 'utf8')
+    .split(/\r?\n/)
+    .filter((line) => line.includes('|') && !line.startsWith('#'))
+    .map((line) => line.split(' | ') as [string, string]),
+);
 const system = readFileSync('../../supabase/food-list/foods.txt', 'utf8')
   .split(/\r?\n/)
   .filter((line) => line.includes('|') && !line.startsWith('#'))
   .map((line) => {
     const [name = '', aliases = ''] = line.split('|').map((part) => part.trim());
-    return { ...biryani, id: name, name, aliases: aliases.split(/,\s*/).filter(Boolean) };
+    return {
+      ...biryani,
+      id: name,
+      name,
+      nameUr: urdu.get(name),
+      aliases: aliases.split(/,\s*/).filter(Boolean),
+    };
   });
 const index = makeIndex([], system);
 const names = (text: string, places = 20) =>
@@ -40,8 +52,19 @@ it.each([
 });
 
 it('T7-6: finds rice however it is written', () => {
-  for (const text of ['chawal', 'chaawal', 'chaval'])
+  for (const text of ['chawal', 'chaawal', 'chaval', 'چاول'])
     expect(names(text, 3)).toContain('Boiled rice');
+});
+
+it.each([
+  ['روٹی', 'Chapati (whole wheat)'],
+  ['بریانی', 'Chicken biryani'],
+  ['چائے', 'Chai with sugar'],
+  ['انڈا', 'Boiled egg'],
+  ['كيلا', 'Banana'], // typed on an Arabic keyboard
+  ['آم', 'Mango'],
+])('finds %s in Urdu letters (FR-7.10)', (text, name) => {
+  expect(names(text, 5)).toContain(name);
 });
 
 it('T7-7, NFR-7.4: at least 90 of 100 Roman Urdu words find the food in the first 3', () => {
