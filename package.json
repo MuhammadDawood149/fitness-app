@@ -4,6 +4,7 @@
   "type": "module",
   "workspaces": [
     "apps/mobile",
+    "apps/web",
     "packages/shared",
     "supabase/functions/api"
   ],

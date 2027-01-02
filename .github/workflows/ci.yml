@@ -34,6 +34,9 @@ jobs:
       - name: Tests
         run: npm test
 
+      - name: Website build
+        run: npm run build --workspace=apps/web
+
       - name: Deno check (Edge Function)
         run: npm run check:deno
 

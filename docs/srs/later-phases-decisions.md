@@ -92,6 +92,8 @@ These can't be decided or done by code alone. None of them blocks Phases 1 to 3.
 - P6-D-6 (FR-6.17): The oldest version that works and the maintenance notice are the optional secrets `MINIMUM_APP_VERSION` and `MAINTENANCE=on` of the Edge Function, so they change without a new release. If the answer doesn't come, the app works as always.
 - P6-D-7 (FR-6.8): Reminders are planned 14 days ahead, again each time the app is opened. Someone who stops using EasyFit gets no more after two weeks.
 - P6-D-8 (FR-6.8): Meal reminders are for lunch and dinner, and times change in steps of 30 minutes. With a limit of 3 a day, a third meal would hardly ever come.
+- P6-D-9 (FR-6.11, FR-6.12): The website is made of plain files (Next.js static export). The privacy policy and terms come from `docs/legal`, so there is one text. Until the app is on Google Play it says "Coming soon".
+- P6-D-10 (FR-6.14): Browsers may call only `DELETE /account` from another website, and it still needs the sign-in token. People who use Google sign in with Google there.
 
 ## Phase 7: Urdu
 

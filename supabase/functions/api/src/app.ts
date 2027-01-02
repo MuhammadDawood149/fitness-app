@@ -1,6 +1,7 @@
 // The Hono backend. This file builds the app but does not start a server,
 // so the same code runs on Deno (Edge Functions) and in Vitest (Node).
 import { Hono } from 'hono';
+import { cors } from 'hono/cors';
 import type { ApiError, ConfigResponse, HealthResponse } from '@easyfit/shared';
 import type { AppDeps } from './deps.ts';
 import type { Env } from './env.ts';
@@ -28,6 +29,17 @@ export function createApp(deps: AppDeps) {
 
   // GET /config – the oldest app that still works (FR-6.17). Also without sign-in.
   app.get('/config', (c) => c.json<ConfigResponse>(deps.config));
+
+  // The website may delete an account from a browser (FR-6.14). It still needs the sign-in token,
+  // so any address may ask.
+  app.use(
+    '/account',
+    cors({
+      origin: '*',
+      allowMethods: ['DELETE'],
+      allowHeaders: ['Authorization', 'Content-Type'],
+    }),
+  );
 
   // Every other route needs a valid sign-in token: "Authorization: Bearer <token>".
   app.use('*', async (c, next) => {
