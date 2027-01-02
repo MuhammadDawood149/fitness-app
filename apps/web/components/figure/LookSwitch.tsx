@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import { createLiquid, liquidAt } from '../../../mobile/src/body/liquid';
 import { isDark, wave } from './stage';
 
-const KEY = 'easyfit-look';
+const KEY = 'easyfit-look'; // Site.tsx reads it before the page is drawn
 const LONGEST_STEP = 0.2;
 
 export function LookSwitch({ label }: { label: string }) {
@@ -17,13 +17,6 @@ export function LookSwitch({ label }: { label: string }) {
     button.current?.setAttribute('aria-pressed', String(look === 'dark'));
   };
   useEffect(() => {
-    let saved: string | null = null;
-    try {
-      saved = localStorage.getItem(KEY);
-    } catch {
-      // Storage is off: follow the computer.
-    }
-    if (saved) show(saved);
     button.current?.setAttribute('aria-pressed', String(isDark()));
   }, []);
 

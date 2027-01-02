@@ -50,6 +50,9 @@ export const viewport: Viewport = {
   ],
 };
 
+/** Before anything is drawn, so dark pages don't start with a flash of light. */
+const SHOW_SAVED_LOOK = `try{var l=localStorage.getItem('easyfit-look');if(l)document.documentElement.dataset.look=l}catch(e){}`;
+
 /** The frame around every page. English and Urdu each have their own, for the direction. */
 export function Site({ language, children }: { language: Language; children: ReactNode }) {
   const { name, nav } = allTexts[language];
@@ -60,8 +63,10 @@ export function Site({ language, children }: { language: Language; children: Rea
       lang={language}
       dir={language === 'ur' ? 'rtl' : 'ltr'}
       className={`${barlow.variable} ${condensed.variable} ${nastaliq.variable}`}
+      suppressHydrationWarning // the script below adds the chosen look
     >
       <body>
+        <script dangerouslySetInnerHTML={{ __html: SHOW_SAVED_LOOK }} />
         <header>
           <Link href={to('')} className="name">
             {name}
