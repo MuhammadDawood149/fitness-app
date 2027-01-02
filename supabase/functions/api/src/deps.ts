@@ -9,6 +9,7 @@ import type {
   ExportResponse,
   FeedbackRequest,
   Goal,
+  Language,
   Pace,
   PlanChoice,
   Sex,
@@ -46,6 +47,7 @@ export interface ProfileRow {
   termsAcceptedAt: string;
   disclaimerAcceptedAt: string | null;
   weightDisplay: WeightDisplay;
+  language: Language | null;
 }
 
 export type NewProfile = Pick<

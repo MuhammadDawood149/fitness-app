@@ -1,6 +1,7 @@
-// Lets the user swipe a round knob from the left end of a button to the right end.
+// Lets the user swipe a round knob from the start of a button to the end: to the right, or in
+// Urdu to the left.
 import { useEffect, useState } from 'react';
-import { Animated, PanResponder, type LayoutChangeEvent } from 'react-native';
+import { Animated, I18nManager, PanResponder, type LayoutChangeEvent } from 'react-native';
 
 /** From here on, letting go finishes the swipe instead of taking it back. */
 const FAR_ENOUGH = 0.6;
@@ -17,6 +18,8 @@ type Options = {
 function createSwipe(first: Options) {
   let options = first;
   let width = 0;
+  /** 1 to the right, -1 to the left. */
+  const side = I18nManager.isRTL ? -1 : 1;
   const moved = new Animated.Value(0);
   const way = () => Math.max(width - options.size, 1);
   const back = () =>
@@ -25,15 +28,19 @@ function createSwipe(first: Options) {
   const { panHandlers } = PanResponder.create({
     // Only a move to the side is a swipe: up and down still scrolls the screen.
     onMoveShouldSetPanResponderCapture: (_, { dx, dy }) =>
-      !options.disabled && dx > TAP_MOVES && dx > Math.abs(dy) * 1.5,
-    onPanResponderMove: (_, { dx }) => moved.setValue(Math.min(Math.max(dx, 0), way())),
+      !options.disabled && dx * side > TAP_MOVES && dx * side > Math.abs(dy) * 1.5,
+    onPanResponderMove: (_, { dx }) =>
+      moved.setValue(Math.min(Math.max(dx * side, 0), way()) * side),
     onPanResponderRelease: (_, { dx, vx }) => {
-      const done = dx > way() * FAR_ENOUGH || (vx > 0.8 && dx > way() * 0.3);
+      const far = dx * side;
+      const done = far > way() * FAR_ENOUGH || (vx * side > 0.8 && far > way() * 0.3);
       if (!done || options.disabled) return back();
-      Animated.timing(moved, { toValue: way(), duration: 120, useNativeDriver: true }).start(() => {
-        if (!options.disabled) options.onDone();
-        back(); // for when the button stays on the screen
-      });
+      Animated.timing(moved, { toValue: way() * side, duration: 120, useNativeDriver: true }).start(
+        () => {
+          if (!options.disabled) options.onDone();
+          back(); // for when the button stays on the screen
+        },
+      );
     },
     onPanResponderTerminationRequest: () => false,
     onPanResponderTerminate: back,

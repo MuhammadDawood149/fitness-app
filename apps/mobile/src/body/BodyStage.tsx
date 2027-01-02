@@ -7,6 +7,7 @@ import { createAnimation } from './animate';
 import { Studio } from './Studio';
 import { countPicture, speed } from './speed';
 import { bodyFailed, getStage, useStage } from './stage';
+import { mirrored } from './mirrored';
 import { useCalm } from './use-calm';
 import { useColors, useLook } from '@/theme';
 
@@ -85,7 +86,7 @@ export function BodyStage() {
   const shrink = Math.min(MOST_DOTS_PER_POINT / PixelRatio.get(), 1);
   return (
     <View
-      style={[StyleSheet.absoluteFill, background]}
+      style={[StyleSheet.absoluteFill, background, mirrored]}
       pointerEvents="none"
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden

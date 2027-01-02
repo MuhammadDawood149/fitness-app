@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import {
   Dimensions,
+  I18nManager,
   PanResponder,
   Pressable,
   StyleSheet,
@@ -76,7 +77,8 @@ function createSlide(choose: (value: number) => void) {
       if (width === 0) return;
       // The bar is in the middle of the screen, with the same space on both sides.
       const left = (Dimensions.get('window').width - width) / 2;
-      const step = Math.ceil(((moveX - left) / width) * VALUES.length);
+      const along = (moveX - left) / width;
+      const step = Math.ceil((I18nManager.isRTL ? 1 - along : along) * VALUES.length);
       const next = Math.min(Math.max(step, 1), VALUES.length);
       if (next === last) return;
       last = next;

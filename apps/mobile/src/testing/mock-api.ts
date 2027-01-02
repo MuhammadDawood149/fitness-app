@@ -108,6 +108,7 @@ export const fullProfile: Profile = {
   termsAcceptedAt: '2026-12-01T09:00:00Z',
   disclaimerAcceptedAt: '2026-12-01T10:00:00Z',
   weightDisplay: 'number',
+  language: 'en',
 };
 
 export const fullGym: Gym = {
@@ -167,6 +168,7 @@ export function meAtStep(step: number, gym: Gym | null = step > 5 ? fullGym : nu
       onboardingCompletedAt: null,
       disclaimerAcceptedAt: null,
       weightDisplay: 'number',
+      language: null,
     },
     currentWeight: step > 2 ? { entryDate: '2026-12-01', weightKg: 70 } : null,
     gym,

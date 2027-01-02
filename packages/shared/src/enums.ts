@@ -41,6 +41,11 @@ export const planChoiceSchema = z.enum(['template', 'suggest']);
 export type PlanChoice = z.infer<typeof planChoiceSchema>;
 
 /** What Home shows of the weight (FR-3.4). */
+/** The language of the app (FR-7.1). */
+export const languages = ['en', 'ur'] as const;
+export const languageSchema = z.enum(languages);
+export type Language = z.infer<typeof languageSchema>;
+
 export const weightDisplays = ['number', 'trend', 'hidden'] as const;
 export const weightDisplaySchema = z.enum(weightDisplays);
 export type WeightDisplay = z.infer<typeof weightDisplaySchema>;

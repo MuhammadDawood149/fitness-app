@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { PixelRatio, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GLView, type ExpoWebGLRenderingContext } from 'expo-gl';
 import type { createLiquid, LiquidLook } from './liquid';
+import { mirrored } from './mirrored';
 import { holdBody } from './stage';
 import { clamp } from './vectors';
 
@@ -126,7 +127,7 @@ export function LiquidWave({ toNight, onCovered, onDone }: Props) {
   const shrink = Math.min(DOTS_PER_POINT / PixelRatio.get(), 1);
   return (
     <View
-      style={StyleSheet.absoluteFill}
+      style={[StyleSheet.absoluteFill, mirrored]}
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden
     >

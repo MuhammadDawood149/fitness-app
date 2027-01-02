@@ -60,7 +60,11 @@ export const radius = { md: 24, sheet: 32, pill: 999 } as const;
 
 export const fontSize = { small: 15, body: 17, title: 40, big: 62, hero: 92 } as const;
 
-export const font = { text: 'Barlow', headline: 'Barlow Condensed' } as const;
+export const font = {
+  text: 'Barlow',
+  headline: 'Barlow Condensed',
+  urdu: 'Noto Nastaliq Urdu',
+} as const;
 
 // Android's minimum comfortable touch size.
 export const touchSize = 48;

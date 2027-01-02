@@ -89,7 +89,8 @@ export function Ruler({ label, value, text, min, max, onChange }: Props) {
 
 const useStyles = themed((colors) =>
   StyleSheet.create({
-    row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+    // Numbers grow to the right, also in Urdu.
+    row: { direction: 'ltr', flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
     ruler: {
       flex: 1,
       height: HEIGHT,
