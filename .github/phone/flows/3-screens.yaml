@@ -4,10 +4,10 @@ appId: com.easyfitapp.mobile
 - extendedWaitUntil: { visible: 'kcal باقی', timeout: 60000 }
 - waitForAnimationToEnd: { timeout: 4000 }
 - takeScreenshot: out/20-home
-- swipe: { start: 50%, 80%, end: 50%, 25% }
+- swipe: { start: '50%, 80%', end: '50%, 25%' }
 - waitForAnimationToEnd: { timeout: 2000 }
 - takeScreenshot: out/21-home2
-- swipe: { start: 50%, 80%, end: 50%, 25% }
+- swipe: { start: '50%, 80%', end: '50%, 25%' }
 - waitForAnimationToEnd: { timeout: 2000 }
 - takeScreenshot: out/22-home3
 - tapOn: 'جم'
@@ -21,12 +21,12 @@ appId: com.easyfitapp.mobile
 - tapOn: 'جسم'
 - waitForAnimationToEnd: { timeout: 4000 }
 - takeScreenshot: out/25-body
-- swipe: { start: 50%, 80%, end: 50%, 25% }
+- swipe: { start: '50%, 80%', end: '50%, 25%' }
 - waitForAnimationToEnd: { timeout: 2000 }
 - takeScreenshot: out/26-body2
 - tapOn: 'آپ'
 - waitForAnimationToEnd: { timeout: 4000 }
 - takeScreenshot: out/27-you
-- swipe: { start: 50%, 80%, end: 50%, 25% }
+- swipe: { start: '50%, 80%', end: '50%, 25%' }
 - waitForAnimationToEnd: { timeout: 2000 }
 - takeScreenshot: out/28-you2

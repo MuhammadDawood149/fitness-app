@@ -1,6 +1,6 @@
 appId: com.easyfitapp.mobile
 ---
-- launchApp: { clearState: true, permissions: { all: allow } }
+- launchApp: { stopApp: true, permissions: { all: allow } }
 - extendedWaitUntil: { visible: 'ای میل استعمال کریں', timeout: 60000 }
 - waitForAnimationToEnd: { timeout: 5000 }
 - takeScreenshot: out/60-welcome
