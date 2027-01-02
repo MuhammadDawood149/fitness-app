@@ -114,6 +114,11 @@ jobs:
           nohup npx supabase functions serve > functions.log 2>&1 &
           wait_for_health 90 || { echo "The function did not start."; exit 1; }
 
+      # The sign-in service starts before the server with our email templates, and only tries again
+      # after 10 seconds.
+      - name: Wait for the email templates
+        run: sleep 15
+
       - name: API tests
         run: |
           set -o pipefail
