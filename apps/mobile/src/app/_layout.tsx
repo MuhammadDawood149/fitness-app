@@ -26,12 +26,19 @@ import { forgetDraft } from '@/gym/draft';
 import { useKeepPlan } from '@/gym/queries';
 import { useRestAlert } from '@/gym/rest-alert';
 import { useKeepWorkouts } from '@/gym/workouts';
+import { startCrashReports } from '@/lib/crash-reports';
 import { createQueryClient, useMe, useSavedMe } from '@/lib/queries';
 import { allowedOnboardingScreens, stepPath } from '@/onboarding/steps';
 import { useKeepChanges } from '@/progress/changes';
+import { CrashScreen } from '@/launch/CrashScreen';
 import { UpdateGate } from '@/launch/UpdateGate';
 import { useReminders } from '@/reminders/reminders';
 import { useLook } from '@/theme';
+
+startCrashReports();
+
+/** Expo Router shows it when a screen breaks. */
+export { CrashScreen as ErrorBoundary };
 
 // Screens have no background of their own here: the 3D body stands behind them (DS-4).
 const SCREEN_OPTIONS = {

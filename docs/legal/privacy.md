@@ -4,7 +4,7 @@ title: EasyFit Privacy Policy
 
 # EasyFit Privacy Policy
 
-Last updated: 30 December 2026
+Last updated: 2 January 2027
 
 EasyFit is a free fitness app. This page explains, in plain English, what information the app
 keeps about you, why, and how you can delete it.
@@ -76,6 +76,11 @@ That's all. We use your health information only to run the app for you.
   an encrypted database, so the app works without internet. Signing out deletes these copies. Only
   things that could not be sent yet stay, so they are not lost, until you sign in again.
 - Google sign-in is provided by **Google**, under Google's own privacy policy.
+- If the app breaks, it can send a short report to **Sentry**, a service that collects them for us:
+  the kind of mistake, the place in our code, and your phone's model and Android version. Your name,
+  email and anything you logged are left out.
+- The emails to confirm your address or choose a new password are sent by an email service, which
+  gets your email address for that.
 - We do not give your information to anyone else unless the law requires it.
 
 ## Keeping and deleting your information

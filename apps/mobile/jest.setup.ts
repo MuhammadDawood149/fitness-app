@@ -21,6 +21,9 @@ jest.mock('expo-notifications', () => ({
   AndroidImportance: {},
 }));
 
+// Tests never send crash reports.
+jest.mock('@sentry/react-native', () => ({ init: jest.fn(), captureException: jest.fn() }));
+
 beforeEach(() => {
   resetMockSupabase();
   resetMockApi();

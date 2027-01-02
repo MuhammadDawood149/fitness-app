@@ -34,7 +34,10 @@ export default function BodyTest() {
   const [night, setNight] = useState(false);
   const [wave, setWave] = useState(false);
   const [measured, setMeasured] = useState({ ...speed });
+  const [broken, setBroken] = useState(false);
   useBody(WISHES[name]);
+  // To try the crash reports (T6-11).
+  if (broken) throw new Error('Crash test for "Ali", 81.5 kg');
 
   useEffect(() => {
     const timer = setInterval(() => setMeasured({ ...speed }), 1000);
@@ -66,6 +69,7 @@ export default function BodyTest() {
       </View>
       <View style={styles.buttons}>
         <Button label={t('bodyTest.liquid')} onPress={() => setWave(true)} disabled={wave} />
+        <Button label={t('bodyTest.crash')} variant="danger" onPress={() => setBroken(true)} />
         <Button label={t('common.back')} variant="secondary" onPress={() => router.back()} />
       </View>
       {wave ? (
