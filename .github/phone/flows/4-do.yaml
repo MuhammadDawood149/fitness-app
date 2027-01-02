@@ -1,0 +1,26 @@
+appId: com.easyfitapp.mobile
+---
+- launchApp: { stopApp: true }
+- extendedWaitUntil: { visible: 'kcal باقی', timeout: 60000 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- tapOn: 'ڈارک موڈ'
+- waitForAnimationToEnd: { timeout: 8000 }
+- takeScreenshot: out/30-dark
+- tapOn: 'ڈارک موڈ'
+- waitForAnimationToEnd: { timeout: 8000 }
+- scrollUntilVisible: { element: 'روزانہ حال لکھیں', direction: DOWN, centerElement: true }
+# The swipe goes to the left in Urdu.
+- swipe: { from: 'روزانہ حال لکھیں', direction: LEFT, duration: 600 }
+- waitForAnimationToEnd: { timeout: 4000 }
+- takeScreenshot: out/31-checkin
+- tapOn: { text: 'توانائی: اچھا', optional: true }
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: out/32-rated
+- launchApp: { stopApp: true }
+- extendedWaitUntil: { visible: 'kcal باقی', timeout: 60000 }
+- scrollUntilVisible: { element: 'ناشتہ میں کھانا شامل کریں', direction: DOWN, centerElement: true }
+- tapOn: 'ناشتہ میں کھانا شامل کریں'
+- tapOn: 'کھانا تلاش کریں'
+- inputText: 'chaawal'
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: out/33-search

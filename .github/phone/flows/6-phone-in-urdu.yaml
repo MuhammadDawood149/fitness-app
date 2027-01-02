@@ -1,0 +1,10 @@
+appId: com.easyfitapp.mobile
+---
+- launchApp: { clearState: true, permissions: { all: allow } }
+- extendedWaitUntil: { visible: 'ای میل استعمال کریں', timeout: 60000 }
+- waitForAnimationToEnd: { timeout: 5000 }
+- takeScreenshot: out/60-welcome
+- tapOn: 'مجھے استعمال کی شرائط اور پرائیویسی پالیسی منظور ہیں'
+- tapOn: 'ای میل استعمال کریں'
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: out/61-email

@@ -9,7 +9,8 @@ adb logcat -c
 export MAESTRO_CLI_NO_ANALYTICS=1
 for f in .github/phone/flows/*.yaml; do
   n=$(basename $f .yaml)
-  [ $n = 7-dark-large ] && adb shell settings put system font_scale 1.3
+  [ $n = 5-large ] && adb shell settings put system font_scale 1.3
+  [ $n = 6-phone-in-urdu ] && adb shell settings put system font_scale 1.0 && adb shell cmd locale set-app-locales com.easyfitapp.mobile --locales ur-PK
   maestro test --test-output-dir out/$n $f > out/$n.txt 2>&1; echo "$n: exit $?"
   tail -15 out/$n.txt
   adb exec-out screencap -p > out/$n-end.png

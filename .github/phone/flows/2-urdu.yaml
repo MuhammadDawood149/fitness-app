@@ -1,0 +1,13 @@
+appId: com.easyfitapp.mobile
+---
+- launchApp: { stopApp: true }
+- extendedWaitUntil: { visible: 'kcal left', timeout: 60000 }
+- tapOn: 'You'
+- scrollUntilVisible: { element: 'اردو', direction: DOWN }
+- tapOn: 'اردو'
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: out/10-notice
+- tapOn: { text: '(?i)دوبارہ شروع کریں' }
+- extendedWaitUntil: { visible: 'kcal باقی', timeout: 60000 }
+- waitForAnimationToEnd: { timeout: 4000 }
+- takeScreenshot: out/11-home
