@@ -18,6 +18,7 @@ function env(name: string): string {
 
 const SUPABASE_URL = env('SUPABASE_URL');
 const ANON_KEY = env('SUPABASE_ANON_KEY');
+const MAIL_URL = 'http://127.0.0.1:54324'; // the test inbox of the local stack
 const API = `${SUPABASE_URL}/functions/v1/api`;
 const NO_SESSION = { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false };
 
@@ -317,6 +318,28 @@ describe('API tests on a real Supabase stack', () => {
     expect(hidden.body.foods).toHaveLength(first.body.foods.length - 1);
     await sql`update public.foods set is_hidden = false where id = ${systemFoodId}`;
     expect((await api('GET', known, { token: a.token })).body.foods).not.toBeNull();
+  });
+
+  it('T7-10: the password email is in the language of the account (FR-7.14)', async () => {
+    const subjectFor = async (user: TestUser) => {
+      const { error } = await user.db.auth.resetPasswordForEmail(user.email);
+      expect(error).toBeNull();
+      const inbox = `${MAIL_URL}/api/v1/search?query=${encodeURIComponent(`to:${user.email}`)}`;
+      let mails: { ID: string; Subject: string }[] = [];
+      await expect
+        .poll(async () => (mails = (await (await fetch(inbox)).json()).messages).length)
+        .toBe(1);
+      const mail = await (await fetch(`${MAIL_URL}/api/v1/message/${mails[0]?.ID}`)).json();
+      return { subject: mails[0]?.Subject, html: mail.HTML as string };
+    };
+    const english = await subjectFor(a); // no language saved: English
+    expect(english.subject).toBe('Choose a new EasyFit password');
+    expect(english.html).toContain('lang="en"');
+    await b.db.auth.updateUser({ data: { language: 'ur' } });
+    const urdu = await subjectFor(b);
+    expect(urdu.subject).toBe('EasyFit کا نیا پاس ورڈ رکھیں');
+    expect(urdu.html).toContain('dir="rtl"');
+    expect(urdu.html).toContain('بٹن دبائیں');
   });
 
   it('searches on the phone like the database does (P1-D-38)', async () => {

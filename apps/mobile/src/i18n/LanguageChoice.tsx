@@ -5,6 +5,7 @@ import { languages, type Language } from '@easyfit/shared';
 import { Chips } from '@/gym/Chips';
 import { api } from '@/lib/api';
 import { useMe, useUpdateMe } from '@/lib/queries';
+import { supabase } from '@/lib/supabase';
 import i18n from '.';
 import { askRestart, forgetUnsent, language, readUnsent } from './language';
 
@@ -47,6 +48,9 @@ export function useAccountLanguage(finished: boolean) {
         return;
       }
       if (saved !== language) {
+        // Supabase sends the emails, and only knows what is in the sign-in account (FR-7.14).
+        const { error } = await supabase.auth.updateUser({ data: { language } });
+        if (error) throw error;
         await api.updateProfile({ language });
         set((me) => ({ ...me, profile: me.profile && { ...me.profile, language } }));
       }

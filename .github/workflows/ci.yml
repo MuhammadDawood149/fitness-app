@@ -97,7 +97,7 @@ jobs:
       - name: Start local Supabase and apply migrations
         run: >-
           npx supabase start
-          -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,logflare,vector,supavisor
+          -x realtime,storage-api,imgproxy,postgres-meta,studio,logflare,vector,supavisor
 
       # `supabase start` may already serve the functions; if /health doesn't answer, serve them.
       - name: Serve the Edge Function
