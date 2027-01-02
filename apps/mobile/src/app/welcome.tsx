@@ -10,6 +10,7 @@ import type { BodyWish } from '@/body/stage';
 import { BODY_TEST } from '@/body/speed';
 import { Button } from '@/components/Button';
 import { Checkbox } from '@/components/Checkbox';
+import { LanguageChoice } from '@/i18n/LanguageChoice';
 import { Notice } from '@/components/Notice';
 import { ThemeSwitch } from '@/components/ThemeSwitch';
 import { Screen, useHeroText } from '@/components/Screen';
@@ -93,6 +94,7 @@ export default function Welcome() {
           disabled={!accepted || googleBusy}
         />
         {!accepted ? <Text style={styles.hint}>{t('welcome.termsHint')}</Text> : null}
+        <LanguageChoice />
         {BODY_TEST ? (
           <Button
             label={t('bodyTest.open')}

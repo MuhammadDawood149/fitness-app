@@ -1,5 +1,5 @@
 // A round button with a small drawn icon. The label is only heard, by screen readers (NFR-1.10).
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, I18nManager, Pressable, StyleSheet, View } from 'react-native';
 import { radius, touchSize, themed, useColors } from '@/theme';
 
 type Props = {
@@ -53,31 +53,32 @@ const useStyles = themed((colors) =>
     },
     pressed: { opacity: 0.6 },
     disabled: { opacity: 0.3 },
-    // Arrows are two borders of a turned box, so no text character is needed.
+    // Arrows are two borders of a turned box, so no text character is needed. From
+    // right to left, Android swaps their left and right, and they turn the other way.
     chevron: { width: 11, height: 11, borderColor: colors.text },
     left: {
       borderLeftWidth: 2.5,
       borderBottomWidth: 2.5,
       marginLeft: 4,
-      transform: [{ rotate: '45deg' }],
+      transform: [{ rotate: I18nManager.isRTL ? '-45deg' : '45deg' }],
     },
     right: {
       borderRightWidth: 2.5,
       borderTopWidth: 2.5,
       marginRight: 4,
-      transform: [{ rotate: '45deg' }],
+      transform: [{ rotate: I18nManager.isRTL ? '-45deg' : '45deg' }],
     },
     up: {
       borderLeftWidth: 2.5,
       borderTopWidth: 2.5,
       marginTop: 4,
-      transform: [{ rotate: '45deg' }],
+      transform: [{ rotate: I18nManager.isRTL ? '-45deg' : '45deg' }],
     },
     down: {
       borderRightWidth: 2.5,
       borderBottomWidth: 2.5,
       marginBottom: 4,
-      transform: [{ rotate: '45deg' }],
+      transform: [{ rotate: I18nManager.isRTL ? '-45deg' : '45deg' }],
     },
     cross: { width: 16, height: 16, justifyContent: 'center' },
     bar: { position: 'absolute', width: 16, height: 2.5, backgroundColor: colors.primary },

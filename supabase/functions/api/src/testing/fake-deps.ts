@@ -54,6 +54,7 @@ function fakeStore(data: UserData, user: AuthUser, foods: FakeFoods, gym: FakeGy
         onboardingCompletedAt: null,
         disclaimerAcceptedAt: null,
         weightDisplay: 'number',
+        language: null,
       };
     },
     updateProfile: async (changes) => {

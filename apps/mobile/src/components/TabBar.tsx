@@ -1,6 +1,6 @@
 // The main screens, always at the bottom: Food, Gym, Body and You. The bar is one dark shape with a
 // liquid neck before the last button.
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { I18nManager, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import Svg, { Path } from 'react-native-svg';
@@ -25,7 +25,7 @@ const OPEN: Record<Tab, () => void> = {
 const MAIN = ['home', 'gym', 'progress'] as const;
 const LAST = ['profile'] as const;
 const HEIGHT = 64;
-/** From the start of the neck to the right end of the bar. */
+/** From the start of the neck to the end of the bar. */
 const END = 96;
 
 /** Two round shapes that melt together. */
@@ -100,7 +100,12 @@ const useStyles = themed((colors) =>
       alignItems: 'center',
       justifyContent: 'space-between',
     },
-    shape: { position: 'absolute', left: 0, top: 0 },
+    shape: {
+      position: 'absolute',
+      left: 0,
+      top: 0,
+      transform: [{ scaleX: I18nManager.isRTL ? -1 : 1 }],
+    },
     main: {
       flex: 1,
       flexDirection: 'row',

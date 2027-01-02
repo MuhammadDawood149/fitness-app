@@ -326,7 +326,7 @@ describe('API tests on a real Supabase stack', () => {
     const texts =
       'roti,biriyani,bryani,nihari,halem,karhai,lassi,anda,kela,samosa,xyzfood,chiken biryani,daal,' +
       'alu gosht,parata,chapati,doodh,banan,aple,zinger,piza,paneer,palak,kebab,gulab jamun,jalebi,' +
-      'mango,qeema,choclate,almond,badam,whey,oats';
+      'mango,qeema,choclate,almond,badam,whey,oats,chaawal,chaval,kichri,bindi,dahee,makkhan';
     for (const text of texts.split(',')) {
       const path = `/foods/search?limit=50&q=${encodeURIComponent(text)}`;
       const database = names((await api('GET', path, { token: a.token })).body.foods);

@@ -1,4 +1,11 @@
-import { ActivityIndicator, Animated, Pressable, StyleSheet, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Animated,
+  I18nManager,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { Text } from '@/components/Text';
 import { fontSize, radius, spacing, themed, touchSize, useColors, workoutTouchSize } from '@/theme';
 import { useSwipe } from './use-swipe';
@@ -8,7 +15,7 @@ type Props = {
   /** What screen readers say, when the label alone isn't clear. */
   spokenLabel?: string;
   onPress: () => void;
-  /** primary: the one main thing to do. Its orange circle can be swiped to the right, or tapped. */
+  /** primary: the one main thing to do. Its orange circle can be swiped to the other end, or tapped. */
   variant?: 'primary' | 'secondary' | 'link' | 'danger';
   disabled?: boolean;
   loading?: boolean;
@@ -126,7 +133,7 @@ const useStyles = themed((colors) =>
       borderTopWidth: 2.5,
       borderRightWidth: 2.5,
       borderColor: colors.onAccent,
-      transform: [{ rotate: '45deg' }],
+      transform: [{ rotate: I18nManager.isRTL ? '-45deg' : '45deg' }],
     },
   }),
 );

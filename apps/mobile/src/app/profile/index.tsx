@@ -9,6 +9,7 @@ import { Button } from '@/components/Button';
 import { BUST, Screen, useHeroText } from '@/components/Screen';
 import { TabBar } from '@/components/TabBar';
 import { ThemeSwitch } from '@/components/ThemeSwitch';
+import { LanguageChoice } from '@/i18n/LanguageChoice';
 import { useMe } from '@/lib/queries';
 import { supabase } from '@/lib/supabase';
 import { SummaryRow } from '@/profile/SummaryRow';
@@ -78,6 +79,7 @@ export default function Profile() {
           onPress={() => router.push('/profile/feedback')}
         />
       </View>
+      <LanguageChoice />
       <Button
         label={t('profile.signOut')}
         variant="secondary"

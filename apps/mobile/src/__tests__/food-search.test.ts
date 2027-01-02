@@ -39,6 +39,27 @@ it.each([
   expect(names(text, places)).toContain(name);
 });
 
+it('T7-6: finds rice however it is written', () => {
+  for (const text of ['chawal', 'chaawal', 'chaval'])
+    expect(names(text, 3)).toContain('Boiled rice');
+});
+
+it('T7-7, NFR-7.4: at least 90 of 100 Roman Urdu words find the food in the first 3', () => {
+  const words = readFileSync('../../supabase/food-list/search-words.txt', 'utf8')
+    .split(/\r?\n/)
+    .filter((line) => line.includes(' = ') && !line.startsWith('#'))
+    .map((line) => line.split(' = '));
+  expect(words).toHaveLength(100);
+  const known = new Set(system.map(({ name }) => name));
+  const missed = words.filter(([text = '', foods = '']) => {
+    const right = foods.split(' | ');
+    expect(right.filter((food) => !known.has(food))).toEqual([]);
+    return !names(text, 3).some((name) => right.includes(name));
+  });
+  // Says which ones, when there are too many.
+  expect(missed.length > 10 ? missed : []).toEqual([]);
+});
+
 it('finds nothing for nonsense, and at most 20 foods', () => {
   expect(names('xyzfood')).toEqual([]);
   expect(names('100%_')).toEqual([]);

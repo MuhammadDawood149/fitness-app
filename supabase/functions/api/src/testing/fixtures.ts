@@ -18,6 +18,7 @@ export const finishedProfile: ProfileRow = {
   termsAcceptedAt: '2026-12-01T09:00:00Z',
   disclaimerAcceptedAt: '2026-12-01T10:00:00Z',
   weightDisplay: 'number',
+  language: null,
 };
 
 /** T-6: 2,220 kcal, 160 g protein, 256 g carbs, 62 g fat. */
