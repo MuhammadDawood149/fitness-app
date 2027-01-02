@@ -65,6 +65,21 @@ a {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+/* Nastaliq letters hang down and need much higher lines (FR-7.5). */
+:lang(ur) {
+  font-family: var(--urdu-font), var(--text-font), serif;
+  line-height: 2.2;
+}
+:lang(ur) h1 {
+  font-family: inherit;
+  font-size: clamp(1.75rem, 5.5vw, 3.25rem);
+  line-height: 2;
+}
 .start p {
   max-width: 36rem;
 }

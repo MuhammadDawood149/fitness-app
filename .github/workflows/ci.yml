@@ -127,6 +127,8 @@ jobs:
         run: |
           {
             echo "Variables from supabase status: $(npx supabase status -o env 2>/dev/null | cut -d= -f1 | tr '\n' ' ')"
+            echo "--- emails ---"
+            docker logs "$(docker ps -qf name=supabase_auth)" 2>&1 | grep -i templ | tail -5
             echo "--- function log ---"
             tail -n 25 functions.log 2>/dev/null || docker logs --tail 25 "$(docker ps -qf name=edge_runtime | head -n 1)" 2>&1 || true
             echo "--- tests ---"

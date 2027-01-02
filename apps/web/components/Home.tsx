@@ -1,10 +1,11 @@
 import Image from 'next/image';
-import { texts } from '@/lib/texts';
+import { allTexts } from '@/lib/texts';
+import type { Language } from '@/lib/texts';
 
 const PLAY_URL = process.env.NEXT_PUBLIC_PLAY_URL;
 
-export default function Home() {
-  const { home } = texts;
+export function Home({ language }: { language: Language }) {
+  const { home } = allTexts[language];
   return (
     <>
       <section className="start">
