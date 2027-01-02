@@ -1,13 +1,23 @@
 // Searching foods on the phone (NFR-1.1, P1-D-38). It follows the same rules as search_foods in
 // the database, so both give the same results: a food matches when its name or another name
-// contains the text, or is spelled almost like it ("bryani" finds "biryani", FR-1.8).
+// contains the text, or is spelled almost like it ("bryani" finds "biryani", FR-1.8). Different
+// ways to write a Roman Urdu word count as the same (FR-7.10).
+import { foldSpelling } from '@easyfit/shared';
 import type { Food, SystemFood } from '@easyfit/shared';
 
 /** How alike a misspelled word must be, and how many foods are shown; as in the database. */
 const MIN_SIMILARITY = 0.4;
 const LIMIT = 20;
 
-type Item = { food: Food; name: string; names: string; trigrams: string[] };
+type Item = {
+  food: Food;
+  /** The name and the other names, in the simple spelling. */
+  all: string[];
+  names: string;
+  trigrams: string[];
+  /** The same as they are really written: a typing mistake may be closer to that. */
+  written: string[];
+};
 
 /**
  * All pieces of 3 letters, word by word, with 2 spaces before and 1 after each word:
@@ -50,8 +60,10 @@ function similarity(wanted: Set<string>, trigrams: string[]): number {
 /** Prepares the foods once, so each search is fast. */
 export function makeIndex(own: Food[], system: SystemFood[]): Item[] {
   const item = (food: Food, aliases: string[]): Item => {
-    const names = [food.name, ...aliases].join(' ').toLowerCase();
-    return { food, name: food.name.toLowerCase(), names, trigrams: trigramsOf(names) };
+    const all = [food.name, ...aliases].map(foldSpelling);
+    const names = all.join(' ');
+    const written = trigramsOf([food.name, ...aliases].join(' ').toLowerCase());
+    return { food, all, names, trigrams: trigramsOf(names), written };
   };
   return [
     ...own.map((food) => item(food, [])),
@@ -60,23 +72,30 @@ export function makeIndex(own: Food[], system: SystemFood[]): Item[] {
 }
 
 export function searchIndex(index: Item[], text: string): Food[] {
-  const term = text.trim().toLowerCase();
+  const term = foldSpelling(text);
   const wanted = new Set(trigramsOf(term));
+  const typed = new Set(trigramsOf(text.toLowerCase()));
   return index
-    .map((item) => ({
-      ...item,
-      starts: item.name.startsWith(term),
-      contains: item.names.includes(term),
-      alike: similarity(wanted, item.trigrams),
-    }))
+    .map((item) => {
+      const contains = item.names.includes(term);
+      const alike = similarity(wanted, item.trigrams);
+      return {
+        ...item,
+        starts: item.all[0]?.startsWith(term) ?? false,
+        whole: item.all.includes(term),
+        contains,
+        alike: contains ? alike : Math.max(alike, similarity(typed, item.written)),
+      };
+    })
     .filter((match) => match.contains || match.alike >= MIN_SIMILARITY)
     .sort(
       (a, b) =>
         Number(b.food.isCustom) - Number(a.food.isCustom) || // the user's own foods first (FR-1.9)
+        Number(b.whole) - Number(a.whole) || // "chawal" is rice before any dish with rice
         Number(b.starts) - Number(a.starts) ||
         Number(b.contains) - Number(a.contains) ||
         b.alike - a.alike ||
-        (a.name < b.name ? -1 : 1),
+        (a.food.name < b.food.name ? -1 : 1),
     )
     .slice(0, LIMIT)
     .map((match) => match.food);

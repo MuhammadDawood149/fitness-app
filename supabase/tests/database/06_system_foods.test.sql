@@ -1,7 +1,7 @@
 -- Phase 1: the food list that ships with the app (FR-1.1 to FR-1.5), searched the way a user would.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(18);
+select plan(22);
 
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000a', 'a@test.local');
 
@@ -43,6 +43,8 @@ select ok(pg_temp.found('lassi', 3, 'Lassi (sweet)'), 'lassi');
 select ok(pg_temp.found('anda', 20, 'Boiled egg'), 'anda');
 select ok(pg_temp.found('kela', 3, 'Banana'), 'kela');
 select ok(pg_temp.found('samosa', 3, 'Samosa (potato)'), 'samosa');
+select ok(pg_temp.found(word, 3, 'Boiled rice'), 'T7-6: ' || word) from unnest(array['chawal', 'chaawal', 'chaval']) word;
+select is(public.fold_spelling(' Khichree '), 'kichri', 'one simple spelling');
 select is_empty($$ select * from public.search_foods('xyzfood', 20) $$, 'T-3: xyzfood finds nothing');
 
 select * from finish();
