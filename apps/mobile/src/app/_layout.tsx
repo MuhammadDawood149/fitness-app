@@ -26,6 +26,8 @@ import { forgetDraft } from '@/gym/draft';
 import { useKeepPlan } from '@/gym/queries';
 import { useRestAlert } from '@/gym/rest-alert';
 import { useKeepWorkouts } from '@/gym/workouts';
+import { useAccountLanguage } from '@/i18n/LanguageChoice';
+import { startLanguage } from '@/i18n/language';
 import { startCrashReports } from '@/lib/crash-reports';
 import { createQueryClient, useMe, useSavedMe } from '@/lib/queries';
 import { allowedOnboardingScreens, stepPath } from '@/onboarding/steps';
@@ -36,6 +38,7 @@ import { useReminders } from '@/reminders/reminders';
 import { useLook } from '@/theme';
 
 startCrashReports();
+startLanguage();
 
 /** Expo Router shows it when a screen breaks. */
 export { CrashScreen as ErrorBoundary };
@@ -141,6 +144,7 @@ function RootNavigator() {
   useKeepPlan(saved);
   useKeepWorkouts(me.data?.onboarding.completed === true);
   useKeepChanges(me.data?.onboarding.completed === true);
+  useAccountLanguage(me.data?.onboarding.completed === true);
   useRestAlert();
   useReminders(me.data?.onboarding.completed === true);
   usePersonOnStage();

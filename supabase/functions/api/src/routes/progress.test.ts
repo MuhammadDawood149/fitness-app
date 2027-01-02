@@ -127,6 +127,14 @@ describe('weight (FR-3.1 to FR-3.4)', () => {
     expect((await send('POST', '/weights', { weightKg: 78, date: '2026-12-21' })).status).toBe(400);
   });
 
+  it('FR-7.3: the language is saved in the account, and changes no target', async () => {
+    const { send, get, data } = setup();
+    expect((await send('PATCH', '/profile', { language: 'ur' })).status).toBe(200);
+    expect((await get(`/me?today=${TODAY}`)).body.profile.language).toBe('ur');
+    expect(data.targets).toHaveLength(1);
+    expect((await send('PATCH', '/profile', { language: 'fr' })).status).toBe(400);
+  });
+
   it('T3-11: what Home shows of the weight is saved, and changes no target', async () => {
     const { send, get, data } = setup();
     expect((await send('PATCH', '/profile', { weightDisplay: 'trend' })).status).toBe(200);

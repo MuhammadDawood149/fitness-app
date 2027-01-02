@@ -7,12 +7,24 @@ const { readFileSync } = jest.requireActual<{
   readFileSync(path: string, encoding: 'utf8'): string;
 }>('fs');
 
+const urdu = new Map(
+  readFileSync('../../supabase/urdu/foods.txt', 'utf8')
+    .split(/\r?\n/)
+    .filter((line) => line.includes('|') && !line.startsWith('#'))
+    .map((line) => line.split(' | ') as [string, string]),
+);
 const system = readFileSync('../../supabase/food-list/foods.txt', 'utf8')
   .split(/\r?\n/)
   .filter((line) => line.includes('|') && !line.startsWith('#'))
   .map((line) => {
     const [name = '', aliases = ''] = line.split('|').map((part) => part.trim());
-    return { ...biryani, id: name, name, aliases: aliases.split(/,\s*/).filter(Boolean) };
+    return {
+      ...biryani,
+      id: name,
+      name,
+      nameUr: urdu.get(name),
+      aliases: aliases.split(/,\s*/).filter(Boolean),
+    };
   });
 const index = makeIndex([], system);
 const names = (text: string, places = 20) =>
@@ -37,6 +49,38 @@ it.each([
   ['samosa', 3, 'Samosa (potato)'],
 ])('%s: the first %i foods include %s', (text, places, name) => {
   expect(names(text, places)).toContain(name);
+});
+
+it('T7-6: finds rice however it is written', () => {
+  for (const text of ['chawal', 'chaawal', 'chaval', 'چاول'])
+    expect(names(text, 3)).toContain('Boiled rice');
+});
+
+it.each([
+  ['روٹی', 'Chapati (whole wheat)'],
+  ['بریانی', 'Chicken biryani'],
+  ['چائے', 'Chai with sugar'],
+  ['انڈا', 'Boiled egg'],
+  ['كيلا', 'Banana'], // typed on an Arabic keyboard
+  ['آم', 'Mango'],
+])('finds %s in Urdu letters (FR-7.10)', (text, name) => {
+  expect(names(text, 5)).toContain(name);
+});
+
+it('T7-7, NFR-7.4: at least 90 of 100 Roman Urdu words find the food in the first 3', () => {
+  const words = readFileSync('../../supabase/food-list/search-words.txt', 'utf8')
+    .split(/\r?\n/)
+    .filter((line) => line.includes(' = ') && !line.startsWith('#'))
+    .map((line) => line.split(' = '));
+  expect(words).toHaveLength(100);
+  const known = new Set(system.map(({ name }) => name));
+  const missed = words.filter(([text = '', foods = '']) => {
+    const right = foods.split(' | ');
+    expect(right.filter((food) => !known.has(food))).toEqual([]);
+    return !names(text, 3).some((name) => right.includes(name));
+  });
+  // Says which ones, when there are too many.
+  expect(missed.length > 10 ? missed : []).toEqual([]);
 });
 
 it('finds nothing for nonsense, and at most 20 foods', () => {

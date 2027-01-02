@@ -47,6 +47,7 @@ interface ProfileDb {
   terms_accepted_at: string;
   disclaimer_accepted_at: string | null;
   weight_display: ProfileRow['weightDisplay'];
+  language: ProfileRow['language'];
 }
 
 const PROFILE_COLUMNS: Record<keyof ProfileRow, keyof ProfileDb> = {
@@ -64,6 +65,7 @@ const PROFILE_COLUMNS: Record<keyof ProfileRow, keyof ProfileDb> = {
   termsAcceptedAt: 'terms_accepted_at',
   disclaimerAcceptedAt: 'disclaimer_accepted_at',
   weightDisplay: 'weight_display',
+  language: 'language',
 };
 
 function profileToDb(profile: Partial<ProfileRow>): Partial<ProfileDb> {
@@ -90,6 +92,7 @@ function profileFromDb(row: ProfileDb): ProfileRow {
     termsAcceptedAt: row.terms_accepted_at,
     disclaimerAcceptedAt: row.disclaimer_accepted_at,
     weightDisplay: row.weight_display,
+    language: row.language,
   };
 }
 

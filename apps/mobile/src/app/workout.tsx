@@ -10,6 +10,7 @@ import type { UnitSystem } from '@easyfit/shared';
 import { Button } from '@/components/Button';
 import { Notice } from '@/components/Notice';
 import { TitledScreen } from '@/food/TitledScreen';
+import { inLanguage } from '@/i18n/names';
 import { Chips } from '@/gym/Chips';
 import { bodyFor } from '@/gym/exercise-body';
 import { useRestLeft } from '@/gym/RestBar';
@@ -113,7 +114,7 @@ function OngoingWorkout({ workout }: { workout: Ongoing }) {
 
   return (
     <TitledScreen
-      title={workout.name}
+      title={inLanguage(workout.name)}
       body={body}
       footer={
         <View style={styles.footer}>

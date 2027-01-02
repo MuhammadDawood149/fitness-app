@@ -8,6 +8,7 @@ import {
   equipmentSchema,
   experienceSchema,
   goalSchema,
+  languageSchema,
   paceSchema,
   planChoiceSchema,
   sexSchema,
@@ -166,6 +167,7 @@ export const profilePatchRequestSchema = z
     pace: paceSchema.nullable().optional(),
     targetWeightKg: weightKgSchema.nullable().optional(),
     weightDisplay: weightDisplaySchema.optional(), // FR-3.4
+    language: languageSchema.optional(), // FR-7.3
   })
   .refine(
     (body) => Object.keys(body).some((key) => key !== 'today' && key !== 'confirmReplaceCustom'),

@@ -86,7 +86,9 @@ function Line({ from, to }: { from: Place; to: Place }) {
 
 const useStyles = themed((colors) =>
   StyleSheet.create({
+    // Time runs from left to right, also in Urdu (FR-7.4).
     box: {
+      direction: 'ltr',
       gap: spacing.xs,
       padding: spacing.md,
       borderRadius: radius.md,

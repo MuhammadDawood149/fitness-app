@@ -124,6 +124,8 @@ export type Serving = z.infer<typeof servingSchema>;
 export const foodSchema = z.object({
   id: z.string(),
   name: z.string(),
+  /** The name in Urdu script (FR-7.8). Foods saved on a phone by an older app have none. */
+  nameUr: z.string().nullish(),
   /** True for the user's own food (FR-1.9). */
   isCustom: z.boolean(),
   /** Shows the "estimated" tag (FR-1.4). */

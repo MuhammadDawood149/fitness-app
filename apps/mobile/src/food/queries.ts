@@ -21,6 +21,7 @@ import type {
   Amount,
 } from '@easyfit/shared';
 import { useAuth } from '@/auth/AuthProvider';
+import { language } from '@/i18n/language';
 import { api } from '@/lib/api';
 import { localToday, useToday } from '@/lib/dates';
 import { useMe } from '@/lib/queries';
@@ -143,6 +144,26 @@ export function useFoodSearch(typed: string) {
   }
   const upToDate = text === wanted && !query.isPlaceholderData;
   return { foods: query.data?.foods, upToDate, error, isError, isFetching, refetch };
+}
+
+const urduNames = (list: SystemList) =>
+  new Map(
+    language === 'ur'
+      ? list.foods.flatMap(({ id, nameUr }) => (nameUr ? [[id, nameUr] as const] : []))
+      : [],
+  );
+
+/**
+ * A food's name in the app's language (FR-7.11). What was eaten is saved with its English name;
+ * the food list on the phone knows the Urdu one. The user's own foods have only one name.
+ */
+export function useFoodName() {
+  const { data } = useQuery<SystemList, Error, Map<string, string>>({
+    queryKey: SYSTEM,
+    queryFn: skipToken,
+    select: urduNames,
+  });
+  return (id: string | null, name: string) => (id && data?.get(id)) || name;
 }
 
 /** This food from a list that is already on the phone. */

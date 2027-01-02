@@ -1,164 +1,626 @@
-/* The colours of the app (apps/mobile/src/theme.ts). */
+/* The studio of the app (apps/mobile/src/theme.ts): grey light, black ink, one orange. */
 :root {
-  color-scheme: light dark;
-  --background: #eae6e3;
-  --surface: #dad5d1;
+  color-scheme: light;
+  --wall: #cfcbc8;
+  --light: #f6f5f4;
+  --tile: rgb(11 9 8 / 8%);
   --text: #0b0908;
-  --muted: #5f5853;
+  --muted: #57514e;
+  --line: #b5afab;
   --bar: #1d1a18;
   --on-bar: #f4f0ed;
   --accent: #ff5a1f;
   --danger: #a8201a;
+  --problem: #a8201a;
+  --edge: clamp(1.25rem, 5vw, 5rem);
 }
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0b0908;
-    --surface: #23201e;
+  :root:not([data-look='light']) {
+    color-scheme: dark;
+    --wall: #0b0908;
+    --light: #2a2623;
+    --tile: rgb(244 240 237 / 10%);
     --text: #f4f0ed;
     --muted: #a8a09b;
-    --bar: #37312e;
-    --danger: #a8201a;
+    --line: #3a3431;
+    --bar: #f4f0ed;
+    --on-bar: #0b0908;
+    --problem: #ff9a8f;
   }
+}
+:root[data-look='dark'] {
+  color-scheme: dark;
+  --wall: #0b0908;
+  --light: #2a2623;
+  --tile: rgb(244 240 237 / 10%);
+  --text: #f4f0ed;
+  --muted: #a8a09b;
+  --line: #3a3431;
+  --bar: #f4f0ed;
+  --on-bar: #0b0908;
+  --problem: #ff9a8f;
 }
 * {
   box-sizing: border-box;
 }
 body {
   margin: 0;
-  background: var(--background);
+  min-height: 100svh;
   color: var(--text);
   font:
     1.125rem/1.5 var(--text-font),
     sans-serif;
 }
-header,
-main,
-footer {
-  max-width: 68rem;
-  margin: 0 auto;
-  padding: 1.25rem;
+/* One room for the whole page: the light stays where it is while the page moves. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: radial-gradient(90% 75% at 66% 34%, var(--light), transparent), var(--wall);
 }
 h1,
+h2,
 .name {
+  margin: 0;
   font-family: var(--headline-font), sans-serif;
-  line-height: 1;
-}
-h1 {
-  font-size: clamp(2.75rem, 9vw, 5.5rem);
-  margin: 0 0 1rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 0.9;
   text-wrap: balance;
 }
-h2 {
-  margin: 0 0 0.25rem;
-  font-size: 1.25rem;
+p {
+  margin: 0;
+  text-wrap: pretty;
 }
 a {
   color: inherit;
   text-decoration-color: var(--accent);
   text-underline-offset: 0.2em;
 }
-.name {
-  font-size: 1.75rem;
-  text-decoration: none;
-}
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
-.start p {
-  max-width: 36rem;
+button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
+
+/* The top and the bottom of every page */
+header {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem var(--edge);
+}
+.name {
+  font-size: 1.75rem;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.switches {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.switches a {
+  padding: 0.5rem;
+}
+.drop {
+  width: 3rem;
+  height: 3rem;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--text) 54%, transparent 56%);
+  transition: scale 0.2s;
+}
+.drop:hover {
+  scale: 1.15;
+}
+.wave {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+footer {
+  position: relative;
+  z-index: 2;
+  padding: 2rem var(--edge);
+}
+footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+}
+footer a {
+  padding: 0.6rem 0;
+}
+
+/* Buttons and sliders, as in the app */
 .button {
   display: inline-block;
-  min-height: 3rem;
-  padding: 0.75rem 1.5rem;
+  min-height: 3.25rem;
+  padding: 0.85rem 1.75rem;
   border: 0;
   border-radius: 999px;
   background: var(--bar);
   color: var(--on-bar);
-  font: inherit;
   font-weight: 700;
+  line-height: 1.4;
   text-decoration: none;
-  cursor: pointer;
 }
 .button:disabled {
   opacity: 0.5;
 }
 .plain {
-  background: var(--surface);
+  background: var(--tile);
   color: var(--text);
 }
 .danger {
   background: var(--danger);
   color: #fff;
 }
+.link {
+  min-height: 3rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+input[type='range'] {
+  --knob: 3rem;
+  appearance: none;
+  width: 100%;
+  height: 3.5rem;
+  margin: 0;
+  padding: 0.25rem;
+  border: 0;
+  border-radius: 999px;
+  background:
+    linear-gradient(
+      to var(--end, right),
+      var(--bar) calc(1.75rem + var(--at) * (100% - 3.5rem)),
+      transparent 0
+    ),
+    var(--tile);
+  cursor: grab;
+}
+[dir='rtl'] input[type='range'] {
+  --end: left;
+}
+/* The chart runs from left to right in both languages. */
+div[dir='ltr'] input[type='range'] {
+  --end: right;
+}
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--knob);
+  height: var(--knob);
+  border-radius: 50%;
+  background: var(--accent);
+}
+input[type='range']::-moz-range-thumb {
+  width: var(--knob);
+  height: var(--knob);
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Home: the figure is behind everything, and each part keeps a place free for it */
+.figure {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.figure[data-ready] {
+  opacity: 1;
+}
+.home {
+  overflow-x: clip;
+}
+.scene {
+  display: grid;
+  grid-template:
+    'say stand' auto
+    'try stand' 1fr / minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 2.5rem clamp(1rem, 4vw, 4rem);
+  min-height: 100svh;
+  padding: 12svh var(--edge);
+}
+.scene.food {
+  min-height: calc(100svh - 5rem);
+  padding-top: 3svh;
+}
+.scene.gym {
+  grid-template:
+    'stand say' auto
+    'stand try' 1fr / minmax(0, 1fr) minmax(0, 1fr);
+}
+.say {
+  grid-area: say;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 1.5rem;
+}
+.say p {
+  max-width: 30rem;
+  font-size: 1.25rem;
+}
+/* One sentence on each line. */
+.scene :is(h1, h2) {
+  white-space: pre-line;
+}
+.scene h1 {
+  font-size: clamp(3.1rem, 7.6vw, 8.5rem);
+}
+.scene h2,
+.end h2 {
+  font-size: clamp(3rem, 6.6vw, 7rem);
+}
+.try {
+  grid-area: try;
+  position: relative;
+  z-index: 1;
+  max-width: 34rem;
+}
+.stand {
+  grid-area: stand;
+  position: relative;
+  min-height: 0;
+}
+.slot {
+  position: absolute;
+  inset: 0;
+  margin: auto 0;
+  height: min(100%, 76svh);
+}
+.food .slot {
+  margin: 0;
+  height: min(100%, 86svh);
+}
+.foods {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.foods button {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 3.25rem;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  font-size: 1.25rem;
+  text-align: start;
+  transition: padding 0.2s;
+}
+.foods button > :first-child {
+  font-weight: 700;
+}
+.foods button:hover {
+  padding-inline-start: 0.75rem;
+  border-color: var(--accent);
+}
+.foods button:active {
+  background: var(--tile);
+}
+.under {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 2rem;
+  min-height: 4rem;
+  padding-top: 1rem;
+}
 .soon {
   font-weight: 700;
 }
+/* The label swims on the liquid: its line is the surface. */
+.level {
+  position: absolute;
+  inset-inline-start: 0;
+  top: calc(min(100%, 86svh) * 0.96);
+  display: grid;
+  width: 36%;
+  border-top: 3px solid var(--accent);
+  line-height: 1.3;
+}
+.level strong {
+  padding-top: 0.4rem;
+}
+.lifts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1.75rem;
+  padding: 0;
+  border: 0;
+}
+.lifts legend,
+.slide > span {
+  padding: 0;
+  margin-bottom: 0.6rem;
+  font-weight: 700;
+}
+.lifts label span {
+  display: block;
+  padding: 0.7rem 1.4rem;
+  border-radius: 999px;
+  background: var(--tile);
+  cursor: pointer;
+}
+.lifts input {
+  position: absolute;
+  opacity: 0;
+}
+.lifts input:checked + span {
+  background: var(--bar);
+  color: var(--on-bar);
+}
+.lifts input:focus-visible + span {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.slide > span {
+  display: flex;
+  justify-content: space-between;
+}
+.trend svg {
+  display: block;
+  width: 100%;
+  margin-bottom: 1rem;
+  overflow: visible;
+}
+.trend circle {
+  fill: var(--muted);
+  opacity: 0.55;
+}
+.trend polyline {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.trend line {
+  stroke: var(--line);
+  stroke-width: 2;
+}
+.trend .now {
+  fill: var(--muted);
+  opacity: 1;
+}
+.trend .on {
+  fill: var(--accent);
+  opacity: 1;
+}
+.trend dl {
+  display: flex;
+  gap: 3rem;
+  margin: 1rem 0 0;
+}
+.trend dd {
+  margin: 0;
+  font: 700 2.5rem/1 var(--headline-font);
+}
+.question {
+  margin-bottom: 0.75rem;
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+.end {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 3rem clamp(1rem, 5vw, 5rem);
+  align-items: center;
+  padding: 12svh var(--edge) 4rem;
+}
+.end ul {
+  margin: 2rem 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1.25rem;
+}
+.end li {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
 .screens {
   display: flex;
-  gap: 1rem;
-  margin: 2rem -1.25rem;
-  padding: 0 1.25rem;
-  overflow-x: auto;
+  gap: 4%;
 }
 .screens img {
-  width: min(70vw, 20rem);
+  width: 30.6%;
   height: auto;
-  border-radius: 1.5rem;
+  border-radius: 1.25rem;
+  outline: 1px solid var(--line);
 }
-.features {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
-  gap: 2rem;
+.screens img:nth-child(2) {
+  margin-top: 4rem;
 }
-.features p {
-  margin: 0;
+.screens img:nth-child(3) {
+  margin-top: 8rem;
 }
 .note {
-  margin-top: 3rem;
+  grid-column: 1 / -1;
+  max-width: 46rem;
   color: var(--muted);
+  font-size: 1rem;
 }
+
+/* Pages with text */
 article {
-  max-width: 42rem;
+  max-width: 46rem;
+  padding: 2rem var(--edge) 4rem;
+  box-sizing: content-box;
 }
 article h1 {
-  font-size: clamp(2.5rem, 8vw, 3.5rem);
+  margin-bottom: 1.5rem;
+  font-size: clamp(3rem, 9vw, 5.5rem);
+}
+article h2 {
+  margin: 2.5rem 0 0.75rem;
+  font-size: 2rem;
+  line-height: 1.05;
+}
+article p,
+article ul {
+  margin: 0 0 1rem;
+}
+article ul {
+  padding-inline-start: 1.25rem;
 }
 form {
   display: grid;
   gap: 1rem;
   max-width: 24rem;
+  margin-top: 2rem;
 }
-label {
+form label {
   display: grid;
   gap: 0.25rem;
   font-weight: 700;
 }
-input {
-  min-height: 3rem;
+form input {
+  min-height: 3.25rem;
   padding: 0 1rem;
-  border: 1px solid var(--muted);
+  border: 1px solid var(--line);
   border-radius: 1rem;
-  background: var(--surface);
+  background: var(--tile);
   color: var(--text);
   font: inherit;
 }
 [role='alert'] {
   margin: 0;
-  color: var(--danger);
+  color: var(--problem);
   font-weight: 700;
 }
-@media (prefers-color-scheme: dark) {
-  [role='alert'] {
-    color: #ff9a8f;
+
+/* Nastaliq hangs down from the line, so it needs much higher lines (FR-7.5). */
+:lang(ur) {
+  font-family: var(--urdu-font), var(--text-font), serif;
+  line-height: 2.2;
+}
+:lang(ur) :is(h1, h2) {
+  font-family: inherit;
+  letter-spacing: 0;
+  line-height: 1.9;
+}
+
+:lang(ur) .scene h1 {
+  font-size: clamp(2rem, 5vw, 5rem);
+}
+:lang(ur) :is(.scene, .end) h2 {
+  font-size: clamp(1.9rem, 4.2vw, 4.25rem);
+}
+:lang(ur) article h1 {
+  font-size: clamp(2rem, 5vw, 3.25rem);
+}
+:lang(ur) article h2 {
+  font-size: 1.6rem;
+}
+:lang(ur) :is(.button, .level, .question, .foods button, .lifts span) {
+  line-height: 2;
+}
+:lang(ur) .button {
+  padding-block: 0.35rem;
+}
+:lang(ur) .lifts label span {
+  padding-block: 0.2rem;
+}
+
+@media (max-width: 52rem) {
+  .scene,
+  .scene.gym {
+    grid-template: 'say' auto 'stand' auto 'try' auto / minmax(0, 1fr);
+    gap: 1.5rem;
+    padding-block: 8svh;
+  }
+  .stand {
+    height: 44svh;
+  }
+  .slot,
+  .food .slot {
+    height: 100%;
+  }
+  /* As on Home in the app: what you do next to the figure, so you see it fill. */
+  .scene.food {
+    grid-template:
+      'say say' auto
+      'try stand' auto / 9.5rem minmax(0, 1fr);
+    min-height: 0;
+    padding-top: 1svh;
+  }
+  .food .stand {
+    height: auto;
+    min-height: 24rem;
+  }
+  .scene h1 {
+    font-size: min(11.4vw, 5rem);
+  }
+  .food .slot {
+    inset-inline-start: 4.5rem;
+  }
+  .foods button {
+    flex-direction: column;
+    align-items: start;
+    justify-content: center;
+    gap: 0;
+    min-height: 4rem;
+    font-size: 1.05rem;
+    line-height: 1.3;
+  }
+  .lifts label span {
+    padding-inline: 1rem;
+  }
+  .level {
+    top: 96%;
+    width: 5.25rem;
+    padding-inline-end: 0.9rem;
+    font-size: 0.85rem;
+  }
+  .say p {
+    font-size: 1.125rem;
+  }
+  .end {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .screens img:nth-child(n) {
+    margin-top: 0;
   }
 }
-footer nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
-}
-footer a {
-  padding: 0.5rem 0;
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }

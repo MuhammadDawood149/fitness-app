@@ -1,5 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html
+  lang="{{ if eq (printf `%v` .Data.language) `ur` }}ur{{ else }}en{{ end }}"
+  dir="{{ if eq (printf `%v` .Data.language) `ur` }}rtl{{ else }}ltr{{ end }}"
+>
   <body style="margin: 0; padding: 24px; background: #e9e6e4; font-family: Arial, sans-serif">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
       <tr>
@@ -21,8 +24,10 @@
             </tr>
             <tr>
               <td style="padding-bottom: 24px">
-                Thanks for joining. Open this email on your phone and tap the button to confirm your
-                email address.
+                {{ if eq (printf `%v` .Data.language) `ur` }}شامل ہونے کا شکریہ۔ یہ ای میل اپنے فون
+                پر کھولیں اور اپنے ای میل پتے کی تصدیق کے لیے بٹن دبائیں۔{{ else }}Thanks for
+                joining. Open this email on your phone and tap the button to confirm your email
+                address.{{ end }}
               </td>
             </tr>
             <tr>
@@ -38,14 +43,17 @@
                     font-weight: bold;
                     text-decoration: none;
                   "
-                  >Confirm my email</a
+                  >{{ if eq (printf `%v` .Data.language) `ur` }}میرا ای میل درست ہے{{ else }}Confirm
+                  my email{{ end }}</a
                 >
               </td>
             </tr>
             <tr>
               <td style="color: #57514e; font-size: 14px; line-height: 20px">
-                The button works for 1 hour. If you didn't create an EasyFit account, you can ignore
-                this email.
+                {{ if eq (printf `%v` .Data.language) `ur` }}یہ بٹن 1 گھنٹے تک کام کرتا ہے۔ اگر آپ
+                نے EasyFit اکاؤنٹ نہیں بنایا تو اس ای میل کو نظر انداز کر دیں۔{{ else }}The button
+                works for 1 hour. If you didn't create an EasyFit account, you can ignore this
+                email.{{ end }}
               </td>
             </tr>
           </table>

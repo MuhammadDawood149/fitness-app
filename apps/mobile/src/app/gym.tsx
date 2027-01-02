@@ -12,6 +12,7 @@ import { ThemeSwitch } from '@/components/ThemeSwitch';
 import type { BodyWish } from '@/body/stage';
 import { Notice } from '@/components/Notice';
 import { isOffline } from '@/food/offline';
+import { inLanguage } from '@/i18n/names';
 import { DayCard } from '@/gym/DayCard';
 import { startDraft } from '@/gym/draft';
 import { Loading } from '@/gym/Loading';
@@ -50,11 +51,11 @@ export default function Gym() {
       hero={{
         top: (
           <>
-            <Text style={heroText.small}>{plan?.name ?? ''}</Text>
+            <Text style={heroText.small}>{inLanguage(plan?.name ?? '')}</Text>
             <ThemeSwitch />
           </>
         ),
-        title: plan ? (now?.name ?? t('gym.restDay')) : t('gym.title'),
+        title: plan ? (now ? inLanguage(now.name) : t('gym.restDay')) : t('gym.title'),
         notes: plan ? (
           <WeekStrip
             days={plan.days}
@@ -137,7 +138,7 @@ function PlanOverview({ plan }: { plan: Plan }) {
                 {start && day.exercises.length > 0 ? (
                   <Button
                     label={t('gym.startDay')}
-                    spokenLabel={t('gym.startNamed', { name: day.name })}
+                    spokenLabel={t('gym.startNamed', { name: inLanguage(day.name) })}
                     variant={day === now && state !== 'done' ? 'primary' : 'secondary'}
                     large
                     onPress={() => start(day)}
@@ -163,7 +164,7 @@ function KeptWorkouts() {
   return (
     <>
       {ongoing ? (
-        <Card title={ongoing.name} body={t('gym.goingOn')}>
+        <Card title={inLanguage(ongoing.name)} body={t('gym.goingOn')}>
           <Button label={t('gym.continue')} large onPress={() => router.push('/workout')} />
         </Card>
       ) : null}
@@ -174,7 +175,10 @@ function KeptWorkouts() {
         <View key={workout.id}>
           <Notice
             kind="error"
-            message={t('gym.refused', { name: workout.name, day: formatDay(workout.date) })}
+            message={t('gym.refused', {
+              name: inLanguage(workout.name),
+              day: formatDay(workout.date),
+            })}
           />
           <Button
             label={t('common.tryAgain')}

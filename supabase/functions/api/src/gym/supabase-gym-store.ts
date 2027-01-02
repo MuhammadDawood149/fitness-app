@@ -8,7 +8,7 @@ import type { GymStore } from './gym-store.ts';
 
 const EXERCISE_COLUMNS =
   'id, owner_id, name, is_hidden, primary_muscle, secondary_muscles, equipment_levels, type, ' +
-  'load_type, how_to, joint_tags';
+  'load_type, how_to, how_to_ur, joint_tags';
 
 interface ExerciseDb {
   id: string;
@@ -21,6 +21,7 @@ interface ExerciseDb {
   type: Exercise['type'];
   load_type: Exercise['loadType'];
   how_to: string[];
+  how_to_ur: string[];
   joint_tags: Exercise['jointTags'];
 }
 
@@ -35,6 +36,7 @@ const exerciseFromDb = (row: ExerciseDb): Exercise => ({
   type: row.type,
   loadType: row.load_type,
   howTo: row.how_to,
+  howToUr: row.how_to_ur,
   jointTags: row.joint_tags,
 });
 

@@ -4,6 +4,7 @@ import { gramsOf, gramsSchema, MAX_ENTRY_GRAMS, quantitySchema } from '@easyfit/
 import type { Amount, Entry, Food, Serving } from '@easyfit/shared';
 import type { TFunction } from 'i18next';
 import type { TranslationKey } from '@/i18n';
+import { inLanguage } from '@/i18n/names';
 import { formatNumber } from '@/lib/format';
 import { numberText, parseDecimal } from '@/lib/numbers';
 
@@ -80,8 +81,11 @@ export function amountText(
 ): string {
   if (entry.servingName === null || entry.quantity === null)
     return t('food.grams', { grams: formatNumber(entry.grams) });
-  if (entry.quantity === 1) return entry.servingName;
-  return t('food.times', { quantity: formatNumber(entry.quantity), serving: entry.servingName });
+  if (entry.quantity === 1) return inLanguage(entry.servingName);
+  return t('food.times', {
+    quantity: formatNumber(entry.quantity),
+    serving: inLanguage(entry.servingName),
+  });
 }
 
 /** The serving that is offered first, as an amount to log with one tap. */

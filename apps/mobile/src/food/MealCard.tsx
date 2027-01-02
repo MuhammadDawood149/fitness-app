@@ -7,6 +7,7 @@ import { Button } from '@/components/Button';
 import { formatNumber } from '@/lib/format';
 import { fontSize, radius, spacing, touchSize, themed } from '@/theme';
 import { amountText } from './amount';
+import { useFoodName } from './queries';
 
 type Props = {
   meal: DayResponse['meals'][number];
@@ -26,6 +27,7 @@ export function MealCard({
 }: Props) {
   const styles = useStyles();
   const { t } = useTranslation();
+  const foodName = useFoodName();
   const name = t(`meals.${meal}`);
   return (
     <View style={styles.card}>
@@ -48,17 +50,18 @@ export function MealCard({
       {entries.map((entry) => {
         const kcal = t('day.kcal', { kcal: formatNumber(entry.kcal) });
         const amount = amountText(t, entry);
+        const food = foodName(entry.foodId, entry.foodName);
         return (
           <Pressable
             key={entry.id}
             accessibilityRole="button"
-            accessibilityLabel={entry.foodName}
+            accessibilityLabel={food}
             accessibilityHint={t('day.named', { name: amount, date: kcal })}
             onPress={() => onOpen(entry)}
             style={({ pressed }) => [styles.entry, pressed && styles.pressed]}
           >
             <View style={styles.titles}>
-              <Text style={styles.food}>{entry.foodName}</Text>
+              <Text style={styles.food}>{food}</Text>
               <Text style={styles.muted}>{amount}</Text>
               {waiting.has(entry.id) ? (
                 <Text style={styles.muted}>{t('offline.waiting')}</Text>

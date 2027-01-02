@@ -8,6 +8,7 @@ import type { PatternFinding, Proposal, SuggestionsResponse, WatchedFood } from 
 import { Button } from '@/components/Button';
 import { Notice } from '@/components/Notice';
 import { Text } from '@/components/Text';
+import { useFoodName } from '@/food/queries';
 import { TitledScreen } from '@/food/TitledScreen';
 import { Loading } from '@/gym/Loading';
 import { api } from '@/lib/api';
@@ -157,12 +158,13 @@ function Pattern({
 function Watched({ food }: { food: WatchedFood }) {
   const styles = useStyles();
   const { t } = useTranslation();
+  const name = useFoodName()(food.foodId, food.foodName);
   const stop = useSuggestionChange(() => api.unwatchFood(food.foodId));
   const { result } = food;
   const symptom = t(`progress.symptoms.${food.symptom}`);
   return (
     <View style={styles.item}>
-      <Text style={styles.name}>{food.foodName}</Text>
+      <Text style={styles.name}>{name}</Text>
       {result ? (
         <>
           <Text style={styles.text}>
@@ -188,7 +190,7 @@ function Watched({ food }: { food: WatchedFood }) {
       <Problem error={stop.error} />
       <Button
         label={t('suggestions.watched.stop')}
-        spokenLabel={t('suggestions.watched.stopNamed', { food: food.foodName })}
+        spokenLabel={t('suggestions.watched.stopNamed', { food: name })}
         variant="link"
         loading={stop.isPending}
         onPress={() => stop.mutate(undefined)}

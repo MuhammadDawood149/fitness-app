@@ -8,6 +8,7 @@ import type { Per100g, Serving } from '@easyfit/shared';
 import { ChoiceGroup } from '@/components/ChoiceGroup';
 import { IconButton } from '@/components/IconButton';
 import { TextField } from '@/components/TextField';
+import { inLanguage } from '@/i18n/names';
 import { formatMacro, formatNumber } from '@/lib/format';
 import { font, fontSize, radius, spacing, themed } from '@/theme';
 import { GRAMS } from './amount';
@@ -35,7 +36,7 @@ export function AmountPicker({ servings, per100g, picked }: Props) {
         choices={[
           ...servings.map((serving) => ({
             value: serving.id,
-            label: serving.name,
+            label: inLanguage(serving.name),
             description: t('food.grams', { grams: formatNumber(serving.grams) }),
           })),
           { value: GRAMS, label: t('food.detail.inGrams') },

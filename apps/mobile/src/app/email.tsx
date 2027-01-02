@@ -13,6 +13,7 @@ import { TextField } from '@/components/TextField';
 import { useAuth } from '@/auth/AuthProvider';
 import { authErrorCode, authErrorKey } from '@/lib/auth-errors';
 import { authRedirectUrl } from '@/lib/auth-links';
+import { language } from '@/i18n/language';
 import { supabase } from '@/lib/supabase';
 import { isValidEmail, isValidPassword, MIN_PASSWORD_LENGTH } from '@/lib/validation';
 import type { TranslationKey } from '@/i18n';
@@ -56,7 +57,8 @@ export default function EmailScreen() {
       options: {
         emailRedirectTo: authRedirectUrl(),
         // Ticking the box on Welcome is the acceptance; the server copies it into the profile (D-2).
-        data: { terms_accepted_at: new Date().toISOString() },
+        // The emails are in this language (FR-7.14).
+        data: { terms_accepted_at: new Date().toISOString(), language },
       },
     });
     if (error) {

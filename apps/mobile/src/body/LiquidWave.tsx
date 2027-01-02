@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { PixelRatio, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GLView, type ExpoWebGLRenderingContext } from 'expo-gl';
-import type { createLiquid, LiquidLook } from './liquid';
+import { liquidAt, type createLiquid } from './liquid';
+import { mirrored } from './mirrored';
 import { holdBody } from './stage';
-import { clamp } from './vectors';
 
 /** Soft shapes don't need every dot of the screen. */
 const DOTS_PER_POINT = 1;
@@ -15,33 +15,6 @@ const LONGEST_STEP = 0.04;
 const WAIT = 4;
 const LONGEST_MS = 5000;
 const SOURCE = { fromRight: 42, y: 40, firstArm: 1.42, armStep: 0.21 };
-
-const smooth = (from: number, to: number, x: number) => {
-  const t = clamp((x - from) / (to - from));
-  return t * t * (3 - 2 * t);
-};
-
-type Step = LiquidLook & { covered: boolean; done: boolean };
-
-/** What the liquid looks like this many seconds after the switch. */
-export function liquidAt(toNight: boolean, s: number): Step {
-  if (toNight) {
-    return {
-      spread: clamp(s / 1.35),
-      shine: 1 - smooth(1.35, 1.85, s),
-      opacity: 1 - smooth(1.6, 2.05, s),
-      covered: s > 1.35,
-      done: s > 2.05,
-    };
-  }
-  return {
-    spread: 1 - smooth(0.45, 1.7, s),
-    shine: smooth(0.1, 0.5, s),
-    opacity: smooth(0, 0.35, s),
-    covered: s > 0.4,
-    done: s > 1.72,
-  };
-}
 
 type Props = {
   toNight: boolean;
@@ -126,7 +99,7 @@ export function LiquidWave({ toNight, onCovered, onDone }: Props) {
   const shrink = Math.min(DOTS_PER_POINT / PixelRatio.get(), 1);
   return (
     <View
-      style={StyleSheet.absoluteFill}
+      style={[StyleSheet.absoluteFill, mirrored]}
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden
     >

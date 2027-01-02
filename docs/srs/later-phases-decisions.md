@@ -104,6 +104,17 @@ These can't be decided or done by code alone. None of them blocks Phases 1 to 3.
 ## Phase 7: Urdu
 
 - P7-D-1 (section 4): The Roman Urdu spelling rules must also be applied to the stored names, not only to what the user types. Otherwise "chaawal" becomes "chawal" but a food saved as "chaawal" no longer matches.
+- P7-D-2 (FR-7.2, FR-7.7): The app restarts to change the language, because Android can only turn a screen around at a start. It says so first. The restart is the same for a language that comes from the account.
+- P7-D-3 (FR-7.3): `profiles.language` is empty until the app sends it. An account from before Phase 7 then takes the language of the phone, instead of being put back to English.
+- P7-D-4 (FR-7.3): Only a fresh answer from the backend can change the language, never the copy on the phone. What was just chosen on this phone wins until it is sent.
+- P7-D-5 (FR-7.10): Search compares whole names first, in English, Roman Urdu and Urdu letters, and then parts of names. Letters typed with an Arabic keyboard count as the Urdu ones.
+- P7-D-6 (FR-7.9): Exercise names stay in English, because gyms use them. The steps are in Urdu.
+- P7-D-7 (FR-7.4, FR-7.6): The weight chart, the ruler and all numbers stay left to right, with the digits 0 to 9.
+- P7-D-8 (FR-7.16): The Naskh font and Urdu digits (Could) are not built, so `urdu_font` and `digits` are not in the database.
+- P7-D-9 (FR-7.14): The sign-in service sends the emails and can't read our tables, so the language is also saved in the sign-in account.
+- P7-D-10 (FR-7.15): If the Urdu and the English legal text ever differ, the English one counts. The text says so.
+- P7-D-11 (FR-7.12, FR-7.13): The Urdu coach waits for Phase 4 (P4-D-1).
+- P7-D-12 (FR-7.15, FR-6.11): The website is built around the 3D figure, with the same drawing code as the app. Without WebGL 2 the page works the same, without the figure.
 
 ## Phase 8: iOS and desktop
 

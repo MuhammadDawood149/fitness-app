@@ -5,6 +5,7 @@ import {
   equipmentSchema,
   experienceSchema,
   goalSchema,
+  languageSchema,
   paceSchema,
   planChoiceSchema,
   sexSchema,
@@ -45,6 +46,8 @@ export const profileSchema = z.object({
   disclaimerAcceptedAt: z.string().nullable(),
   /** A default, for copies the app saved before this field existed. */
   weightDisplay: weightDisplaySchema.default('number'),
+  /** Empty until the app has saved it once. */
+  language: languageSchema.nullable().default(null),
 });
 export type Profile = z.infer<typeof profileSchema>;
 

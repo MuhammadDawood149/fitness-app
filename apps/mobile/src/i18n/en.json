@@ -976,5 +976,13 @@
   "crash": {
     "title": "Something broke",
     "text": "Sorry, that is our mistake. What you saved is safe."
+  },
+  "language": {
+    "title": "Language",
+    "en": "English",
+    "ur": "اردو",
+    "notice": "EasyFit restarts once to change the language.",
+    "restart": "Restart",
+    "cancel": "Cancel"
   }
 }

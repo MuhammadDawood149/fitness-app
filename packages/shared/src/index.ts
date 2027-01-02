@@ -12,4 +12,5 @@ export * from './requests.ts';
 export * from './responses.ts';
 export * from './suggestions.ts';
 export * from './launch-api.ts';
+export * from './spelling.ts';
 export * from './units.ts';
