@@ -1,0 +1,17 @@
+appId: com.easyfitapp.mobile
+---
+- launchApp: { stopApp: true }
+- extendedWaitUntil: { visible: 'Food', timeout: 60000 }
+- scrollUntilVisible: { element: 'Add food to Breakfast' }
+- tapOn: 'Add food to Breakfast'
+- tapOn: 'Search foods'
+- inputText: 'roti'
+- hideKeyboard
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: out/04-search
+- tapOn: { text: 'Add .*[Rr]oti.*', index: 0 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: out/05-added
+- tapOn: 'Done'
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: out/06-home-after

@@ -1,0 +1,26 @@
+appId: com.easyfitapp.mobile
+---
+- launchApp: { stopApp: true }
+- extendedWaitUntil: { visible: 'Gym', timeout: 60000 }
+- tapOn: 'Gym'
+- tapOn: 'Choose a plan'
+- waitForAnimationToEnd: { timeout: 3000 }
+- tapOn: { text: 'Full body A/B', index: 0 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: out/07-preview
+- scrollUntilVisible: { element: 'Use this plan' }
+- tapOn: 'Use this plan'
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: out/08-plan
+- scrollUntilVisible: { element: { text: 'Start .*' } }
+- tapOn: { text: 'Start .*', index: 0 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: out/09-workout
+- tapOn: 'Set 1: Weight.*'
+- inputText: '40'
+- tapOn: 'Set 1: Reps'
+- inputText: '8'
+- hideKeyboard
+- tapOn: 'Set 1'
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: out/10-rest

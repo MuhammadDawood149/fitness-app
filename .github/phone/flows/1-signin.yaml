@@ -1,0 +1,18 @@
+appId: com.easyfitapp.mobile
+---
+- launchApp: { clearState: true, permissions: { all: allow } }
+- extendedWaitUntil: { visible: 'Use email', timeout: 60000 }
+- takeScreenshot: out/01-welcome
+- tapOn: 'I agree to the Terms of Use and Privacy Policy'
+- tapOn: 'Use email'
+- tapOn: { text: 'Already have an account.*', optional: true }
+- tapOn: 'Email'
+- inputText: 'robot@test.local'
+- tapOn: 'Password'
+- inputText: 'robot-test-1234'
+- hideKeyboard
+- takeScreenshot: out/02-email
+- tapOn: { text: 'Sign in', index: 0 }
+- extendedWaitUntil: { visible: 'kcal left', timeout: 60000 }
+- waitForAnimationToEnd: { timeout: 4000 }
+- takeScreenshot: out/03-home
