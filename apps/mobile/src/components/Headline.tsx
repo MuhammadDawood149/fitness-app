@@ -35,7 +35,7 @@ const useStyles = themed((colors) =>
       fontFamily: font.headline,
       fontWeight: '700',
       fontSize: fontSize.hero,
-      // Room for the tails of letters such as y.
+      // Room for the tails of letters such as y: Android cuts off what is outside the line.
       lineHeight: fontSize.hero * 1.2,
       marginVertical: -fontSize.hero * 0.1,
       letterSpacing: -1.5,
@@ -44,15 +44,15 @@ const useStyles = themed((colors) =>
     },
     medium: {
       fontSize: fontSize.big,
-      lineHeight: fontSize.big * 1.05,
+      lineHeight: fontSize.big * 1.2,
       letterSpacing: -1,
-      marginVertical: 0,
+      marginVertical: -fontSize.big * 0.075,
     },
     small: {
       fontSize: fontSize.title,
-      lineHeight: fontSize.title * 1.08,
+      lineHeight: fontSize.title * 1.2,
       letterSpacing: -0.5,
-      marginVertical: 0,
+      marginVertical: -fontSize.title * 0.06,
     },
   }),
 );

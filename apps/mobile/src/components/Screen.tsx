@@ -3,16 +3,17 @@
 //
 // With a `hero`, the top of the screen has a big headline and shows the 3D body behind it. The
 // rest lies on a sheet with round corners, which slides over the body when you scroll.
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import {
   KeyboardAvoidingView,
-  Platform,
   ScrollView,
   StyleSheet,
+  TextInput,
   useWindowDimensions,
+  type ScrollViewInstance,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DESIGN_SCREEN, useBody, useStage, type BodyWish } from '@/body/stage';
 import { fontSize, radius, spacing, themed } from '@/theme';
 import { Headline } from './Headline';
@@ -42,22 +43,44 @@ type Props = {
 /** Head and shoulders at the right, looking over the sheet. */
 export const BUST: BodyWish = { x: 312, feetY: 712, size: 320, turn: -0.42 };
 const SHORT_HERO = 296;
+/** Room below the box that is typed in, so a hint or the next line shows too. */
+const BELOW_INPUT = 64;
 
 export function Screen({ children, centered = false, footer, hero }: Props) {
   const styles = useStyles();
   const { height } = useWindowDimensions();
   const { failed } = useStage();
+  const { bottom } = useSafeAreaInsets();
+  const scroller = useRef<ScrollViewInstance>(null);
+  const scrolled = useRef(0);
   useBody(hero?.body ?? null);
   const bodyShown = hero !== undefined && !failed;
   // Without the body there is no reason for a tall top.
   const heroHeight = failed ? SHORT_HERO * 0.7 : (hero?.height ?? SHORT_HERO);
+  /** The keyboard opened and made the screen shorter: brings the box that is typed in into view. */
+  function showInput() {
+    const input = TextInput.State.currentlyFocusedInput();
+    const list = scroller.current?.getNativeScrollRef();
+    if (!input || !list) return;
+    list.measureInWindow((_x, top, _w, listHeight) =>
+      input.measureInWindow((_ix, inputTop, _iw, inputHeight) => {
+        const hidden = inputTop + inputHeight + BELOW_INPUT - (top + listHeight);
+        if (hidden > 0) scroller.current?.scrollTo({ y: scrolled.current + hidden });
+      }),
+    );
+  }
+
   return (
     <SafeAreaView style={[styles.safe, bodyShown && styles.clear]}>
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
+      {/* The sheet goes on behind the phone's own bar, or the body's feet show there. */}
+      {hero ? <View style={[styles.below, { height: bottom }]} /> : null}
+      {/* Newer Android versions lay the keyboard over the app, like iPhones do. */}
+      <KeyboardAvoidingView style={styles.flex} behavior="padding">
         <ScrollView
+          ref={scroller}
+          onLayout={showInput}
+          onScroll={({ nativeEvent }) => (scrolled.current = nativeEvent.contentOffset.y)}
+          scrollEventThrottle={16}
           contentContainerStyle={hero ? styles.grow : [styles.content, centered && styles.centered]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
@@ -110,6 +133,13 @@ const useStyles = themed((colors) =>
       backgroundColor: colors.background,
     },
     footer: { backgroundColor: colors.background },
+    below: {
+      position: 'absolute',
+      bottom: 0,
+      left: 0,
+      right: 0,
+      backgroundColor: colors.background,
+    },
   }),
 );
 

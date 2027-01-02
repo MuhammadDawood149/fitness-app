@@ -137,59 +137,68 @@ void main() {
 }
 `;
 
-/** The liquid: arms and drops that melt together, with the same light as the body. */
+/** How many arms the liquid has. Where they are is worked out once per picture, in liquid.ts. */
+export const ARMS = 10;
+
+/**
+ * The liquid: arms and drops that melt together, with the same light as the body. It is worked out
+ * for every dot of the screen, so it does as little as possible: the shape is found only once, with
+ * its slope, and dots deep in the liquid or far from an arm skip the arms.
+ */
 export const liquidColours = `#version 300 es
 precision highp float;
 out vec4 fc;
 uniform vec2 screen;
 uniform float D;
 ${ROOM}
-uniform float p,t,z,al;
-uniform vec2 C,ar;
-uniform float rr;
-float u(float a,float b,float k){
-  float h=max(k-abs(a-b),0.)/k;
-  return min(a,b)-h*h*k*.25;
+uniform float t,z,al,co,edge;
+uniform vec2 C;
+/* A: direction, length, thickness. B: bend, wobble, place and size of the drop at the end */
+uniform vec4 A[${ARMS}],B[${ARMS}];
+/* a shape is its distance, and the slope of that distance; two shapes melt together over k */
+vec3 u(vec3 a,vec3 b,float k){
+  float h=max(k-abs(a.x-b.x),0.)/k;
+  vec3 m=a.x<b.x?mix(a,b,h*.5):mix(b,a,h*.5);
+  m.x=min(a.x,b.x)-h*h*k*.25;
+  return m;
 }
-float r1(float n){
-  return fract(sin(n*91.7)*4375.5);
+vec3 ball(vec2 v,vec2 e,float size){
+  float l=max(length(v),.001);
+  return vec3(l-size,(v.x*e+v.y*vec2(-e.y,e.x))/l);
 }
-float fld(vec2 q){
+vec3 shape(vec2 q){
   q-=C;
-  float co=11.+rr*pow(clamp((p-.22)/.78,0.,1.),2.2);
-  float d=length(q)-co;
-  for(int i=0;i<10;i++){
-    float n=float(i),an=ar.x+n*ar.y+(r1(n+1.)-.5)*.13,g=clamp((p-r1(n+9.)*.12)/.66,0.,1.);
-    float L=co*.6+1000.*(.62+.5*r1(n+4.))*pow(g,1.7);
-    vec2 e=vec2(cos(an),sin(an));
-    vec2 o=vec2(dot(q,e),q.y*e.x-q.x*e.y);
-    float w=clamp(o.x/max(L,1.),0.,1.);
-    o.y-=(r1(n+6.)-.5)*150.*w*sin(w*4.+n+t*2.2)*min(L/500.,1.)+sin(o.x*.022-t*6.+n)*4.*w;
-    float th=(10.+16.*r1(n+3.))*(1.+p)*mix(1.,.24,smoothstep(0.,.8,w))+7.*exp(-pow((w-1.)/.07,2.));
-    float a=length(vec2(o.x-clamp(o.x,0.,L),o.y))-th*min(L/60.,1.);
-    d=u(d,a,34.);
-    float dl=length(vec2(o.x-L-34.-20.*r1(n+7.),o.y))-(3.+5.*r1(n+2.))*step(60.,L);
-    d=u(d,dl,16.);
+  float l=max(length(q),.001);
+  vec3 d=vec3(l-co,q/l);
+  if(d.x<-24.)return d;
+  for(int i=0;i<${ARMS};i++){
+    vec4 a=A[i],b=B[i];
+    vec2 e=a.xy,o=vec2(dot(q,e),q.y*e.x-q.x*e.y);
+    float L=a.z;
+    if(abs(o.y)>190.||o.x<-190.||o.x>L+250.)continue;
+    float w=clamp(o.x/max(L,1.),0.,1.),n=float(i);
+    o.y-=b.x*w*sin(w*4.+b.y)+sin(o.x*.022-t*6.+n)*4.*w;
+    float end=(w-1.)/.07,th=a.w*mix(1.,.24,smoothstep(0.,.8,w))+7.*exp(-end*end);
+    d=u(d,ball(vec2(o.x-clamp(o.x,0.,L),o.y),e,th*min(L/60.,1.)),34.);
+    d=u(d,ball(vec2(o.x-L-b.z,o.y),e,b.w),16.);
   }
   return d;
-}
-float hgt(vec2 q){
-  float d=clamp(-fld(q)/24.,0.,1.);
-  return sqrt(1.-(1.-d)*(1.-d))*24.+(sin(q.x*.021+q.y*.013+t*3.)+sin(q.y*.027-q.x*.017-t*2.3))*5.*d;
 }
 void main(){
   vec2 q=gl_FragCoord.xy/D;
   q.y=screen.y-q.y;
-  float d=fld(q);
-  if(d>1.){
-    float s=exp(-d/9.)*.28*(1.-step(.99,p));
-    fc=vec4(0,0,0,s*al);
+  vec3 d=shape(q);
+  if(d.x>1.){
+    fc=vec4(0,0,0,exp(-d.x/9.)*.28*edge*al);
     return;
   }
-  float h=hgt(q);
-  vec3 N=normalize(vec3(h-hgt(q+vec2(1.5,0)),-(h-hgt(q+vec2(0,1.5))),1.9));
+  /* the slope of the surface: round at the edge, small waves inside */
+  float k=clamp(-d.x/24.,0.,1.),x=q.x*.021+q.y*.013+t*3.,y=q.y*.027-q.x*.017-t*2.3;
+  vec2 g=5.*k*(cos(x)*vec2(.021,.013)+cos(y)*vec2(-.017,.027));
+  if(k<1.)g-=d.yz/24.*(24.*(1.-k)/max(sqrt(1.-(1.-k)*(1.-k)),.12)+5.*(sin(x)+sin(y)));
+  vec3 N=normalize(vec3(-g.x*1.5,g.y*1.5,1.9));
   vec3 R=reflect(vec3(0,0,-1),N);
   float v=pow(.012+env(R)*.95+pow(1.-N.z,3.)*.08,.8);
-  fc=vec4(mix(vec3(.043,.035,.031),vec3(v),z),1.)*smoothstep(1.,-.5,d)*al;
+  fc=vec4(mix(vec3(.043,.035,.031),vec3(v),z),1.)*smoothstep(1.,-.5,d.x)*al;
 }
 `;
