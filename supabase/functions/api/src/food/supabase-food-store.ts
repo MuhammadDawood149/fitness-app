@@ -9,6 +9,7 @@ interface FoodDb {
   id: string;
   owner_id: string | null;
   name: string;
+  name_ur: string | null;
   kcal_100g: number;
   protein_100g: number;
   carbs_100g: number;
@@ -22,7 +23,7 @@ interface FoodDb {
 }
 
 const FOOD_COLUMNS =
-  'id, owner_id, name, kcal_100g, protein_100g, carbs_100g, fat_100g, fibre_100g, sugar_100g, ' +
+  'id, owner_id, name, name_ur, kcal_100g, protein_100g, carbs_100g, fat_100g, fibre_100g, sugar_100g, ' +
   'sodium_mg_100g, source, is_estimate, ' +
   'food_servings!food_servings_food_id_fkey(id, name, grams, is_default)';
 
@@ -30,6 +31,7 @@ function foodFromDb(row: FoodDb): Food {
   return {
     id: row.id,
     name: row.name,
+    nameUr: row.name_ur,
     isCustom: row.owner_id !== null,
     isEstimate: row.is_estimate,
     source: row.source,

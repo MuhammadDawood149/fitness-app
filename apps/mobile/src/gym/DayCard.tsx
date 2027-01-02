@@ -5,6 +5,7 @@ import { Text } from '@/components/Text';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import type { Exercise, PlanExercise } from '@easyfit/shared';
+import { inLanguage } from '@/i18n/names';
 import { fontSize, radius, spacing, touchSize, themed } from '@/theme';
 import { prescriptionText } from './prescription';
 
@@ -24,7 +25,7 @@ export function DayCard({ name, note, exercises, library, children }: Props) {
     <View style={styles.card}>
       <View>
         <Text style={styles.name} accessibilityRole="header">
-          {name}
+          {inLanguage(name)}
         </Text>
         {note ? <Text style={styles.muted}>{note}</Text> : null}
       </View>

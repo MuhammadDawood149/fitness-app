@@ -9,6 +9,7 @@ import { IconButton } from '@/components/IconButton';
 import { Notice } from '@/components/Notice';
 import { TextField } from '@/components/TextField';
 import { TitledScreen } from '@/food/TitledScreen';
+import { inLanguage } from '@/i18n/names';
 import { changeDraft, useDraft } from '@/gym/draft';
 import { MAX_DAYS, move, removeAt } from '@/gym/plan';
 import { useSavePlan } from '@/gym/queries';
@@ -79,11 +80,11 @@ export default function EditPlan() {
         <View key={day.id ?? `new-${i}`} style={styles.day}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={t('gym.editor.openDay', { name: day.name })}
+            accessibilityLabel={t('gym.editor.openDay', { name: inLanguage(day.name) })}
             onPress={() => router.push({ pathname: '/edit-day', params: { day: i } })}
             style={({ pressed }) => [styles.open, pressed && styles.pressed]}
           >
-            <Text style={styles.name}>{day.name}</Text>
+            <Text style={styles.name}>{inLanguage(day.name)}</Text>
             <Text style={styles.muted}>
               {t('day.named', {
                 name: day.weekday === null ? t('gym.anyDay') : weekdayName(day.weekday),
@@ -96,20 +97,20 @@ export default function EditPlan() {
           </Pressable>
           <IconButton
             icon="up"
-            label={t('gym.editor.up', { name: day.name })}
+            label={t('gym.editor.up', { name: inLanguage(day.name) })}
             disabled={i === 0}
             onPress={() => changeDraft((old) => ({ days: move(old.days, i, -1) }))}
           />
           <IconButton
             icon="down"
-            label={t('gym.editor.down', { name: day.name })}
+            label={t('gym.editor.down', { name: inLanguage(day.name) })}
             disabled={i === days.length - 1}
             onPress={() => changeDraft((old) => ({ days: move(old.days, i, 1) }))}
           />
           {days.length > 1 ? (
             <IconButton
               icon="minus"
-              label={t('gym.editor.remove', { name: day.name })}
+              label={t('gym.editor.remove', { name: inLanguage(day.name) })}
               onPress={() => changeDraft((old) => ({ days: removeAt(old.days, i) }))}
             />
           ) : null}

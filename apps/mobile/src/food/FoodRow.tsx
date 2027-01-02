@@ -7,6 +7,7 @@ import { nutrientsFor } from '@easyfit/shared';
 import type { Food } from '@easyfit/shared';
 import { IconButton } from '@/components/IconButton';
 import { formatNumber } from '@/lib/format';
+import { language } from '@/i18n/language';
 import { useWatchedFood } from '@/suggestions/queries';
 import { fontSize, spacing, touchSize, themed } from '@/theme';
 import { amountText } from './amount';
@@ -30,6 +31,10 @@ export function FoodRow({ food, start, onOpen, onAdd, adding }: Props) {
     grams: start.grams,
   });
   const watched = useWatchedFood(food.id);
+  // The other script is shown small next to the name (FR-7.11).
+  const urduFirst = language === 'ur' && Boolean(food.nameUr);
+  const name = (urduFirst && food.nameUr) || food.name;
+  const other = urduFirst ? food.name : food.nameUr;
   const line = t('food.line', {
     amount,
     kcal: formatNumber(nutrientsFor(food.per100g, start.grams).kcal),
@@ -38,12 +43,15 @@ export function FoodRow({ food, start, onOpen, onAdd, adding }: Props) {
     <View style={styles.row}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={food.name}
+        accessibilityLabel={name}
         accessibilityHint={line}
         onPress={onOpen}
         style={({ pressed }) => [styles.open, pressed && styles.pressed]}
       >
-        <Text style={styles.name}>{food.name}</Text>
+        <View style={styles.names}>
+          <Text style={styles.name}>{name}</Text>
+          {other ? <Text style={styles.tag}>{other}</Text> : null}
+        </View>
         <Text style={styles.line}>{line}</Text>
         {watched ? (
           <Text style={styles.tag}>
@@ -54,7 +62,7 @@ export function FoodRow({ food, start, onOpen, onAdd, adding }: Props) {
       </Pressable>
       <IconButton
         icon="plus"
-        label={t('food.add.quick', { name: food.name, amount })}
+        label={t('food.add.quick', { name, amount })}
         onPress={onAdd}
         loading={adding}
       />
@@ -73,6 +81,7 @@ const useStyles = themed((colors) =>
     },
     open: { flex: 1, minHeight: touchSize, justifyContent: 'center', paddingVertical: spacing.sm },
     pressed: { opacity: 0.6 },
+    names: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: spacing.sm },
     name: { fontSize: fontSize.body, fontWeight: '600', color: colors.text },
     line: { fontSize: fontSize.small, color: colors.text },
     tag: { fontSize: fontSize.small, color: colors.textMuted },

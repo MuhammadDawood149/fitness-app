@@ -1,6 +1,6 @@
 // Phase 7: the Urdu texts, font, numbers and choosing the language.
 import { Alert } from 'react-native';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from '@/auth/AuthProvider';
 import { Text } from '@/components/Text';
@@ -8,6 +8,7 @@ import i18n from '@/i18n';
 import en from '@/i18n/en.json';
 import { LanguageChoice, useAccountLanguage } from '@/i18n/LanguageChoice';
 import ur from '@/i18n/ur.json';
+import words from '@/i18n/words-ur.json';
 import { formatDay, formatNumber, weekdayName } from '@/lib/format';
 import { api, completedMe } from '@/testing/mock-api';
 import { fakeSession, readSavedSession } from '@/testing/mock-supabase';
@@ -68,6 +69,40 @@ describe('ur.json (NFR-7.1, T7-11)', () => {
   });
 });
 
+describe('names from the database (FR-7.8)', () => {
+  const { readFileSync } = jest.requireActual<{
+    readFileSync(path: string, encoding: 'utf8'): string;
+  }>('fs');
+  const lines = (path: string) =>
+    readFileSync(`../../supabase/${path}`, 'utf8')
+      .split(/\r?\n/)
+      .filter((line) => line.includes('|') && !line.startsWith('#'));
+  const known = new Set(Object.keys(words));
+
+  it('has an Urdu word for every serving', () => {
+    const servings = lines('food-list/foods.txt').flatMap((line) =>
+      (line.split('|')[2] ?? '').split(',').map((one) => one.slice(0, one.lastIndexOf('=')).trim()),
+    );
+    expect(servings.length).toBeGreaterThan(436);
+    expect(servings.filter((name) => !known.has(name))).toEqual([]);
+  });
+
+  it('has an Urdu word for every ready-made plan, its text and its days', () => {
+    const sql = readFileSync(
+      '../../supabase/migrations/20261229100000_exercises_and_templates.sql',
+      'utf8',
+    );
+    const rows = (table: string) =>
+      [...sql.matchAll(new RegExp(`insert into public.${table}[^;]*;`, 'g'))].join('\n');
+    const texts = [...(rows('workout_templates') + rows('template_days')).matchAll(/'([^']+)'/g)]
+      .map(([, text = '']) => text)
+      // The ids and the fixed words, such as 'full_gym'.
+      .filter((text) => /^[A-Z]/.test(text));
+    expect(texts.length).toBeGreaterThan(30);
+    expect(texts.filter((name) => !known.has(name))).toEqual([]);
+  });
+});
+
 describe('in Urdu', () => {
   beforeEach(() => i18n.changeLanguage('ur'));
   afterEach(() => i18n.changeLanguage('en'));
@@ -95,12 +130,15 @@ describe('choosing the language (FR-7.2, FR-7.3)', () => {
     useAccountLanguage(true);
     return <LanguageChoice />;
   }
-  const open = async (saved: 'en' | 'ur' | null) => {
-    readSavedSession.mockResolvedValue(fakeSession());
+  const meWith = (saved: 'en' | 'ur' | null) => {
     const me = completedMe();
-    api.me.mockResolvedValue({ ...me, profile: me.profile && { ...me.profile, language: saved } });
+    return { ...me, profile: me.profile && { ...me.profile, language: saved } };
+  };
+  const open = async (saved: 'en' | 'ur' | null, client = new QueryClient()) => {
+    readSavedSession.mockResolvedValue(fakeSession());
+    api.me.mockResolvedValue(meWith(saved));
     await render(
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={client}>
         <AuthProvider>
           <Synced />
         </AuthProvider>
@@ -133,6 +171,15 @@ describe('choosing the language (FR-7.2, FR-7.3)', () => {
   it('saves the language in an account that has none yet', async () => {
     await open(null);
     await waitFor(() => expect(api.updateProfile).toHaveBeenCalledWith({ language: 'en' }));
+    expect(alert).not.toHaveBeenCalled();
+  });
+
+  it('does not ask again because of an old copy on the phone', async () => {
+    const client = new QueryClient();
+    client.setQueryData(['me', fakeSession().user.id], meWith('ur'), { updatedAt: 0 });
+    await open('en', client);
+    await waitFor(() => expect(api.me).toHaveBeenCalled());
+    await act(async () => undefined);
     expect(alert).not.toHaveBeenCalled();
   });
 

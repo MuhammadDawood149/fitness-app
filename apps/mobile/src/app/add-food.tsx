@@ -18,6 +18,7 @@ import { useMealParams } from '@/food/params';
 import {
   useAddEntry,
   useFavourites,
+  useFoodName,
   useFoodSearch,
   useMyFoods,
   useRecentFoods,
@@ -42,6 +43,7 @@ export default function AddFood() {
   const styles = useStyles();
   const colors = useColors();
   const { t } = useTranslation();
+  const foodName = useFoodName();
   const { date, meal } = useMealParams();
   const [typed, setTyped] = useState('');
   const [tab, setTab] = useState<Tab>('recent');
@@ -82,7 +84,7 @@ export default function AddFood() {
   function addNow({ food, start }: Item) {
     add.mutate(
       { food, amount: toAmount(food, start), date, meal },
-      { onSuccess: () => setAdded(food.name) },
+      { onSuccess: () => setAdded(foodName(food.id, food.name)) },
     );
   }
 

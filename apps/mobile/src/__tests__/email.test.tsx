@@ -29,7 +29,10 @@ describe('creating an account', () => {
       password: 'longpassword',
       options: {
         emailRedirectTo: expect.stringContaining('auth-callback'),
-        data: { terms_accepted_at: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/) },
+        data: {
+          terms_accepted_at: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
+          language: 'en',
+        },
       },
     });
     await waitFor(() => expect(screen).toHavePathname('/verify'));

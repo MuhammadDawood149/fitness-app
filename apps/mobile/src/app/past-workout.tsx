@@ -8,6 +8,7 @@ import type { UnitSystem } from '@easyfit/shared';
 import { Button } from '@/components/Button';
 import { Notice } from '@/components/Notice';
 import { goBack, TitledScreen } from '@/food/TitledScreen';
+import { inLanguage } from '@/i18n/names';
 import { Loading } from '@/gym/Loading';
 import { setsByExercise, useDeleteWorkout, usePastWorkout } from '@/gym/past';
 import { useExercises } from '@/gym/queries';
@@ -38,7 +39,7 @@ export default function PastWorkout() {
       </TitledScreen>
     );
   return (
-    <TitledScreen title={workout.name}>
+    <TitledScreen title={inLanguage(workout.name)}>
       <Text style={styles.muted}>{formatDate(workout.date)}</Text>
       <WorkoutFacts workout={workout} records={records} />
       {setsByExercise(workout).map(({ exerciseId, sets }) => (

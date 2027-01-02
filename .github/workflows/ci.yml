@@ -97,7 +97,7 @@ jobs:
       - name: Start local Supabase and apply migrations
         run: >-
           npx supabase start
-          -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,logflare,vector,supavisor
+          -x realtime,storage-api,imgproxy,postgres-meta,studio,logflare,vector,supavisor
 
       # `supabase start` may already serve the functions; if /health doesn't answer, serve them.
       - name: Serve the Edge Function
@@ -114,6 +114,11 @@ jobs:
           nohup npx supabase functions serve > functions.log 2>&1 &
           wait_for_health 90 || { echo "The function did not start."; exit 1; }
 
+      # The sign-in service starts before the server with our email templates, and only tries again
+      # after 10 seconds.
+      - name: Wait for the email templates
+        run: sleep 15
+
       - name: API tests
         run: |
           set -o pipefail
@@ -127,6 +132,8 @@ jobs:
         run: |
           {
             echo "Variables from supabase status: $(npx supabase status -o env 2>/dev/null | cut -d= -f1 | tr '\n' ' ')"
+            echo "--- emails ---"
+            docker logs "$(docker ps -qf name=supabase_auth)" 2>&1 | grep -i templ | tail -5
             echo "--- function log ---"
             tail -n 25 functions.log 2>/dev/null || docker logs --tail 25 "$(docker ps -qf name=edge_runtime | head -n 1)" 2>&1 || true
             echo "--- tests ---"

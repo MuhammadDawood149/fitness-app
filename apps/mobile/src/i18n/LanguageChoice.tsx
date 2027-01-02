@@ -5,6 +5,7 @@ import { languages, type Language } from '@easyfit/shared';
 import { Chips } from '@/gym/Chips';
 import { api } from '@/lib/api';
 import { useMe, useUpdateMe } from '@/lib/queries';
+import { supabase } from '@/lib/supabase';
 import i18n from '.';
 import { askRestart, forgetUnsent, language, readUnsent } from './language';
 
@@ -32,7 +33,10 @@ export function LanguageChoice() {
 
 /** Used once, in the root layout: what was chosen here goes to the account, or else the other way. */
 export function useAccountLanguage(finished: boolean) {
-  const saved = useMe().data?.profile?.language;
+  const { data, dataUpdatedAt } = useMe();
+  // The copy on the phone (dataUpdatedAt 0) may be from before the last choice, and so may an answer
+  // that is still on its way: only the finished, fresh answer counts.
+  const saved = dataUpdatedAt > 0 ? data?.profile?.language : undefined;
   const updateMe = useUpdateMe();
   const { set } = updateMe;
 
@@ -47,6 +51,9 @@ export function useAccountLanguage(finished: boolean) {
         return;
       }
       if (saved !== language) {
+        // Supabase sends the emails, and only knows what is in the sign-in account (FR-7.14).
+        const { error } = await supabase.auth.updateUser({ data: { language } });
+        if (error) throw error;
         await api.updateProfile({ language });
         set((me) => ({ ...me, profile: me.profile && { ...me.profile, language } }));
       }

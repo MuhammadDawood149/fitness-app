@@ -277,15 +277,15 @@
       "otp_length": 8,
       // Number of seconds before the email OTP expires (defaults to 1 hour).
       "otp_expiry": 3600,
-      // Emails in the style of EasyFit (FR-6.5). The sending service is set in the dashboard of the
+      // Emails in the style of EasyFit (FR-6.5), in the language of the account (FR-7.14). The sending service is set in the dashboard of the
       // production project, so its password is never in this repo.
       "template": {
         "confirmation": {
-          "subject": "Confirm your email for EasyFit",
+          "subject": "{{ if eq (printf \"%v\" .Data.language) \"ur\" }}EasyFit کے لیے اپنے ای میل کی تصدیق کریں{{ else }}Confirm your email for EasyFit{{ end }}",
           "content_path": "./supabase/templates/confirmation.html"
         },
         "recovery": {
-          "subject": "Choose a new EasyFit password",
+          "subject": "{{ if eq (printf \"%v\" .Data.language) \"ur\" }}EasyFit کا نیا پاس ورڈ رکھیں{{ else }}Choose a new EasyFit password{{ end }}",
           "content_path": "./supabase/templates/recovery.html"
         }
       }

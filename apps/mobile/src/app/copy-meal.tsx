@@ -11,7 +11,7 @@ import { amountText } from '@/food/amount';
 import { DateBar } from '@/food/DateBar';
 import { LoadProblem } from '@/food/LoadProblem';
 import { useMealParams } from '@/food/params';
-import { useCopyMeal, useDay } from '@/food/queries';
+import { useCopyMeal, useDay, useFoodName } from '@/food/queries';
 import { TitledScreen } from '@/food/TitledScreen';
 import { apiErrorKey } from '@/lib/api-errors';
 import { useToday } from '@/lib/dates';
@@ -22,6 +22,7 @@ export default function CopyMeal() {
   const styles = useStyles();
   const colors = useColors();
   const { t } = useTranslation();
+  const foodName = useFoodName();
   const { date, meal } = useMealParams();
   const today = useToday();
   const [fromDate, setFromDate] = useState(addDays(date, -1));
@@ -40,7 +41,7 @@ export default function CopyMeal() {
       <View>
         {entries?.map((entry) => (
           <View key={entry.id} style={styles.entry}>
-            <Text style={styles.name}>{entry.foodName}</Text>
+            <Text style={styles.name}>{foodName(entry.foodId, entry.foodName)}</Text>
             <Text style={styles.line}>
               {t('food.line', { amount: amountText(t, entry), kcal: formatNumber(entry.kcal) })}
             </Text>

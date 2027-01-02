@@ -12,6 +12,7 @@
     "@expo-google-fonts/barlow": "^0.4.1",
     "@expo-google-fonts/barlow-condensed": "^0.4.1",
     "@supabase/supabase-js": "^2.120.1",
+    "fflate": "^0.8.4",
     "marked": "^18.4.5",
     "next": "^16.5.3",
     "react": "19.3.0",

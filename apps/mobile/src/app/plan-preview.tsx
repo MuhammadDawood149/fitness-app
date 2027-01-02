@@ -10,6 +10,7 @@ import type { TemplateResponse } from '@easyfit/shared';
 import { Button } from '@/components/Button';
 import { Notice } from '@/components/Notice';
 import { TitledScreen } from '@/food/TitledScreen';
+import { inLanguage } from '@/i18n/names';
 import { DayCard } from '@/gym/DayCard';
 import { Loading } from '@/gym/Loading';
 import { setWeekday } from '@/gym/plan';
@@ -25,7 +26,7 @@ export default function PlanPreview() {
   const exercises = useExercises();
   const template = query.data?.template;
   return (
-    <TitledScreen title={template?.name ?? t('gym.choose.title')}>
+    <TitledScreen title={template ? inLanguage(template.name) : t('gym.choose.title')}>
       <Loading of={[query, exercises]} />
       {template && exercises.list ? <Preview template={template} library={exercises.byId} /> : null}
     </TitledScreen>
@@ -51,12 +52,12 @@ function Preview({
 
   return (
     <>
-      <Text style={styles.text}>{template.description}</Text>
+      <Text style={styles.text}>{inLanguage(template.description)}</Text>
       <Text style={styles.text}>{t('gym.preview.weekdays')}</Text>
       {template.days.map((day, i) => (
         <DayCard key={i} name={day.name} exercises={day.exercises} library={library}>
           <WeekdayPicker
-            title={t('gym.weekdayOf', { name: day.name })}
+            title={t('gym.weekdayOf', { name: inLanguage(day.name) })}
             value={days[i]?.weekday ?? null}
             onChange={(weekday) => setDays(setWeekday(days, i, weekday))}
           />

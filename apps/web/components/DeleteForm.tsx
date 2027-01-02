@@ -5,17 +5,24 @@ import type { FormEvent } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import type { Session } from '@supabase/supabase-js';
 import { CONFIRM_WORD, deleteAccount } from '@/lib/delete-account';
-import { texts } from '@/lib/texts';
+import { allTexts } from '@/lib/texts';
+import type { Language } from '@/lib/texts';
 
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '';
-const t = texts.delete;
 
-export function DeleteForm() {
-  return URL && KEY ? <Form /> : <p role="status">{t.off}</p>;
+type Props = { language: Language };
+
+export function DeleteForm({ language }: Props) {
+  return URL && KEY ? (
+    <Form language={language} />
+  ) : (
+    <p role="status">{allTexts[language].delete.off}</p>
+  );
 }
 
-function Form() {
+function Form({ language }: Props) {
+  const t = allTexts[language].delete;
   // The sign-in is forgotten when the tab is closed.
   const supabase = useMemo(
     () =>

@@ -1,7 +1,7 @@
 // What a suggestion says: its title, before and after, and why, always with the counts (NFR-5.4).
 import { useTranslation } from 'react-i18next';
-import type { TFunction } from 'i18next';
 import type { PatternFinding, ProposedChange } from '@easyfit/shared';
+import { useFoodName } from '@/food/queries';
 import { useExercises } from '@/gym/queries';
 import { formatNumber } from '@/lib/format';
 import { useMe } from '@/lib/queries';
@@ -17,23 +17,23 @@ export interface ChangeTexts {
 
 type FoodFinding = Extract<PatternFinding, { kind: 'food_symptom' }>;
 
-const foodWhy = (
-  t: TFunction,
-  finding: Pick<FoodFinding, 'foodName' | 'symptom' | 'evidence'>,
-): string =>
-  t('suggestions.why.food', {
-    symptom: t(`progress.symptoms.${finding.symptom}`),
-    food: finding.foodName,
-    ...finding.evidence,
-  });
-
 export function useSuggestionTexts() {
   const { t } = useTranslation();
   const { byId } = useExercises();
+  const foodName = useFoodName();
   const profile = useMe().data?.profile;
   const units = profile?.unitSystem ?? 'metric';
   const exercise = (id: string) => byId.get(id)?.name ?? t('gym.unknownExercise');
   const kcal = (value: number) => t('day.kcal', { kcal: formatNumber(value) });
+
+  const foodWhy = (
+    finding: Pick<FoodFinding, 'foodId' | 'foodName' | 'symptom' | 'evidence'>,
+  ): string =>
+    t('suggestions.why.food', {
+      symptom: t(`progress.symptoms.${finding.symptom}`),
+      food: foodName(finding.foodId, finding.foodName),
+      ...finding.evidence,
+    });
 
   const painWhy = (
     exerciseId: string,
@@ -70,10 +70,10 @@ export function useSuggestionTexts() {
         };
       case 'watch_food':
         return {
-          title: t('suggestions.watch.title', { food: item.foodName }),
+          title: t('suggestions.watch.title', { food: foodName(item.foodId, item.foodName) }),
           before: t('suggestions.watch.before'),
           after: t('suggestions.watch.after'),
-          why: foodWhy(t, item),
+          why: foodWhy(item),
         };
       case 'adjust_calories': {
         const { goal, trendChangeKg, daysLogged } = item.evidence;
@@ -105,9 +105,9 @@ export function useSuggestionTexts() {
   function pattern(finding: PatternFinding): string {
     if (finding.kind === 'exercise_pain')
       return painWhy(finding.exerciseId, finding.bodyPart, finding.evidence);
-    if (finding.comparable) return foodWhy(t, finding);
+    if (finding.comparable) return foodWhy(finding);
     return t('suggestions.why.always', {
-      food: finding.foodName,
+      food: foodName(finding.foodId, finding.foodName),
       symptom: t(`progress.symptoms.${finding.symptom}`),
     });
   }
