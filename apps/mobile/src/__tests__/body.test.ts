@@ -1,6 +1,6 @@
 // The 3D body: every pose must fit every person. No graphics chip is needed for these checks.
 import { base64ToBytes } from '@/body/base64';
-import { liquidAt } from '@/body/LiquidWave';
+import { liquidAt } from '@/body/liquid';
 import { BODY_HEIGHT, loadModel, shapeBody } from '@/body/model';
 import { Springs } from '@/body/motion';
 import { measuresOf, platesFor, poseOf, settle, weightLook, type PoseName } from '@/body/poses';

@@ -20,10 +20,10 @@ it.each(['privacy', 'terms'] as const)('FR-6.12: shows the %s text from docs/leg
   expect(count(urdu)).toEqual(count(html));
 });
 
-it('FR-7.15: Urdu has as many features and pictures as English', () => {
+it('FR-7.15: Urdu has as many facts and pictures as English', () => {
   const { en, ur } = allTexts;
-  expect(ur.home.features).toHaveLength(en.home.features.length);
-  expect(ur.home.screens.map(([name]) => name)).toEqual(en.home.screens.map(([name]) => name));
+  expect(ur.end.facts).toHaveLength(en.end.facts.length);
+  expect(ur.end.screens.map(([name]) => name)).toEqual(en.end.screens.map(([name]) => name));
   expect([linkTo('en', 'terms/'), linkTo('ur', 'terms/')]).toEqual(['/terms/', '/ur/terms/']);
 });
 

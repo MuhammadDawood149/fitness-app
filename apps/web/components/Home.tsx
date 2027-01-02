@@ -1,45 +1,50 @@
 import Image from 'next/image';
 import { allTexts } from '@/lib/texts';
 import type { Language } from '@/lib/texts';
+import { Figure } from './figure/Figure';
+import { Choice, Food, Gym, Trend } from './Scenes';
 
 const PLAY_URL = process.env.NEXT_PUBLIC_PLAY_URL;
 
+function Get({ language }: { language: Language }) {
+  const { play, soon } = allTexts[language].home;
+  return PLAY_URL ? (
+    <a className="button" href={PLAY_URL}>
+      {play}
+    </a>
+  ) : (
+    <p className="soon">{soon}</p>
+  );
+}
+
 export function Home({ language }: { language: Language }) {
-  const { home } = allTexts[language];
+  const { end } = allTexts[language];
   return (
-    <>
-      <section className="start">
-        <h1>{home.title}</h1>
-        <p>{home.text}</p>
-        {PLAY_URL ? (
-          <a className="button" href={PLAY_URL}>
-            {home.play}
-          </a>
-        ) : (
-          <p className="soon">{home.soon}</p>
-        )}
+    <div className="home">
+      <Figure />
+      <Food language={language}>
+        <Get language={language} />
+      </Food>
+      <Gym language={language} />
+      <Trend language={language} />
+      <Choice language={language} />
+      <section className="end">
+        <div>
+          <h2>{end.title}</h2>
+          <ul>
+            {end.facts.map((fact) => (
+              <li key={fact}>{fact}</li>
+            ))}
+          </ul>
+          <Get language={language} />
+        </div>
+        <div className="screens">
+          {end.screens.map(([name, alt]) => (
+            <Image key={name} src={`/${name}.webp`} alt={alt} width={540} height={1156} />
+          ))}
+        </div>
+        <p className="note">{end.note}</p>
       </section>
-      <section className="screens">
-        {home.screens.map(([name, alt], i) => (
-          <Image
-            key={name}
-            src={`/${name}.png`}
-            alt={alt}
-            width={390}
-            height={844}
-            priority={i === 0}
-          />
-        ))}
-      </section>
-      <section className="features">
-        {home.features.map(([title, text]) => (
-          <div key={title}>
-            <h2>{title}</h2>
-            <p>{text}</p>
-          </div>
-        ))}
-      </section>
-      <p className="note">{home.note}</p>
-    </>
+    </div>
   );
 }

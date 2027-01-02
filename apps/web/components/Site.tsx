@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { LookSwitch } from './figure/LookSwitch';
 import { allTexts, languages, linkTo } from '@/lib/texts';
 import type { Language } from '@/lib/texts';
 import '@/app/globals.css';
@@ -66,9 +67,12 @@ export function Site({ language, children }: { language: Language; children: Rea
             {name}
           </Link>
           {/* A new page load: the other language has its own frame. */}
-          <a href={linkTo(other, '')} lang={other}>
-            {allTexts[other].language}
-          </a>
+          <div className="switches">
+            <a href={linkTo(other, '')} lang={other}>
+              {allTexts[other].language}
+            </a>
+            <LookSwitch label={allTexts[language].home.look} />
+          </div>
         </header>
         <main>{children}</main>
         <footer>
