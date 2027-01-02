@@ -33,7 +33,10 @@ export function LanguageChoice() {
 
 /** Used once, in the root layout: what was chosen here goes to the account, or else the other way. */
 export function useAccountLanguage(finished: boolean) {
-  const saved = useMe().data?.profile?.language;
+  const { data, dataUpdatedAt } = useMe();
+  // The copy on the phone (dataUpdatedAt 0) may be from before the last choice, and so may an answer
+  // that is still on its way: only the finished, fresh answer counts.
+  const saved = dataUpdatedAt > 0 ? data?.profile?.language : undefined;
   const updateMe = useUpdateMe();
   const { set } = updateMe;
 

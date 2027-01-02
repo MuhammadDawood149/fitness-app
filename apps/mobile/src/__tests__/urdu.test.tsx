@@ -1,6 +1,6 @@
 // Phase 7: the Urdu texts, font, numbers and choosing the language.
 import { Alert } from 'react-native';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from '@/auth/AuthProvider';
 import { Text } from '@/components/Text';
@@ -130,12 +130,15 @@ describe('choosing the language (FR-7.2, FR-7.3)', () => {
     useAccountLanguage(true);
     return <LanguageChoice />;
   }
-  const open = async (saved: 'en' | 'ur' | null) => {
-    readSavedSession.mockResolvedValue(fakeSession());
+  const meWith = (saved: 'en' | 'ur' | null) => {
     const me = completedMe();
-    api.me.mockResolvedValue({ ...me, profile: me.profile && { ...me.profile, language: saved } });
+    return { ...me, profile: me.profile && { ...me.profile, language: saved } };
+  };
+  const open = async (saved: 'en' | 'ur' | null, client = new QueryClient()) => {
+    readSavedSession.mockResolvedValue(fakeSession());
+    api.me.mockResolvedValue(meWith(saved));
     await render(
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={client}>
         <AuthProvider>
           <Synced />
         </AuthProvider>
@@ -168,6 +171,15 @@ describe('choosing the language (FR-7.2, FR-7.3)', () => {
   it('saves the language in an account that has none yet', async () => {
     await open(null);
     await waitFor(() => expect(api.updateProfile).toHaveBeenCalledWith({ language: 'en' }));
+    expect(alert).not.toHaveBeenCalled();
+  });
+
+  it('does not ask again because of an old copy on the phone', async () => {
+    const client = new QueryClient();
+    client.setQueryData(['me', fakeSession().user.id], meWith('ur'), { updatedAt: 0 });
+    await open('en', client);
+    await waitFor(() => expect(api.me).toHaveBeenCalled());
+    await act(async () => undefined);
     expect(alert).not.toHaveBeenCalled();
   });
 
