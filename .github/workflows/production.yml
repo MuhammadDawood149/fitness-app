@@ -1,0 +1,54 @@
+# Updates the production backend (FR-6.1): only from main, and only after every CI check passed.
+# It does nothing until the repository variable PRODUCTION_PROJECT is set (docs/launch/guide.md).
+name: Production
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  contents: read
+
+# Never two updates at the same time, and never stop one halfway.
+concurrency:
+  group: production
+
+jobs:
+  backend:
+    name: Update the production backend
+    # Only a push to main of this repository; never a pull request from somebody else.
+    if: >-
+      vars.PRODUCTION_PROJECT != '' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.PRODUCTION_DB_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci --ignore-scripts && npm rebuild supabase
+
+      - name: Choose the project
+        run: npx supabase link --project-ref "$PROJECT"
+        env:
+          PROJECT: ${{ vars.PRODUCTION_PROJECT }}
+
+      - name: Migrations
+        run: npx supabase db push --remote --yes
+
+      - name: Edge Function
+        run: npx supabase functions deploy api --remote --use-api --yes
