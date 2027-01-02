@@ -5,4 +5,6 @@ export const config = {
   apiUrl: process.env.EXPO_PUBLIC_API_URL ?? '',
   /** The "Web client" ID from Google Cloud; empty until Google sign-in is set up (D-18). */
   googleWebClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? '',
+  /** Where crash reports go (FR-6.15); empty: none are sent. */
+  crashReportsUrl: process.env.EXPO_PUBLIC_SENTRY_DSN ?? '',
 };

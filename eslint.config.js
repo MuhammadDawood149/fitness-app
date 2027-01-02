@@ -23,7 +23,9 @@ export default tseslint.config(
   {
     // Small helper scripts and config files run on Node.
     files: ['**/scripts/**/*.mjs', '*.config.js'],
-    languageOptions: { globals: { process: 'readonly', console: 'readonly' } },
+    languageOptions: {
+      globals: { process: 'readonly', console: 'readonly', Buffer: 'readonly', URL: 'readonly' },
+    },
   },
   {
     // The app: React's rules for hooks (call them at the top level, list effect dependencies).

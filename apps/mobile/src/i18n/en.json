@@ -656,7 +656,8 @@
     "squat": "Squat",
     "curl": "Curl",
     "deadlift": "Deadlift",
-    "liquid": "Liquid"
+    "liquid": "Liquid",
+    "crash": "Crash the app"
   },
   "theme": {
     "dark": "Dark mode"
@@ -971,5 +972,9 @@
     "text": "This version is too old to work with EasyFit now. Your data is safe and will be there after the update.",
     "button": "Open Google Play",
     "maintenance": "We are working on EasyFit right now. Some things may not work for a while."
+  },
+  "crash": {
+    "title": "Something broke",
+    "text": "Sorry, that is our mistake. What you saved is safe."
   }
 }

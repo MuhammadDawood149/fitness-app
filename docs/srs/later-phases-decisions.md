@@ -94,6 +94,12 @@ These can't be decided or done by code alone. None of them blocks Phases 1 to 3.
 - P6-D-8 (FR-6.8): Meal reminders are for lunch and dinner, and times change in steps of 30 minutes. With a limit of 3 a day, a third meal would hardly ever come.
 - P6-D-9 (FR-6.11, FR-6.12): The website is made of plain files (Next.js static export). The privacy policy and terms come from `docs/legal`, so there is one text. Until the app is on Google Play it says "Coming soon".
 - P6-D-10 (FR-6.14): Browsers may call only `DELETE /account` from another website, and it still needs the sign-in token. People who use Google sign in with Google there.
+- P6-D-11 (FR-6.4): The code repository is public, so the weekly backup doesn't run there: even an encrypted file shouldn't be open to everybody. `docs/launch/backup.yml` is for a small private repository. It encrypts with a public key; only the owner has the key that opens it.
+- P6-D-12 (FR-6.15, NFR-6.3): Crash reports go to Sentry (free plan). Only a fixed list of things is sent: the kind of error, the place in the code, the phone's model. Numbers and quoted parts are cut out of error texts. Without an address in the build settings nothing is sent.
+- P6-D-13 (FR-6.2, NFR-6.2): `backends.json` names the test and the production project, and every build checks its settings against it first. There is no production project yet, so a production build stops on purpose.
+- P6-D-14 (FR-6.1): Production is updated by GitHub after all checks on `main` passed. It is off until the variable `PRODUCTION_PROJECT` is set.
+- P6-D-15 (FR-6.5): Brevo sends the emails: its free plan works with one confirmed sender address. Services such as Resend need a domain, which costs money each year.
+- P6-D-16 (FR-6.18): Usage counts (Could) are not built. Google Play already shows installs and active users.
 
 ## Phase 7: Urdu
 

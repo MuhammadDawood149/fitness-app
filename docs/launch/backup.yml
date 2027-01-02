@@ -1,0 +1,42 @@
+# The weekly backup (FR-6.4, P6-D-11). This file belongs in a PRIVATE repository of its own, as
+# .github/workflows/backup.yml, because everybody can download files from this public one.
+#
+# It needs there:
+# - the secret DATABASE_URL: the "Session pooler" address of the production project, with password
+# - the variable BACKUP_KEY: the public half of the key that `age-keygen` makes (age1...)
+#
+# To read a backup: age -d -i key.txt backup.sql.gz.age | gunzip > backup.sql
+name: Backup
+
+on:
+  schedule:
+    - cron: '17 2 * * 1' # every Monday night
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tools
+        run: sudo apt-get update -q && sudo apt-get install -yq age
+
+      # Encrypted before it touches the disk. Only the private half of the key can open it.
+      - name: Save the database
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm -e DATABASE_URL postgres:17 sh -c \
+            'pg_dump "$DATABASE_URL" --schema=public --schema=auth --no-owner' \
+            | gzip | age -r "$BACKUP_KEY" > backup.sql.gz.age
+          test "$(stat -c %s backup.sql.gz.age)" -gt 10000
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          BACKUP_KEY: ${{ vars.BACKUP_KEY }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backup
+          path: backup.sql.gz.age
+          retention-days: 60

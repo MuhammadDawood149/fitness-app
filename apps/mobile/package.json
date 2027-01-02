@@ -7,13 +7,16 @@
     "start": "expo start",
     "android": "expo start --android",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "jest"
+    "test": "jest && npm run test:build-check",
+    "test:build-check": "node --test scripts/check-build.test.mjs",
+    "eas-build-pre-install": "node scripts/check-build.mjs"
   },
   "dependencies": {
     "@easyfit/shared": "^0.0.0",
     "@expo-google-fonts/barlow": "^0.4.1",
     "@expo-google-fonts/barlow-condensed": "^0.4.1",
     "@react-native-google-signin/google-signin": "^17.0.0",
+    "@sentry/react-native": "~8.28.1",
     "@supabase/supabase-js": "^2.120.1",
     "@tanstack/react-query": "^5.108.9",
     "expo": "~58.1.4",
@@ -54,6 +57,9 @@
   },
   "jest": {
     "preset": "jest-expo",
+    "roots": [
+      "<rootDir>/src"
+    ],
     "moduleNameMapper": {
       "^@/(.*)$": "<rootDir>/src/$1"
     },
